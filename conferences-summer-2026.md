@@ -47,11 +47,10 @@ Deadlines change frequently — **confirm on the official site before committing
 - **Note:** Verify indexing and publisher quality before submitting.
 - Link: https://www.iccea.org/
 
-### ICUCME 2026 — 7th Int. Conf. on Urban Construction and Management Engineering
+### ~~ICUCME 2026 — 7th Int. Conf. on Urban Construction and Management Engineering~~ (CLOSED)
 - **Conference:** 31 July – 2 August 2026, Xi'an, China (hybrid)
-- **Note:** The event *dates* fall in the window, but the submission deadline is likely
-  earlier (spring 2026) and may have passed — confirm directly.
-- Link: https://www.icucme.org/
+- **Submission deadline has passed** (confirmed 1 July 2026) — no longer an option. Note the
+  series for a future edition. Link: https://www.icucme.org/
 
 ---
 
