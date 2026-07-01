@@ -88,7 +88,7 @@ r = pa.add_run(
     "and no primary design aids calibrated to the Egyptian Code of Practice (ECP 203-2020) are currently available. "
     "This paper develops primary design aid curves that allow designers to select efficient span lengths and estimate "
     "the required prestressing steel rate directly. A parametric study covering a full factorial grid of 675 design cases "
-    "(executed in approximately 750 model runs) was performed using "
+    "was performed using "
     "RAM Concept, first validated against published measurements from a one-half-scale test of a post-tensioned flat "
     "plate with unbonded tendons. Spans in both directions were varied from 6.0 m to 10.0 m in 1.0 m increments; nine dead/live load "
     "combinations (2.0–4.0 kN/m² each) and three concrete compressive strengths (30, 35 and 40 MPa) were analysed, with "
@@ -227,7 +227,9 @@ para("Average ratio: 85%. Average difference: 0.015 in (max 0.037 in, min 0.001 
 heading("4", "PARAMETRIC STUDY")
 para(
     "A parametric study covering a full factorial grid of 675 design cases (5 \u00d7 5 span combinations \u00d7 9 load cases \u00d7 3 "
-    "concrete strengths), executed in approximately 750 model runs, was conducted with the validated procedure (Fig. 3). The "
+    "concrete strengths) was conducted with the validated procedure (Fig. 3). Approximately 750 models were run in "
+    "total; about 75 additional runs produced results duplicative of the retained grid and were excluded from the "
+    "reported set. The "
     "investigated variables were: (1) span length in both directions, from 6.0 m to 10.0 m in 1.0 m increments; "
     "(2) tendon configuration, with tendons spread evenly across the slab width (uniform) in the X-direction and "
     "grouped into narrow strips along the column lines (banded) in the Y-direction throughout; (3) nine dead/live load combinations, with each of DL and LL taking values of 2.0, 3.0 "

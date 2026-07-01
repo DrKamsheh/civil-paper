@@ -42,7 +42,8 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
    abstract was fixed.
 2. **Numbers reconcile to source:** every figure quoted must trace to the thesis, and
    thesis internal inconsistencies get flagged to the authors, not silently pick-one.
-   Known: factorial grid = 675 design cases vs thesis "≈750 runs" (authors to confirm);
+   Known: factorial grid = 675 design cases; thesis "≈750 runs" RESOLVED (Hatem, 1 Jul 2026:
+   ~75 extra runs gave duplicative results and were removed — paper reports 675, §4 explains);
    statistics are **per curve family** (R² 0.406–0.645, span coeff 0.19–0.63) — never
    present one family's numbers as global.
 3. **Gloss jargon on first use** for adjacent-field readers: banded vs uniform tendons,
