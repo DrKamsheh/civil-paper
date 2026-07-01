@@ -1,5 +1,13 @@
 # Civil Engineering & Construction Conferences — July/August 2026 Submission Deadlines
 
+> **DECISION (1 Jul 2026): Target = IOCCI 2026.** Abstract due **13 July 2026** via
+> [Sciforum](https://sciforum.net/event/IOCCI2026) (create account → "Submit Abstract").
+> Requirements: 200–300 words, structured **Introduction / Methods / Results / Conclusions**,
+> original & unpublished, no template. Notification 14 Aug 2026; free registration by 6 Nov;
+> live oral presentation (12 min + 3 min Q&A, PDF slides) on 12–13 Nov 2026.
+> Goal: earn the invitation to publish the full paper in *CivilEng* (IF 2.0).
+> Draft lives in `abstract/iocci-2026-abstract.md`.
+
 Target: publish a research paper derived from a civil engineering master's thesis.
 Focus below is on venues whose **submission deadlines fall in July or August 2026** (still
 open as of 1 July 2026), so we can realistically prepare and submit.
