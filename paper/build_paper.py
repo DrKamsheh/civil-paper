@@ -89,13 +89,13 @@ r = pa.add_run(
     "This paper develops primary design aid curves that allow designers to select efficient span lengths and estimate "
     "the required prestressing steel rate directly. A parametric study covering a full factorial grid of 675 design cases "
     "(executed in approximately 750 model runs) was performed using "
-    "RAM Concept, first validated against published field-test measurements of a post-tensioned flat plate with unbonded "
-    "tendons. Spans in both directions were varied from 6.0 m to 10.0 m in 1.0 m increments; nine dead/live load "
+    "RAM Concept, first validated against published measurements from a one-half-scale test of a post-tensioned flat "
+    "plate with unbonded tendons. Spans in both directions were varied from 6.0 m to 10.0 m in 1.0 m increments; nine dead/live load "
     "combinations (2.0–4.0 kN/m² each) and three concrete compressive strengths (30, 35 and 40 MPa) were analysed, with "
     "tendons distributed uniformly in one direction and banded in the other. The resulting curves relate span, loading "
     "and concrete strength to the required prestressing steel rate (kg/m²). Span length in the banded direction and live "
     "load were the dominant parameters, whereas increasing concrete strength reduced steel demand only marginally. "
-    "Statistical analyses (ANOVA, multiple regression and correlation) corroborated the static results. The proposed "
+    "Statistical analyses (ANOVA, multiple regression and correlation) supported the static results. The proposed "
     "curves enable rapid span optimisation, prestressing steel estimation and cost analysis without full finite-element "
     "modelling."); r.italic = True; r.font.size = Pt(9)
 pk = para("", space_after=10)
@@ -141,7 +141,7 @@ para(
     "slabs under gravity loads according to ECP 203-2020 and to condense its results into primary design aid curves. "
     "The curves give the required prestressing steel rate (kg/m²) as a function of span in each direction, dead and "
     "live load, and concrete compressive strength, enabling rapid span selection, steel quantity estimation and cost "
-    "analysis. The numerical procedure is first validated against published field-test measurements before the "
+    "analysis. The numerical procedure is first validated against published scale-model test measurements before the "
     "parametric study is executed.")
 
 # ---------- 2. Design provisions ----------
@@ -169,8 +169,8 @@ para(
     "direction with 2.5 ft cantilever overhangs on two edges, an overall thickness of 2.75 in, and a span-to-depth "
     "ratio of approximately 44 (Burns & Hemakom, 1977). The slab was prestressed with 68 tendons per direction (0.25 in seven-wire stress-relieved "
     "strands, ASTM A-416), distributed 70% in the column strips and 30% in the middle strips to balance 100% of the "
-    "dead load, and loaded through a whiffletree system producing sixteen load points per main panel at a service "
-    "load of 70 psf.")
+    "dead load, and loaded through a whiffletree system (a lever assembly that spreads a single jack force over "
+    "multiple points) producing sixteen load points per main panel at a service load of 70 psf.")
 para(
     "The same geometry, materials, tendon layout and bonded reinforcement were reproduced in RAM Concept (Fig. 1) "
     "with a fine quadrilateral mesh (Fig. 2), and the whiffletree loading was converted to equivalent point loads. "
@@ -229,9 +229,9 @@ para(
     "A parametric study covering a full factorial grid of 675 design cases (5 \u00d7 5 span combinations \u00d7 9 load cases \u00d7 3 "
     "concrete strengths), executed in approximately 750 model runs, was conducted with the validated procedure (Fig. 3). The "
     "investigated variables were: (1) span length in both directions, from 6.0 m to 10.0 m in 1.0 m increments; "
-    "(2) tendon configuration, with uniformly distributed tendons in the X-direction and banded tendons in the "
-    "Y-direction throughout; (3) nine dead/live load combinations, with each of DL and LL taking values of 2.0, 3.0 "
-    "and 4.0 kN/m² in addition to self-weight; and (4) concrete compressive strength fcu of 30, 35 and 40 MPa. Slab "
+    "(2) tendon configuration, with tendons spread evenly across the slab width (uniform) in the X-direction and "
+    "grouped into narrow strips along the column lines (banded) in the Y-direction throughout; (3) nine dead/live load combinations, with each of DL and LL taking values of 2.0, 3.0 "
+    "and 4.0 kN/m² in addition to self-weight; and (4) concrete cube compressive strength (fcu) of 30, 35 and 40 MPa. Slab "
     "thicknesses follow the span-to-depth guidance reviewed in Section 2, and every model was designed to satisfy all "
     "ECP 203-2020 stress, strength and deflection checks. The output recorded from each model is the optimum "
     "prestressing steel rate (kg/m²).")
@@ -261,7 +261,8 @@ para(
     "both cases reflecting the higher tendon demand over the interior columns. Placing the banded tendons along the "
     "long direction and the uniform tendons along the short direction consistently improved performance and lowered "
     "the prestressing rate (Fig. 7). Averaged over the studied cases, load variations raised the post-tensioning steel "
-    "rate by roughly 5–11.5% per load-case step, the sensitivity growing with the fixed span (Section 5.3).")
+    "rate by roughly 5–11.5% per load-case step (each step adds 1.0 kN/m² of imposed load), the sensitivity growing "
+    "with the fixed span (Section 5.3).")
 figure(FIG("fig_5_22_banded_X9.png"), 3.1, "Fig. 7. Total banded prestressing steel (kg) in the Y-direction, fcu = 40 MPa, X = 9.0 m, Y varied.")
 subheading("5.3", "Statistical analysis")
 para(
@@ -308,6 +309,10 @@ for c in [
     p = doc.add_paragraph(c, style="List Bullet")
     for r in p.runs: r.font.size = Pt(10)
 para(
+    "The scope of the curves should be respected when applying them: they cover gravity loading only, a single "
+    "tendon arrangement (uniform X / banded Y), regular column grids with spans of 6.0–10.0 m, imposed loads of "
+    "2.0–4.0 kN/m² and fcu of 30–40 MPa, all designed to ECP 203-2020 in a single analysis package; values outside "
+    "these ranges require project-specific analysis. "
     "Future work should extend the curves to additional tendon arrangements (distributed–distributed, banded–banded "
     "and mixed), lateral (seismic and wind) load effects, other analysis packages for cross-verification, PT slabs "
     "with beams, and automation of the steel-rate estimation through a programming interface; application to built "

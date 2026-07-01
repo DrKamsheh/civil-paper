@@ -1,0 +1,69 @@
+# civil-paper — project guide
+
+Research paper derived from Hatem Kotb's M.Sc. thesis (Cairo University, 2025):
+*Design Aids for Post-Tensioned Concrete Slabs According to the Egyptian Code*.
+Target venue: **IOCCI 2026** (MDPI *CivilEng* online conference) — abstract due 13 Jul 2026;
+goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
+
+## Layout
+
+- `Hatem Kotb Thesis.pdf` — source of truth for all technical claims and figures
+- `abstract/iocci-2026-abstract.md` — conference abstract + submission checklist
+- `paper/build_paper.py` — **single source** of the manuscript; generates the .docx
+- `paper/references.json` — verified APA 7 references with DOIs and per-entry verification status
+- `paper/figures/` — figures extracted from the thesis PDF (PyMuPDF crops, 3× zoom)
+
+## Workflow rules
+
+- **Never edit the .docx directly.** Edit `build_paper.py` (or `references.json`), then
+  `python3 paper/build_paper.py`. One change → rebuild → verify → commit → push.
+- **Always send the fresh .docx to the user** (SendUserFile) after every rebuild.
+- Keep the branch pushed; the PR is the record of progress.
+- LibreOffice in this container cannot convert docx→PDF (broken install). The final
+  double-column layout, table bounds, and glyphs (², ×, −, en-dashes) must be proofed
+  by the user in Word — remind them when layout-affecting changes are made.
+
+## References policy
+
+- Every reference lives in `paper/references.json` with a `verified` field. Do not add a
+  reference without verifying it exists (Crossref `api.crossref.org/works?query.bibliographic=…`
+  + web search). **Never fabricate or guess a DOI** — no DOI is better than a wrong one.
+- When citing a work for a claim, the work must support *that specific claim*
+  (topic overlap is not enough). Known traps already caught here: ACI 318-19 span/depth
+  tables are for nonprestressed slabs; Padhiar 2017 compares PT-with-drop vs PT-without-drop
+  (not RC vs PT); the Hemakom verification slab is one-half-scale, nine panels
+  (per Burns & Hemakom 1977) — the thesis itself misstates this.
+
+## Revision checklist (apply on every substantive edit)
+
+1. **Anti-drift (highest value):** after any change, grep `build_paper.py` for the old
+   wording — it usually has a twin (abstract/body/conclusions must agree on numbers,
+   terms, claims). Example caught here: "field-test" lingered in the intro after the
+   abstract was fixed.
+2. **Numbers reconcile to source:** every figure quoted must trace to the thesis, and
+   thesis internal inconsistencies get flagged to the authors, not silently pick-one.
+   Known: factorial grid = 675 design cases vs thesis "≈750 runs" (authors to confirm);
+   statistics are **per curve family** (R² 0.406–0.645, span coeff 0.19–0.63) — never
+   present one family's numbers as global.
+3. **Gloss jargon on first use** for adjacent-field readers: banded vs uniform tendons,
+   fcu (cube strength), whiffletree, hyperstatic, load-case step.
+4. **No overclaiming:** "supported" not "corroborated/confirmed" for R² < 0.7; state
+   limitations explicitly (gravity-only, one tendon layout, 6–10 m spans, ECP 203,
+   single software) next to future work.
+5. **Precision:** name referents (no bare "it/this"), attach units to every coefficient,
+   prefer words over fragile glyphs in running text.
+6. Word-count the abstract after edits (IOCCI form limit: 200–300 words, structured
+   Introduction/Methods/Results/Conclusions, plain text, no template).
+
+## Open items (authors)
+
+- Prof. Abdallah's email in the author block ([email TBD]).
+- Confirm Ghoneim & El-Mihilmy edition used (2008 verified; thesis said 2023).
+- Confirm RAM Concept version to state (thesis mixes "V8", "Version 2015", "V8i").
+- Explain in §5.2 why curves flatten/dip beyond Y ≈ 8 m (likely thickness step with span)
+  — reviewers will ask; needs the authors' confirmation of the mechanism.
+- Christov & Petrova citation: confirmed IKM Weimar, but exact colloquium edition
+  (1997 vs 2000) should be checked against the actual PDF used.
+- Final format: this IEEE double-column draft is for review; *CivilEng* submission
+  requires reflow onto the MDPI template (and the proceedings option uses
+  `IOCCI2026_proceeding_paper-template.dot`).
