@@ -150,7 +150,7 @@ para(
     "The analysis and design follow the Egyptian Code of Practice ECP 203-2020 (Egyptian Code of Practice Committee "
     "203, 2020) for prestressed flat slabs, covering allowable concrete stresses at transfer and service, permissible "
     "prestressing steel stresses, minimum bonded reinforcement, and the treatment of prestress losses (Ghoneim & "
-    "El-Mihilmy, 2008). Immediate losses comprise anchorage slip, elastic shortening and friction (jack internal, "
+    "El-Mihilmy, 2023). Immediate losses comprise anchorage slip, elastic shortening and friction (jack internal, "
     "wobble and curvature components); long-term losses comprise shrinkage, creep and steel relaxation.")
 para(
     "Slab systems may be analysed by yield-line theory (Ingerslev, 1923), the equivalent frame method, the finite "

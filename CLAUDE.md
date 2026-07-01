@@ -59,12 +59,15 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 ## Open items (authors)
 
 - Prof. Abdallah's email in the author block ([email TBD]).
-- Confirm Ghoneim & El-Mihilmy edition used (2008 verified; thesis said 2023).
-- Confirm RAM Concept version to state (thesis mixes "V8", "Version 2015", "V8i").
-- Explain in §5.2 why curves flatten/dip beyond Y ≈ 8 m (likely thickness step with span)
-  — reviewers will ask; needs the authors' confirmation of the mechanism.
-- Christov & Petrova citation: confirmed IKM Weimar, but exact colloquium edition
-  (1997 vs 2000) should be checked against the actual PDF used.
+- **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
+  "V8i"); mechanism behind curves flattening/dipping beyond Y ≈ 8 m (§5.2 — reviewers will
+  ask); confirm regression units read as kg/m² per metre of span; whether the original Excel
+  chart files exist for native re-plotting in the MDPI version.
 - Final format: this IEEE double-column draft is for review; *CivilEng* submission
   requires reflow onto the MDPI template (and the proceedings option uses
   `IOCCI2026_proceeding_paper-template.dot`).
+
+Resolved (1 Jul 2026): Ghoneim & El-Mihilmy cited as 2023 (Hatem holds the 2023 hard copy);
+Christov & Petrova kept as the Weimar-repository-verified IKM 2000 record (Hatem's original
+PDF is lost); Hatem confirmed as Sciforum submitter/live presenter, session
+"Structural and Earthquake Engineering"; ~750→675 model count (duplicative runs removed).

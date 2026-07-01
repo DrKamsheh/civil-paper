@@ -44,8 +44,9 @@ Post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressin
 
 ### Submission checklist
 - [x] Thesis pushed to repo; abstract drafted from it
-- [x] Word count 200–300, all four sections present (258 words)
-- [x] Session topic selected: Structural and Earthquake Engineering
+- [x] Word count 200–300, all four sections present (251 words)
+- [x] Session topic selected: Structural and Earthquake Engineering (Hatem confirmed, 1 Jul 2026)
+- [x] Presenter confirmed: Hatem — submits on Sciforum and presents live 12–13 Nov (1 Jul 2026)
 - [ ] Supervisor (Prof. Hany Abdallah) approval of draft + author list
 - [ ] Sciforum account created (institutional email preferred over gmail)
 - [ ] Submitted before 13 July 2026 — save confirmation here
