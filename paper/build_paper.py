@@ -110,15 +110,16 @@ para(
     "applications. It employs prestressing steel with roughly four times the tensile strength of conventional "
     "reinforcing steel and balances the compressive and tensile stresses induced by external loads by mobilising the "
     "full concrete cross-section (Post-Tensioning Institute, 2006; International Federation for Structural Concrete, "
-    "2005). Post-tensioned floors are applied in multipurpose facilities, parking garages, commercial and residential "
-    "buildings, bridges and storage structures (Taranath, 2009); the two-way post-tensioned flat slab is among the most "
+    "2005). Post-tensioning is applied in multipurpose facilities, parking garages, commercial and residential "
+    "buildings, and especially bridges and storage tanks (Ritz et al., 1985; Post-Tensioning Institute, 2006; "
+    "Taranath, 2009); the two-way post-tensioned flat slab is among the most "
     "common configurations owing to its economy, reduced structural depth and construction speed (Ritz et al., 1985; "
     "The Concrete Centre, 2020).")
 para(
     "At the feasibility stage, however, engineers must estimate slab thickness, efficient span lengths and the quantity "
     "of prestressing steel before any detailed model exists. International guidance offers span-to-depth "
-    "recommendations (The Concrete Society, 2005; Goodchild et al., 2009; Fédération Internationale de la "
-    "Précontrainte, 1980; American Concrete Institute, 2019), but no primary design aids are calibrated to the Egyptian "
+    "recommendations for PT floors (The Concrete Society, 2005; Goodchild et al., 2009; Fédération Internationale de la "
+    "Précontrainte, 1980; Post-Tensioning Institute, 2006), but no primary design aids are calibrated to the Egyptian "
     "Code of Practice ECP 203-2020 (Egyptian Code of Practice Committee 203, 2020). In Egyptian practice this gap "
     "forces designers into iterative finite-element cycles for every candidate geometry, which is time-consuming for "
     "feasibility and cost studies.")
@@ -157,7 +158,7 @@ para(
     "adopted here, as implemented in the RAM Concept package, which couples a plate finite-element solver with "
     "code-based PT design checks and supports the full workflow from geometry definition to shop drawings. Tendon "
     "design parameters follow accepted practice: the balanced share of dead load is kept within the customary 60–80% "
-    "range, and average precompression and tendon profiles (parabolic, with drape set by cover requirements) are "
+    "range (Aalami & Jurgens, 2003), and average precompression and tendon profiles (parabolic, with drape set by cover requirements) are "
     "selected accordingly.")
 
 # ---------- 3. Model verification ----------
