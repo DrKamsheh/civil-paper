@@ -19,7 +19,7 @@ Hatem Mohamed Kotb Abdu Elsayed¹, Hany Ahmed Ali Abdallah¹
 
 *(Confirm author list and order with Prof. Abdallah before submitting.)*
 
-## Abstract (draft — 258 words)
+## Abstract (draft — 251 words)
 
 **Introduction.** Two-way post-tensioned (PT) flat slabs are among the most widely used floor systems in modern construction, yet preliminary sizing and estimation of prestressing steel typically require iterative finite-element modelling. No primary design aids calibrated to the Egyptian Code of Practice (ECP 203-2020) are currently available to support rapid feasibility and cost studies. This study develops design aid curves that allow designers to select efficient span lengths and estimate the required prestressing steel rate directly.
 
