@@ -35,6 +35,13 @@ Post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressin
 
 ---
 
+### Templates by stage (verified 1 Jul 2026 on sciforum event page)
+- **Abstract (13 Jul):** no template — plain text, 200–300 words, Introduction/Methods/Results/Conclusions, pasted into the Sciforum form.
+- **Slides (conference, 12–13 Nov):** no template, but IMRaD structure expected; must be converted to **PDF**; 12 min + 3 min Q&A.
+- **Poster (optional):** template `2026-Poster-Template.pptx` from the event page — A0 portrait, 300 dpi, font ≥ 24.
+- **Proceedings paper (after conference, due 25 Dec):** template `IOCCI2026_proceeding_paper-template.dot` from the event page — 4–8 pages, *Engineering Proceedings*, free of charge, standard MDPI peer review. The abstract must be cited on the paper's first page.
+- Contact: iocci2026@mdpi.com
+
 ### Submission checklist
 - [x] Thesis pushed to repo; abstract drafted from it
 - [x] Word count 200–300, all four sections present (258 words)
