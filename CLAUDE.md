@@ -12,6 +12,10 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 - `paper/build_paper.py` — **single source** of the manuscript; generates the .docx
 - `paper/references.json` — verified APA 7 references with DOIs and per-entry verification status
 - `paper/figures/` — figures extracted from the thesis PDF (PyMuPDF crops, 3× zoom)
+- `software/` — ptaid estimator (675-case grid from thesis Tables 5.2–5.6 + 5-D interpolation);
+  run `python3 -m pytest software/tests/` after touching it
+- `docs/index.html` — self-contained web calculator (same data/algorithm as ptaid, embedded);
+  deployed by `.github/workflows/pages.yml` to GitHub Pages on push to main
 
 ## Workflow rules
 

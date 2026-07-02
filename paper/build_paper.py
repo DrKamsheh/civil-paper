@@ -286,7 +286,8 @@ para(
     "DL = LL = 4.0 kN/m², the corresponding curve predicts a prestressing steel rate of 5.7 kg/m², against an actual "
     "designed rate of 4.9 kg/m² (the as-designed quantity excludes waste and protrusions). The curve estimate is "
     "therefore about 16% on the conservative side — adequate for feasibility and cost studies, with the detailed "
-    "design recovering the margin.")
+    "design recovering the margin. The full curve grid has additionally been implemented as an open-source "
+    "software estimator with a command-line, Python and web interface (see the Appendix).")
 
 # ---------- 6. Conclusions ----------
 heading("6", "CONCLUSIONS")
@@ -328,6 +329,22 @@ para("Conceptualization, methodology, software, formal analysis, investigation, 
      "have read and agreed to the published version of the manuscript.")
 heading(None, "CONFLICTS OF INTEREST")
 para("The authors declare no conflict of interest.")
+
+heading(None, "APPENDIX: SOFTWARE IMPLEMENTATION")
+para(
+    "The 675-case parametric grid underlying the design aid curves has been implemented as ptaid, an open-source "
+    "estimator that returns the prestressing steel rate (kg/m²), a preliminary slab thickness (mm) and the steel "
+    "quantity per interior panel for any combination of spans, loads and concrete strength inside the studied ranges, "
+    "using five-dimensional multilinear interpolation over the grid (spans X and Y, dead load, live load and fcu). "
+    "Inputs outside the grid are clamped and flagged. The implementation reproduces all 675 tabulated values exactly "
+    "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. An automated "
+    "test suite covers grid fidelity, interpolation behaviour, range handling and the dead/live-load interchange "
+    "symmetry (median difference 0%, maximum 3.2%).")
+para(
+    "The tool is available as a Python package with a command-line interface "
+    "(python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40) and as a dependency-free web calculator that plots "
+    "the interpolated curve family for the selected parameters, at https://kamsheh96.github.io/civil-paper/. "
+    "Source code and the extracted grid data: https://github.com/Kamsheh96/civil-paper (software/).")
 
 # ---------- References (APA 7, alphabetical, hanging indent) ----------
 heading(None, "REFERENCES")
