@@ -40,8 +40,15 @@ Run from this directory (or put `software/` on `PYTHONPATH`).
 ## Scope / disclaimer
 
 Gravity loads only; one tendon arrangement (uniform X / banded Y); regular grids;
-6–10 m spans; ECP 203-2020; single analysis package (RAM Concept). Outside these
-ranges the tool clamps and warns. Feasibility estimates only — always verify by
+ECP 203-2020; single analysis package (RAM Concept). Inside the studied grid
+(spans 6–10 m, loads 2–4 kN/m², fcu 30–40 MPa) results reproduce the thesis exactly.
+`estimate_extended()` (CLI: `--extended`) additionally handles inputs moderately
+beyond the grid — spans to 13 m, loads to 7 kN/m² — by scaling the nearest grid
+value with a load-balancing physics proxy (w·L²/8a with span-continued thickness);
+such results are flagged `extrapolated`, carry a ±20% indicative uncertainty (span
+extrapolation errs conservative), and far-outside inputs raise an error because the
+design regime changes (punching shear, deflection, tendon congestion). The default
+`estimate()` still clamps and warns. Feasibility estimates only — always verify by
 detailed design.
 
 ## Files

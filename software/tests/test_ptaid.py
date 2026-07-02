@@ -65,3 +65,50 @@ def test_thickness_monotonic_with_y():
     for x in (6, 8, 10):
         ts = [estimate(x, y, 3, 3, 35)["thickness_mm"] for y in (6, 7, 8, 9, 10)]
         assert ts == sorted(ts)
+
+
+# ---------------- extended (extrapolation) mode ----------------
+from ptaid import estimate_extended  # noqa: E402
+
+
+def test_extended_matches_estimate_inside_grid():
+    a = estimate(8, 8, 3, 3, 35)
+    b = estimate_extended(8, 8, 3, 3, 35)
+    assert b["mode"] == "interpolated"
+    assert b["rate_kg_m2"] == a["rate_kg_m2"]
+
+
+def test_extended_span_extrapolation_is_monotonic():
+    r10 = estimate_extended(8, 10, 3, 3, 35)["rate_kg_m2"]
+    r11 = estimate_extended(8, 11, 3, 3, 35)["rate_kg_m2"]
+    r12 = estimate_extended(8, 12, 3, 3, 35)["rate_kg_m2"]
+    assert r10 < r11 < r12
+
+
+def test_extended_load_extrapolation_is_monotonic():
+    r4 = estimate_extended(8, 8, 3, 4, 35)["rate_kg_m2"]
+    r5 = estimate_extended(8, 8, 3, 5, 35)["rate_kg_m2"]
+    r6 = estimate_extended(8, 8, 3, 6, 35)["rate_kg_m2"]
+    assert r4 < r5 < r6
+    assert estimate_extended(8, 8, 3, 5, 35)["mode"] == "extrapolated"
+
+
+def test_extended_thickness_grows_with_span():
+    t = estimate_extended(8, 12, 3, 3, 35)["thickness_mm"]
+    assert t >= 12 / 43 * 1000 - 1  # continued span/depth trend
+
+
+def test_extended_refuses_far_outside():
+    with pytest.raises(ValueError):
+        estimate_extended(15, 8, 3, 3, 35)
+    with pytest.raises(ValueError):
+        estimate_extended(8, 8, 3, 9, 35)
+    with pytest.raises(ValueError):
+        estimate_extended(8, 8, 3, 3, 70)
+
+
+def test_extended_continuity_at_grid_edge():
+    # no jump when crossing the boundary
+    inside = estimate_extended(8, 10.0, 3, 3, 35)["rate_kg_m2"]
+    just_out = estimate_extended(8, 10.05, 3, 3, 35)["rate_kg_m2"]
+    assert abs(just_out - inside) / inside < 0.02
