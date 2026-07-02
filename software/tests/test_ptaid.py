@@ -1,0 +1,67 @@
+import json
+import os
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from ptaid import estimate, _grid_rate  # noqa: E402
+
+DATA = json.load(open(os.path.join(os.path.dirname(__file__), "..", "ptaid", "data.json")))
+
+
+def test_dataset_complete():
+    # 5 X-spans x 9 load cases x 5 Y-spans x 3 strengths = 675 values
+    n = sum(1 for x in DATA.values() for case in x.values() for yv in case.values()
+            for k in yv if k in ("30", "35", "40"))
+    assert n == 675
+
+
+def test_grid_points_exact():
+    # interpolation at grid points must reproduce the table values exactly
+    for xs, cases in DATA.items():
+        for case, ys in cases.items():
+            dl, ll = float(case[1]), float(case[3])
+            for ystr, vals in ys.items():
+                for f in ("30", "35", "40"):
+                    r = estimate(float(xs), float(ystr), dl, ll, float(f))
+                    assert r["rate_kg_m2"] == pytest.approx(vals[f], abs=5e-4)
+                    assert r["inside_grid"]
+
+
+def test_worked_example_appendix_a():
+    # Thesis Appendix A: hospital, X=9, Y=7, fcu=40, D=4, L=4 -> curve read 5.7 kg/m2
+    r = estimate(9, 7, 4, 4, 40)
+    assert r["rate_kg_m2"] == pytest.approx(5.71, abs=0.01)
+
+
+def test_interpolation_between_grid_points():
+    lo = estimate(6, 6, 2, 2, 30)["rate_kg_m2"]
+    hi = estimate(6, 7, 2, 2, 30)["rate_kg_m2"]
+    mid = estimate(6, 6.5, 2, 2, 30)["rate_kg_m2"]
+    assert min(lo, hi) <= mid <= max(lo, hi)
+    assert mid == pytest.approx((lo + hi) / 2, abs=1e-9)
+
+
+def test_out_of_range_warns_and_clamps():
+    r = estimate(12, 7, 4, 4, 40)
+    assert not r["inside_grid"]
+    assert any("x=12" in w for w in r["warnings"])
+    assert r["rate_kg_m2"] == estimate(10, 7, 4, 4, 40)["rate_kg_m2"]
+
+
+def test_dl_ll_interchange_nearly_symmetric():
+    # Thesis conclusion: interchanged DL/LL give the same rate; tables show
+    # small differences — assert within 5%.
+    for x in (6, 8, 10):
+        for y in (6, 8, 10):
+            for f in (30, 40):
+                a = estimate(x, y, 2, 3, f)["rate_kg_m2"]
+                b = estimate(x, y, 3, 2, f)["rate_kg_m2"]
+                assert abs(a - b) / max(a, b) < 0.05
+
+
+def test_thickness_monotonic_with_y():
+    for x in (6, 8, 10):
+        ts = [estimate(x, y, 3, 3, 35)["thickness_mm"] for y in (6, 7, 8, 9, 10)]
+        assert ts == sorted(ts)

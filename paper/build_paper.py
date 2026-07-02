@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""Build the full-paper draft as .docx — IEEE-style double column, APA 7 citations.
+
+Regenerate:  python3 paper/build_paper.py
+References come from paper/references.json (verified entries with DOIs).
+"""
+import json, os
+from docx import Document
+from docx.shared import Pt, Inches, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.section import WD_SECTION
+from docx.oxml.ns import qn
+from docx.oxml import OxmlElement
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FIG = lambda name: os.path.join(HERE, "figures", name)
+
+doc = Document()
+
+# ---------- page & base style (IEEE-ish: US Letter, TNR 10) ----------
+sec = doc.sections[0]
+sec.page_width, sec.page_height = Inches(8.5), Inches(11)
+sec.top_margin, sec.bottom_margin = Inches(0.75), Inches(1.0)
+sec.left_margin, sec.right_margin = Inches(0.625), Inches(0.625)
+
+normal = doc.styles["Normal"]
+normal.font.name = "Times New Roman"
+normal.font.size = Pt(10)
+normal.paragraph_format.space_after = Pt(4)
+
+def para(text="", size=10, bold=False, italic=False, align=None, style=None, space_after=4):
+    p = doc.add_paragraph(style=style)
+    r = p.add_run(text)
+    r.font.size = Pt(size); r.bold = bold; r.italic = italic
+    if align is not None: p.alignment = align
+    p.paragraph_format.space_after = Pt(space_after)
+    return p
+
+def heading(num, text):
+    return para(f"{num}. {text}" if num else text, size=10, bold=True, space_after=6)
+
+def subheading(num, text):
+    return para(f"{num} {text}", size=10, italic=True, space_after=4)
+
+def caption(text):
+    p = para(text, size=8, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8)
+    p.runs[0].italic = True
+    return p
+
+def figure(path, width_in, cap):
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run().add_picture(path, width=Inches(width_in))
+    caption(cap)
+
+def set_columns(section, n, space_twips=360):
+    cols = section._sectPr.xpath("./w:cols")[0]
+    cols.set(qn("w:num"), str(n))
+    cols.set(qn("w:space"), str(space_twips))
+
+# ---------- Title block (single column) ----------
+para("Design Aid Curves for Two-Way Post-Tensioned Flat Slabs According to the Egyptian Code of Practice (ECP 203)",
+     size=20, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=12)
+
+authors = doc.add_table(rows=1, cols=3)
+authors.alignment = 1
+cells = authors.rows[0].cells
+for cell, (nm, aff, mail) in zip(cells, [
+    ("Hatem Mohamed Kotb Abdu Elsayed", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "Hat3m96@gmail.com"),
+    ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "[email TBD]"),
+    ("Rashad Kamsheh", "Independent Researcher", "rashad.kamsheh@outlook.com"),
+]):
+    ps = cell.paragraphs[0]; ps.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = ps.add_run(nm); r.font.size = Pt(11)
+    for line in aff.split("\n") + [mail]:
+        p2 = cell.add_paragraph(); p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r2 = p2.add_run(line); r2.font.size = Pt(9); r2.italic = True
+para("", space_after=2)
+
+# ---------- Two-column body ----------
+body = doc.add_section(WD_SECTION.CONTINUOUS)
+set_columns(body, 2)
+
+pa = para("", space_after=6)
+r = pa.add_run("Abstract— "); r.bold = True; r.italic = True; r.font.size = Pt(9)
+r = pa.add_run(
+    "Two-way post-tensioned (PT) flat slabs are among the most widely used floor systems in modern construction, "
+    "yet preliminary sizing and estimation of prestressing steel typically require iterative finite-element modelling, "
+    "and no primary design aids calibrated to the Egyptian Code of Practice (ECP 203-2020) are currently available. "
+    "This paper develops primary design aid curves that allow designers to select efficient span lengths and estimate "
+    "the required prestressing steel rate directly. A parametric study covering a full factorial grid of 675 design cases "
+    "was performed using "
+    "RAM Concept, first validated against published measurements from a one-half-scale test of a post-tensioned flat "
+    "plate with unbonded tendons. Spans in both directions were varied from 6.0 m to 10.0 m in 1.0 m increments; nine dead/live load "
+    "combinations (2.0–4.0 kN/m² each) and three concrete compressive strengths (30, 35 and 40 MPa) were analysed, with "
+    "tendons distributed uniformly in one direction and banded in the other. The resulting curves relate span, loading "
+    "and concrete strength to the required prestressing steel rate (kg/m²). Span length in the banded direction and live "
+    "load were the dominant parameters, whereas increasing concrete strength reduced steel demand only marginally. "
+    "Statistical analyses (ANOVA, multiple regression and correlation) supported the static results. The proposed "
+    "curves enable rapid span optimisation, prestressing steel estimation and cost analysis without full finite-element "
+    "modelling."); r.italic = True; r.font.size = Pt(9)
+pk = para("", space_after=10)
+r = pk.add_run("Keywords— "); r.bold = True; r.italic = True; r.font.size = Pt(9)
+r = pk.add_run("post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressing steel rate; parametric study; RAM Concept")
+r.italic = True; r.font.size = Pt(9)
+
+# ---------- 1. Introduction ----------
+heading("1", "INTRODUCTION")
+para(
+    "Post-tensioning is a prestressed concrete technology widely used in construction, maintenance and restoration "
+    "applications. It employs prestressing steel with roughly four times the tensile strength of conventional "
+    "reinforcing steel and balances the compressive and tensile stresses induced by external loads by mobilising the "
+    "full concrete cross-section (Post-Tensioning Institute, 2006; International Federation for Structural Concrete, "
+    "2005). Post-tensioning is applied in multipurpose facilities, parking garages, commercial and residential "
+    "buildings, and especially bridges and storage tanks (Ritz et al., 1985; Post-Tensioning Institute, 2006; "
+    "Taranath, 2009); the two-way post-tensioned flat slab is among the most "
+    "common configurations owing to its economy, reduced structural depth and construction speed (Ritz et al., 1985; "
+    "The Concrete Centre, 2020).")
+para(
+    "At the feasibility stage, however, engineers must estimate slab thickness, efficient span lengths and the quantity "
+    "of prestressing steel before any detailed model exists. International guidance offers span-to-depth "
+    "recommendations for PT floors (The Concrete Society, 2005; Goodchild et al., 2009; Fédération Internationale de la "
+    "Précontrainte, 1980; Post-Tensioning Institute, 2006), but no primary design aids are calibrated to the Egyptian "
+    "Code of Practice ECP 203-2020 (Egyptian Code of Practice Committee 203, 2020). In Egyptian practice this gap "
+    "forces designers into iterative finite-element cycles for every candidate geometry, which is time-consuming for "
+    "feasibility and cost studies.")
+para(
+    "Several studies have examined PT flat slabs numerically. Hufnagel and Kang (2012) assessed secondary (hyperstatic) "
+    "effects in post-tensioned flat plates; Sancheti et al. (2014) predicted deflections of PT slabs at the conceptual "
+    "design stage; Kakadiya et al. (2016) compared RC and PT flat slabs with and without drops; Padhiar et al. (2017) "
+    "parametrically compared PT flat slabs with and without drop panels for different concrete grades using ADAPT-PT; "
+    "Padhiar et al. (2018) examined the effect of load balancing on punching shear and deflection for different "
+    "concrete grades; Farouk et al. (2018) evaluated PT slab behaviour under different tendon schemes; Shende and Patil "
+    "(2019) compared RC and PT slab systems under IS and ACI provisions; Abdelaziz and Abdalla (2021) evaluated the "
+    "cost of PT slabs in multi-storey buildings considering seismic effects; and Sadek (2022) proposed design aid "
+    "curves for two-way PT flat slabs according to the Egyptian code for a specific set of parameters. Collectively, this "
+    "literature demonstrates the maturity of finite-element design workflows for PT floors — particularly with the RAM "
+    "Concept package over the past fifteen years — but it does not provide a systematic, code-calibrated family of "
+    "design aid curves covering the span, load and material ranges of common Egyptian practice.")
+para(
+    "The objective of this study is therefore to conduct a comprehensive parametric investigation of two-way PT flat "
+    "slabs under gravity loads according to ECP 203-2020 and to condense its results into primary design aid curves. "
+    "The curves give the required prestressing steel rate (kg/m²) as a function of span in each direction, dead and "
+    "live load, and concrete compressive strength, enabling rapid span selection, steel quantity estimation and cost "
+    "analysis. The numerical procedure is first validated against published scale-model test measurements before the "
+    "parametric study is executed.")
+
+# ---------- 2. Design provisions ----------
+heading("2", "DESIGN PROVISIONS AND ANALYSIS APPROACH")
+para(
+    "The analysis and design follow the Egyptian Code of Practice ECP 203-2020 (Egyptian Code of Practice Committee "
+    "203, 2020) for prestressed flat slabs, covering allowable concrete stresses at transfer and service, permissible "
+    "prestressing steel stresses, minimum bonded reinforcement, and the treatment of prestress losses (Ghoneim & "
+    "El-Mihilmy, 2023). Immediate losses comprise anchorage slip, elastic shortening and friction (jack internal, "
+    "wobble and curvature components); long-term losses comprise shrinkage, creep and steel relaxation.")
+para(
+    "Slab systems may be analysed by yield-line theory (Ingerslev, 1923), the equivalent frame method, the finite "
+    "strip method (Cheung, 1976; Christov & Petrova, 2000) or the finite element method. The finite element method is "
+    "adopted here, as implemented in the RAM Concept package, which couples a plate finite-element solver with "
+    "code-based PT design checks and supports the full workflow from geometry definition to shop drawings. Tendon "
+    "design parameters follow accepted practice: the balanced share of dead load is kept within the customary 60–80% "
+    "range (Aalami & Jurgens, 2003), and average precompression and tendon profiles (parabolic, with drape set by cover requirements) are "
+    "selected accordingly.")
+
+# ---------- 3. Model verification ----------
+heading("3", "MODEL VERIFICATION")
+para(
+    "The numerical procedure was validated against the tests reported by Hemakom (1975), who tested a "
+    "one-half-scale nine-panel post-tensioned flat plate with unbonded tendons: three 10.0 ft spans in each "
+    "direction with 2.5 ft cantilever overhangs on two edges, an overall thickness of 2.75 in, and a span-to-depth "
+    "ratio of approximately 44 (Burns & Hemakom, 1977). The slab was prestressed with 68 tendons per direction (0.25 in seven-wire stress-relieved "
+    "strands, ASTM A-416), distributed 70% in the column strips and 30% in the middle strips to balance 100% of the "
+    "dead load, and loaded through a whiffletree system (a lever assembly that spreads a single jack force over "
+    "multiple points) producing sixteen load points per main panel at a service load of 70 psf.")
+para(
+    "The same geometry, materials, tendon layout and bonded reinforcement were reproduced in RAM Concept (Fig. 1) "
+    "with a fine quadrilateral mesh (Fig. 2), and the whiffletree loading was converted to equivalent point loads. "
+    "Table 1 compares the measured and computed vertical deflections at the 21 instrumented locations: the ratio of "
+    "measured to computed values ranged from 71.5% to 98.6% with an average of 85%, i.e., the model consistently "
+    "overestimates service deflections slightly and therefore errs on the safe side for design purposes. A companion "
+    "comparison against the ADAPT package showed consistent results. The calibrated modelling procedure was then "
+    "carried unchanged into the parametric study.")
+figure(FIG("fig_3_7_model_plan.png"), 3.3, "Fig. 1. Plan geometry of the validated model (verification slab after Hemakom, 1975).")
+figure(FIG("fig_3_11_meshing.png"), 3.3, "Fig. 2. Finite-element floor meshing of the verification model in RAM Concept.")
+
+# Table 1 — verification deflections (native table)
+caption("TABLE 1. Measured (Hemakom, 1975) vs. computed vertical deflections (in) at service load.")
+t14 = [
+    (5,0.057,0.064,0.007,89.06),(6,0.076,0.078,0.002,97.44),(7,0.115,0.121,0.006,95.04),
+    (8,0.090,0.120,0.030,75.00),(9,0.102,0.123,0.021,82.93),(10,0.093,0.130,0.037,71.54),
+    (11,0.126,0.143,0.017,88.11),(12,0.069,0.070,0.001,98.57),(15,0.057,0.073,0.016,78.08),
+    (19,0.077,0.089,0.012,86.52),(20,0.045,0.060,0.015,75.00),(21,0.071,0.078,0.007,91.03),
+    (23,0.065,0.080,0.015,81.25),(29,0.036,0.043,0.007,83.72),(30,0.059,0.0655,0.007,90.08),
+    (31,0.105,0.133,0.028,78.95),(32,0.089,0.102,0.013,87.25),(33,0.076,0.093,0.017,81.72),
+    (34,0.079,0.095,0.016,83.16),(35,0.114,0.151,0.037,75.50),(36,0.056,0.063,0.007,88.89),
+]
+tab = doc.add_table(rows=1, cols=5)
+tab.style = "Light Grid Accent 1"
+hdr = tab.rows[0].cells
+for c, txt in zip(hdr, ["Loc.", "Meas. (in)", "Model (in)", "Diff. (in)", "Ratio (%)"]):
+    c.paragraphs[0].add_run(txt).bold = True
+for row in t14:
+    cells_ = tab.add_row().cells
+    for c, v in zip(cells_, row):
+        c.paragraphs[0].add_run(str(v))
+
+# keep the table inside the 3.5 in column: fixed layout, explicit widths, slim margins
+COL_W = [0.45, 0.75, 0.75, 0.70, 0.65]
+tab.autofit = False
+tblPr = tab._tbl.tblPr
+layout = OxmlElement("w:tblLayout"); layout.set(qn("w:type"), "fixed"); tblPr.append(layout)
+mar = OxmlElement("w:tblCellMar")
+for side in ("left", "right"):
+    el = OxmlElement(f"w:{side}"); el.set(qn("w:w"), "40"); el.set(qn("w:type"), "dxa"); mar.append(el)
+tblPr.append(mar)
+tblW = OxmlElement("w:tblW"); tblW.set(qn("w:w"), str(int(sum(COL_W) * 1440))); tblW.set(qn("w:type"), "dxa")
+tblPr.append(tblW)
+for rw in tab.rows:
+    for c, w in zip(rw.cells, COL_W):
+        c.width = Inches(w)
+    for c in rw.cells:
+        for p in c.paragraphs:
+            p.paragraph_format.space_after = Pt(0)
+            for r in p.runs: r.font.size = Pt(7.5)
+para("Average ratio: 85%. Average difference: 0.015 in (max 0.037 in, min 0.001 in).", size=8, italic=True, space_after=10)
+
+# ---------- 4. Parametric study ----------
+heading("4", "PARAMETRIC STUDY")
+para(
+    "A parametric study covering a full factorial grid of 675 design cases (5 \u00d7 5 span combinations \u00d7 9 load cases \u00d7 3 "
+    "concrete strengths) was conducted with the validated procedure (Fig. 3). Approximately 750 models were run in "
+    "total; about 75 additional runs produced results duplicative of the retained grid and were excluded from the "
+    "reported set. The "
+    "investigated variables were: (1) span length in both directions, from 6.0 m to 10.0 m in 1.0 m increments; "
+    "(2) tendon configuration, with tendons spread evenly across the slab width (uniform) in the X-direction and "
+    "grouped into narrow strips along the column lines (banded) in the Y-direction throughout; (3) nine dead/live load combinations, with each of DL and LL taking values of 2.0, 3.0 "
+    "and 4.0 kN/m² in addition to self-weight; and (4) concrete cube compressive strength (fcu) of 30, 35 and 40 MPa. Slab "
+    "thicknesses follow the span-to-depth guidance reviewed in Section 2, and every model was designed to satisfy all "
+    "ECP 203-2020 stress, strength and deflection checks. The output recorded from each model is the optimum "
+    "prestressing steel rate (kg/m²).")
+figure(FIG("fig_4_3_study_plan.png"), 3.4, "Fig. 3. Parametric study plan: nine load cases × three concrete strengths × span grid.")
+
+# ---------- 5. Results ----------
+heading("5", "RESULTS AND DISCUSSION")
+subheading("5.1", "Design aid curves")
+para(
+    "The results are condensed into families of design aid curves giving the prestressing steel rate as a function of "
+    "the varied span for each load case and concrete strength, with one span direction held constant per family. "
+    "Figures 4–6 show representative families for X = 6.0, 8.0 and 10.0 m (fcu = 30 MPa) with the Y-direction span "
+    "varied from 6.0 to 10.0 m under all nine load combinations. The curves allow a designer to read off, for a "
+    "candidate bay size and loading, the expected prestressing steel quantity and thus to compare floor-system options "
+    "and run cost analyses without building a finite-element model.")
+figure(FIG("fig_5_1_X6_fcu30.png"), 3.1, "Fig. 4. Prestressing steel rate (kg/m²), fcu = 30 MPa, X = 6.0 m, Y varied; DL/LL = 2–4 kN/m².")
+figure(FIG("fig_5_7_X8_fcu30.png"), 3.1, "Fig. 5. Prestressing steel rate (kg/m²), fcu = 30 MPa, X = 8.0 m, Y varied; DL/LL = 2–4 kN/m².")
+figure(FIG("fig_5_13_X10_fcu30.png"), 3.1, "Fig. 6. Prestressing steel rate (kg/m²), fcu = 30 MPa, X = 10.0 m, Y varied; DL/LL = 2–4 kN/m².")
+subheading("5.2", "Parameter effects")
+para(
+    "Span in the banded (Y) direction and live load emerged as the primary determinants of the prestressing steel "
+    "requirement. Load cases with interchanged dead and live loads (e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with "
+    "LL = 2 kN/m²) produced essentially identical steel rates (median difference 0%, maximum 3.2% across the grid), "
+    "as expected from the service-level stress checks that govern the design. "
+    "Increasing concrete compressive strength reduced the steel demand, but with diminishing returns compared "
+    "with span and load adjustments. For span aspect ratios Z = x/y below unity, the steel quantity is governed by the "
+    "banded tendons along the Y-direction, whereas for Z above unity the uniform tendons in the X-direction govern, in "
+    "both cases reflecting the higher tendon demand over the interior columns. Placing the banded tendons along the "
+    "long direction and the uniform tendons along the short direction consistently improved performance and lowered "
+    "the prestressing rate (Fig. 7). Averaged over the studied cases, load variations raised the post-tensioning steel "
+    "rate by roughly 5–11.5% per load-case step (each step adds 1.0 kN/m² of imposed load), the sensitivity growing "
+    "with the fixed span (Section 5.3).")
+figure(FIG("fig_5_22_banded_X9.png"), 3.1, "Fig. 7. Total banded prestressing steel (kg) in the Y-direction, fcu = 40 MPa, X = 9.0 m, Y varied.")
+subheading("5.3", "Statistical analysis")
+para(
+    "ANOVA, multiple regression and correlation analyses were performed separately for each curve family (X = 6.0 "
+    "to 10.0 m) to support the static findings. In every family the Y-direction span was the most significant "
+    "predictor of the steel rate (p < 0.001 throughout), with regression coefficients growing from 0.19 kg/m² per "
+    "metre of span at X = 6.0 m to 0.63 kg/m² per metre at X = 10.0 m and span–steel correlations of r = 0.51–0.79; "
+    "the reported models explained between 40.6% and 64.5% of the variance (R² = 0.406–0.645). Concrete compressive "
+    "strength was statistically insignificant in all families (ANOVA and regression p = 0.096–0.364), each 5 MPa "
+    "increment reducing the steel rate by only 0.027–0.043 kg/m². Averaged per family, intensifying the load "
+    "combinations raised the post-tensioning steel rate by about 5% (X = 6.0 m) up to about 11.5% (X = 10.0 m) per "
+    "load-case step. These results consistently indicate that span selection and load estimation, rather than "
+    "concrete grade, are the effective levers for optimising prestressing steel quantities.")
+subheading("5.4", "Worked application")
+para(
+    "To illustrate the intended use of the curves, an existing hospital project that had already been fully designed "
+    "was reviewed using the generated graphs. With average spans of 9.0 m (X) and 7.0 m (Y), fcu = 40 MPa and "
+    "DL = LL = 4.0 kN/m², the corresponding curve predicts a prestressing steel rate of 5.7 kg/m², against an actual "
+    "designed rate of 4.9 kg/m² (the as-designed quantity excludes waste and protrusions). The curve estimate is "
+    "therefore about 16% on the conservative side — adequate for feasibility and cost studies, with the detailed "
+    "design recovering the margin. The full curve grid has additionally been implemented as an open-source "
+    "software estimator with a command-line, Python and web interface (see the Appendix).")
+
+# ---------- 6. Conclusions ----------
+heading("6", "CONCLUSIONS")
+para(
+    "A validated parametric study of 675 two-way post-tensioned flat slab design cases designed to "
+    "ECP 203-2020 was condensed into primary design aid curves for the prestressing steel rate. The main conclusions "
+    "are:")
+for c in [
+    "The Y-direction (banded) span and the live load are the primary determinants of the prestressing steel "
+    "requirement; accurate estimation of these two parameters matters most for material optimisation and structural "
+    "safety.",
+    "Increasing concrete compressive strength reduces steel demand only marginally and with diminishing returns; it "
+    "is not an effective substitute for span and load optimisation.",
+    "For span aspect ratios below unity the banded Y-direction tendons govern the steel quantity, while for ratios "
+    "above unity the uniform X-direction tendons govern, reflecting the tendon demand over interior columns.",
+    "Load cases with interchanged dead and live loads yield essentially identical prestressing steel rates under the "
+    "governing service-level checks.",
+    "Banded tendons along the long direction combined with uniform tendons along the short direction give the lowest "
+    "prestressing rates among the studied arrangements.",
+    "The proposed curves enable rapid span optimisation, steel quantity estimation and cost analysis for feasibility "
+    "studies without recourse to full finite-element modelling.",
+]:
+    p = doc.add_paragraph(c, style="List Bullet")
+    for r in p.runs: r.font.size = Pt(10)
+para(
+    "The scope of the curves should be respected when applying them: they cover gravity loading only, a single "
+    "tendon arrangement (uniform X / banded Y), regular column grids with spans of 6.0–10.0 m, imposed loads of "
+    "2.0–4.0 kN/m² and fcu of 30–40 MPa, all designed to ECP 203-2020 in a single analysis package; values outside "
+    "these ranges require project-specific analysis. "
+    "Future work should extend the curves to additional tendon arrangements (distributed–distributed, banded–banded "
+    "and mixed), lateral (seismic and wind) load effects, other analysis packages for cross-verification, PT slabs "
+    "with beams, and automation of the steel-rate estimation through a programming interface; application to built "
+    "projects would allow correction factors to be calibrated.")
+
+# ---------- Back matter ----------
+heading(None, "AUTHOR CONTRIBUTIONS")
+para("Conceptualization, methodology, software, formal analysis, investigation, writing—original draft: "
+     "H.M.K.; supervision, review and editing: H.A.A.; writing—review and editing, validation: R.K. All authors "
+     "have read and agreed to the published version of the manuscript.")
+heading(None, "CONFLICTS OF INTEREST")
+para("The authors declare no conflict of interest.")
+
+heading(None, "APPENDIX: SOFTWARE IMPLEMENTATION")
+para(
+    "The 675-case parametric grid underlying the design aid curves has been implemented as ptaid, an open-source "
+    "estimator that returns the prestressing steel rate (kg/m²), a preliminary slab thickness (mm) and the steel "
+    "quantity per interior panel for any combination of spans, loads and concrete strength inside the studied ranges, "
+    "using five-dimensional multilinear interpolation over the grid (spans X and Y, dead load, live load and fcu). "
+    "Inputs outside the grid are clamped and flagged. The implementation reproduces all 675 tabulated values exactly "
+    "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. An automated "
+    "test suite covers grid fidelity, interpolation behaviour, range handling and the dead/live-load interchange "
+    "symmetry (median difference 0%, maximum 3.2%).")
+para(
+    "The tool is available as a Python package with a command-line interface "
+    "(python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40) and as a dependency-free web calculator that plots "
+    "the interpolated curve family for the selected parameters, at https://kamsheh96.github.io/civil-paper/. "
+    "Source code and the extracted grid data: https://github.com/Kamsheh96/civil-paper (software/).")
+
+# ---------- References (APA 7, alphabetical, hanging indent) ----------
+heading(None, "REFERENCES")
+with open(os.path.join(HERE, "references.json")) as f:
+    refs = json.load(f)
+for entry in sorted(refs, key=lambda e: e["apa7"].lower()):
+    p = doc.add_paragraph()
+    r = p.add_run(entry["apa7"]); r.font.size = Pt(9)
+    pf = p.paragraph_format
+    pf.left_indent = Inches(0.25); pf.first_line_indent = Inches(-0.25); pf.space_after = Pt(4)
+
+out = os.path.join(HERE, "CivilEng-PT-slab-design-aids-draft-v2-IEEE.docx")
+doc.save(out)
+words = sum(len(p.text.split()) for p in doc.paragraphs)
+print("saved:", out, "| total words:", words)

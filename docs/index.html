@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT Slab Design Aid — ECP 203 Prestressing Steel Estimator</title>
+<style>
+  :root{
+    --surface-1:#fcfcfb; --page:#f9f9f7;
+    --ink-1:#0b0b0b; --ink-2:#52514e; --ink-muted:#898781;
+    --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,.10);
+    --s1:#2a78d6; --s2:#1baf7a; --s3:#eda100;
+    --warn-bg:#fdf3e0; --warn-ink:#7a5200;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --surface-1:#1a1a19; --page:#0d0d0d;
+      --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-muted:#898781;
+      --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+      --s1:#3987e5; --s2:#199e70; --s3:#c98500;
+      --warn-bg:#33270a; --warn-ink:#fab219;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink-1);
+       font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--ink-2);margin:0 0 20px;font-size:14px}
+  .card{background:var(--surface-1);border:1px solid var(--ring);border-radius:10px;
+        padding:16px;margin-bottom:16px}
+  .controls{display:flex;flex-wrap:wrap;gap:14px}
+  .ctl{display:flex;flex-direction:column;gap:4px}
+  .ctl label{font-size:12px;color:var(--ink-2)}
+  .ctl input{width:110px;padding:7px 9px;font:inherit;color:var(--ink-1);
+             background:var(--page);border:1px solid var(--axis);border-radius:6px}
+  .ctl .rng{font-size:11px;color:var(--ink-muted)}
+  .tiles{display:flex;flex-wrap:wrap;gap:16px}
+  .tile{flex:1 1 180px}
+  .tile .k{font-size:12px;color:var(--ink-2)}
+  .tile .v{font-size:30px;font-weight:650;letter-spacing:-.01em}
+  .tile .u{font-size:13px;color:var(--ink-muted);font-weight:400}
+  .warns{margin-top:10px;display:none;background:var(--warn-bg);color:var(--warn-ink);
+         border-radius:8px;padding:8px 12px;font-size:13px}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+  .chart-title{font-size:14px;font-weight:600}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2)}
+  .legend .chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  svg text{font:11px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink-muted)}
+  svg .endlab{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+  .tt{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--ring);
+      border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ink-2);box-shadow:0 4px 14px rgba(0,0,0,.12);
+      display:none;min-width:150px}
+  .tt b{color:var(--ink-1);font-variant-numeric:tabular-nums}
+  .toggle{font:12px system-ui;color:var(--ink-2);background:none;border:1px solid var(--axis);
+          border-radius:6px;padding:4px 10px;cursor:pointer}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+  th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--grid);
+        font-variant-numeric:tabular-nums;color:var(--ink-2)}
+  th{color:var(--ink-muted);font-weight:500;font-size:12px}
+  td:first-child,th:first-child{text-align:left}
+  .foot{font-size:12.5px;color:var(--ink-muted)}
+  .foot a{color:var(--s1)}
+  #tablewrap{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PT Slab Design Aid</h1>
+  <p class="sub">Prestressing steel estimator for two-way post-tensioned flat slabs per the Egyptian
+  Code of Practice (ECP&nbsp;203-2020) — interpolating the 675-case parametric grid of Kotb (2025),
+  Cairo University. Feasibility estimates only.</p>
+
+  <div class="card">
+    <div class="controls">
+      <div class="ctl"><label for="x">Span X — uniform tendons (m)</label>
+        <input id="x" type="number" value="9" step="0.1" min="6" max="10"><span class="rng">6–10 m</span></div>
+      <div class="ctl"><label for="y">Span Y — banded tendons (m)</label>
+        <input id="y" type="number" value="7" step="0.1" min="6" max="10"><span class="rng">6–10 m</span></div>
+      <div class="ctl"><label for="dl">Superimposed dead load (kN/m²)</label>
+        <input id="dl" type="number" value="4" step="0.1" min="2" max="4"><span class="rng">2–4 kN/m²</span></div>
+      <div class="ctl"><label for="ll">Live load (kN/m²)</label>
+        <input id="ll" type="number" value="4" step="0.1" min="2" max="4"><span class="rng">2–4 kN/m²</span></div>
+      <div class="ctl"><label for="fcu">Concrete cube strength f<sub>cu</sub> (MPa)</label>
+        <input id="fcu" type="number" value="40" step="1" min="30" max="40"><span class="rng">30–40 MPa</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tiles">
+      <div class="tile"><div class="k">Prestressing steel rate</div>
+        <div class="v" id="rate">–</div><div class="u">kg/m²</div></div>
+      <div class="tile"><div class="k">Preliminary slab thickness</div>
+        <div class="v" id="thick">–</div><div class="u">mm</div></div>
+      <div class="tile"><div class="k">Steel per interior panel</div>
+        <div class="v" id="panel">–</div><div class="u">kg (X × Y bay)</div></div>
+    </div>
+    <div class="warns" id="warns"></div>
+  </div>
+
+  <div class="card" style="position:relative">
+    <div class="chart-head">
+      <div>
+        <div class="chart-title" id="ctitle">Steel rate vs. span Y</div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <button class="toggle" id="tbtn" aria-pressed="false">Table view</button>
+    </div>
+    <div id="chartwrap"><svg id="chart" width="100%" height="360" role="img"
+         aria-label="Design aid curves: prestressing steel rate versus span in the Y direction for live loads of 2, 3 and 4 kN/m²"></svg></div>
+    <div id="tablewrap"></div>
+    <div class="tt" id="tt"></div>
+  </div>
+
+  <p class="foot">
+    Scope: gravity loads only · uniform-X / banded-Y tendons · regular grids · spans 6–10 m ·
+    DL/LL 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa · designed to ECP 203-2020 in RAM Concept.
+    Inputs outside the grid are clamped (a warning is shown). Always verify by detailed design.<br>
+    Source: Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs According to the
+    Egyptian Code</i>, M.Sc. thesis, Cairo University ·
+    <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
+    Python: <code>python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40</code>
+  </p>
+</div>
+
+<script>
+const DATA = {"6":{"D2L2":{"6":{"t_mm":140,"30":2.56,"35":2.47,"40":2.3},"7":{"t_mm":160,"30":2.48,"35":2.44,"40":2.26},"8":{"t_mm":180,"30":2.69,"35":2.6,"40":2.51},"9":{"t_mm":200,"30":3.25,"35":3.16,"40":2.98},"10":{"t_mm":230,"30":3.27,"35":3.18,"40":3.01}},"D2L3":{"6":{"t_mm":140,"30":3.25,"35":3.01,"40":2.83},"7":{"t_mm":160,"30":3.02,"35":2.86,"40":2.69},"8":{"t_mm":180,"30":3.18,"35":3.02,"40":2.9},"9":{"t_mm":200,"30":3.6,"35":3.51,"40":3.42},"10":{"t_mm":230,"30":3.71,"35":3.62,"40":3.53}},"D2L4":{"6":{"t_mm":140,"30":3.69,"35":3.54,"40":3.36},"7":{"t_mm":160,"30":3.6,"35":3.44,"40":3.27},"8":{"t_mm":180,"30":3.66,"35":3.51,"40":3.35},"9":{"t_mm":200,"30":4.12,"35":3.95,"40":3.86},"10":{"t_mm":230,"30":4.23,"35":4.14,"40":3.97}},"D3L2":{"6":{"t_mm":140,"30":3.19,"35":2.92,"40":2.83},"7":{"t_mm":160,"30":2.95,"35":2.8,"40":2.69},"8":{"t_mm":180,"30":3.09,"35":3.02,"40":2.9},"9":{"t_mm":200,"30":3.6,"35":3.49,"40":3.42},"10":{"t_mm":230,"30":3.71,"35":3.62,"40":3.53}},"D3L3":{"6":{"t_mm":140,"30":3.8,"35":3.6,"40":3.36},"7":{"t_mm":160,"30":3.68,"35":3.44,"40":3.27},"8":{"t_mm":180,"30":3.75,"35":3.59,"40":3.5},"9":{"t_mm":200,"30":4.04,"35":3.95,"40":3.86},"10":{"t_mm":230,"30":4.23,"35":4.06,"40":3.97}},"D3L4":{"6":{"t_mm":140,"30":4.33,"35":4.07,"40":3.8},"7":{"t_mm":160,"30":4.18,"35":4.02,"40":3.78},"8":{"t_mm":180,"30":4.3,"35":4.14,"40":3.99},"9":{"t_mm":200,"30":4.51,"35":4.45,"40":4.3},"10":{"t_mm":230,"30":4.58,"35":4.49,"40":4.41}},"D4L2":{"6":{"t_mm":140,"30":3.65,"35":3.54,"40":3.31},"7":{"t_mm":160,"30":3.55,"35":3.35,"40":3.27},"8":{"t_mm":180,"30":3.66,"35":3.51,"40":3.35},"9":{"t_mm":200,"30":4.09,"35":3.9,"40":3.8},"10":{"t_mm":230,"30":4.23,"35":4.14,"40":3.97}},"D4L3":{"6":{"t_mm":140,"30":4.25,"35":4.07,"40":3.8},"7":{"t_mm":160,"30":4.18,"35":3.96,"40":3.78},"8":{"t_mm":180,"30":4.21,"35":4.01,"40":3.89},"9":{"t_mm":200,"30":4.51,"35":4.45,"40":4.3},"10":{"t_mm":230,"30":4.58,"35":4.49,"40":4.41}},"D4L4":{"6":{"t_mm":140,"30":5.3,"35":4.95,"40":4.68},"7":{"t_mm":160,"30":4.85,"35":4.6,"40":4.36},"8":{"t_mm":180,"30":4.88,"35":4.71,"40":4.56},"9":{"t_mm":200,"30":5.15,"35":5.0,"40":4.77},"10":{"t_mm":230,"30":5.16,"35":5.02,"40":4.84}}},"7":{"D2L2":{"6":{"t_mm":160,"30":2.37,"35":2.21,"40":2.12},"7":{"t_mm":160,"30":3.1,"35":2.94,"40":2.79},"8":{"t_mm":180,"30":3.32,"35":3.1,"40":2.96},"9":{"t_mm":200,"30":3.38,"35":3.25,"40":3.0},"10":{"t_mm":230,"30":3.44,"35":3.36,"40":3.22}},"D2L3":{"6":{"t_mm":160,"30":2.95,"35":2.79,"40":2.62},"7":{"t_mm":160,"30":3.77,"35":3.62,"40":3.4},"8":{"t_mm":180,"30":3.96,"35":3.74,"40":3.53},"9":{"t_mm":200,"30":4.1,"35":3.88,"40":3.67},"10":{"t_mm":230,"30":3.97,"35":3.85,"40":3.67}},"D2L4":{"6":{"t_mm":160,"30":3.46,"35":3.37,"40":3.12},"7":{"t_mm":160,"30":4.53,"35":4.38,"40":4.07},"8":{"t_mm":180,"30":4.67,"35":4.46,"40":4.24},"9":{"t_mm":200,"30":4.68,"35":4.5,"40":4.3},"10":{"t_mm":230,"30":4.58,"35":4.45,"40":4.2}},"D3L2":{"6":{"t_mm":160,"30":2.95,"35":2.7,"40":2.61},"7":{"t_mm":160,"30":3.77,"35":3.62,"40":3.39},"8":{"t_mm":180,"30":3.88,"35":3.74,"40":3.53},"9":{"t_mm":200,"30":4.01,"35":3.88,"40":3.67},"10":{"t_mm":230,"30":3.97,"35":3.85,"40":3.67}},"D3L3":{"6":{"t_mm":160,"30":3.53,"35":3.37,"40":3.11},"7":{"t_mm":160,"30":4.53,"35":4.38,"40":4.15},"8":{"t_mm":180,"30":4.67,"35":4.46,"40":4.24},"9":{"t_mm":200,"30":4.7,"35":4.49,"40":4.29},"10":{"t_mm":230,"30":4.58,"35":4.45,"40":4.2}},"D3L4":{"6":{"t_mm":160,"30":4.11,"35":3.95,"40":3.78},"7":{"t_mm":160,"30":5.21,"35":5.13,"40":4.9},"8":{"t_mm":180,"30":5.37,"35":5.23,"40":4.95},"9":{"t_mm":200,"30":5.4,"35":5.27,"40":4.98},"10":{"t_mm":230,"30":5.2,"35":5.06,"40":4.81}},"D4L2":{"6":{"t_mm":160,"30":3.46,"35":3.37,"40":3.12},"7":{"t_mm":160,"30":4.53,"35":4.38,"40":4.07},"8":{"t_mm":180,"30":4.67,"35":4.43,"40":4.24},"9":{"t_mm":200,"30":4.68,"35":4.5,"40":4.3},"10":{"t_mm":230,"30":4.58,"35":4.45,"40":4.2}},"D4L3":{"6":{"t_mm":160,"30":4.11,"35":3.95,"40":3.78},"7":{"t_mm":160,"30":5.21,"35":5.13,"40":4.9},"8":{"t_mm":180,"30":5.37,"35":5.23,"40":4.95},"9":{"t_mm":200,"30":5.4,"35":5.27,"40":4.98},"10":{"t_mm":230,"30":5.2,"35":5.06,"40":4.81}},"D4L4":{"6":{"t_mm":160,"30":4.72,"35":4.56,"40":4.32},"7":{"t_mm":160,"30":5.96,"35":5.81,"40":5.58},"8":{"t_mm":180,"30":6.1,"35":5.87,"40":5.66},"9":{"t_mm":200,"30":6.17,"35":5.98,"40":5.7},"10":{"t_mm":230,"30":5.91,"35":5.78,"40":5.47}}},"8":{"D2L2":{"6":{"t_mm":180,"30":2.57,"35":2.41,"40":2.17},"7":{"t_mm":180,"30":3.28,"35":3.14,"40":3.0},"8":{"t_mm":180,"30":4.02,"35":3.92,"40":3.72},"9":{"t_mm":200,"30":4.14,"35":3.95,"40":3.7},"10":{"t_mm":230,"30":4.04,"35":3.86,"40":3.62}},"D2L3":{"6":{"t_mm":180,"30":3.13,"35":3.0,"40":2.88},"7":{"t_mm":180,"30":3.93,"35":3.79,"40":3.58},"8":{"t_mm":180,"30":4.97,"35":4.78,"40":4.52},"9":{"t_mm":200,"30":4.54,"35":4.37,"40":4.14},"10":{"t_mm":230,"30":4.64,"35":4.46,"40":4.23}},"D2L4":{"6":{"t_mm":180,"30":3.65,"35":3.6,"40":3.3},"7":{"t_mm":180,"30":4.63,"35":4.49,"40":4.33},"8":{"t_mm":180,"30":5.76,"35":5.56,"40":5.33},"9":{"t_mm":200,"30":5.23,"35":5.12,"40":4.95},"10":{"t_mm":230,"30":5.46,"35":5.23,"40":5.02}},"D3L2":{"6":{"t_mm":180,"30":3.13,"35":3.0,"40":2.88},"7":{"t_mm":180,"30":3.93,"35":3.79,"40":3.58},"8":{"t_mm":180,"30":4.97,"35":4.78,"40":4.52},"9":{"t_mm":200,"30":4.54,"35":4.37,"40":4.14},"10":{"t_mm":230,"30":4.64,"35":4.46,"40":4.23}},"D3L3":{"6":{"t_mm":180,"30":3.78,"35":3.63,"40":3.4},"7":{"t_mm":180,"30":4.63,"35":4.49,"40":4.28},"8":{"t_mm":180,"30":5.73,"35":5.56,"40":5.3},"9":{"t_mm":200,"30":5.68,"35":5.5,"40":5.25},"10":{"t_mm":230,"30":5.41,"35":5.17,"40":4.94}},"D3L4":{"6":{"t_mm":180,"30":4.4,"35":4.24,"40":3.94},"7":{"t_mm":180,"30":5.42,"35":5.21,"40":5.0},"8":{"t_mm":180,"30":6.55,"35":6.29,"40":6.09},"9":{"t_mm":200,"30":6.43,"35":6.31,"40":6.0},"10":{"t_mm":230,"30":6.07,"35":5.87,"40":5.69}},"D4L2":{"6":{"t_mm":180,"30":3.65,"35":3.6,"40":3.3},"7":{"t_mm":180,"30":4.63,"35":4.49,"40":4.33},"8":{"t_mm":180,"30":5.76,"35":5.56,"40":5.33},"9":{"t_mm":200,"30":5.23,"35":5.12,"40":4.95},"10":{"t_mm":230,"30":5.46,"35":5.23,"40":5.02}},"D4L3":{"6":{"t_mm":180,"30":4.4,"35":4.24,"40":3.94},"7":{"t_mm":180,"30":5.42,"35":5.21,"40":5.0},"8":{"t_mm":180,"30":6.55,"35":6.29,"40":6.09},"9":{"t_mm":200,"30":6.43,"35":6.31,"40":6.0},"10":{"t_mm":230,"30":6.07,"35":5.87,"40":5.69}},"D4L4":{"6":{"t_mm":180,"30":5.0,"35":4.88,"40":4.64},"7":{"t_mm":180,"30":6.01,"35":5.94,"40":5.66},"8":{"t_mm":180,"30":7.22,"35":7.06,"40":6.83},"9":{"t_mm":200,"30":7.18,"35":7.0,"40":6.81},"10":{"t_mm":230,"30":6.91,"35":6.67,"40":6.44}}},"9":{"D2L2":{"6":{"t_mm":200,"30":2.75,"35":2.59,"40":2.35},"7":{"t_mm":200,"30":3.34,"35":3.21,"40":3.1},"8":{"t_mm":200,"30":4.1,"35":3.94,"40":3.64},"9":{"t_mm":200,"30":5.02,"35":4.85,"40":4.55},"10":{"t_mm":230,"30":4.84,"35":4.72,"40":4.4}},"D2L3":{"6":{"t_mm":200,"30":3.41,"35":3.22,"40":3.0},"7":{"t_mm":200,"30":3.95,"35":3.89,"40":3.68},"8":{"t_mm":200,"30":4.85,"35":4.66,"40":4.48},"9":{"t_mm":200,"30":5.9,"35":5.66,"40":5.49},"10":{"t_mm":230,"30":5.56,"35":5.4,"40":5.17}},"D2L4":{"6":{"t_mm":200,"30":3.92,"35":3.77,"40":3.56},"7":{"t_mm":200,"30":4.7,"35":4.56,"40":4.37},"8":{"t_mm":200,"30":5.6,"35":5.4,"40":5.21},"9":{"t_mm":200,"30":6.72,"35":6.54,"40":6.31},"10":{"t_mm":230,"30":6.4,"35":6.18,"40":5.93}},"D3L2":{"6":{"t_mm":200,"30":3.41,"35":3.22,"40":3.0},"7":{"t_mm":200,"30":3.95,"35":3.89,"40":3.68},"8":{"t_mm":200,"30":4.85,"35":4.66,"40":4.48},"9":{"t_mm":200,"30":5.9,"35":5.66,"40":5.49},"10":{"t_mm":230,"30":5.56,"35":5.4,"40":5.17}},"D3L3":{"6":{"t_mm":200,"30":3.92,"35":3.77,"40":4.58},"7":{"t_mm":200,"30":4.77,"35":4.58,"40":4.37},"8":{"t_mm":200,"30":5.5,"35":5.32,"40":5.14},"9":{"t_mm":200,"30":6.78,"35":6.6,"40":6.34},"10":{"t_mm":230,"30":6.4,"35":6.2,"40":5.98}},"D3L4":{"6":{"t_mm":200,"30":4.52,"35":4.27,"40":3.97},"7":{"t_mm":200,"30":5.48,"35":5.27,"40":5.03},"8":{"t_mm":200,"30":6.2,"35":6.0,"40":5.8},"9":{"t_mm":200,"30":7.53,"35":7.36,"40":7.11},"10":{"t_mm":230,"30":7.29,"35":7.04,"40":6.73}},"D4L2":{"6":{"t_mm":200,"30":3.92,"35":3.77,"40":3.56},"7":{"t_mm":200,"30":4.7,"35":4.56,"40":4.37},"8":{"t_mm":200,"30":5.6,"35":5.4,"40":5.21},"9":{"t_mm":200,"30":6.72,"35":6.54,"40":6.31},"10":{"t_mm":230,"30":6.4,"35":6.18,"40":5.93}},"D4L3":{"6":{"t_mm":200,"30":4.52,"35":4.27,"40":3.97},"7":{"t_mm":200,"30":5.48,"35":5.27,"40":5.03},"8":{"t_mm":200,"30":6.2,"35":6.0,"40":5.8},"9":{"t_mm":200,"30":7.53,"35":7.36,"40":7.11},"10":{"t_mm":230,"30":7.29,"35":7.04,"40":6.73}},"D4L4":{"6":{"t_mm":200,"30":5.1,"35":4.9,"40":4.68},"7":{"t_mm":200,"30":6.12,"35":5.98,"40":5.71},"8":{"t_mm":200,"30":7.0,"35":6.88,"40":6.57},"9":{"t_mm":200,"30":8.27,"35":8.1,"40":7.92},"10":{"t_mm":230,"30":8.15,"35":7.85,"40":7.57}}},"10":{"D2L2":{"6":{"t_mm":230,"30":3.86,"35":3.65,"40":3.41},"7":{"t_mm":230,"30":3.39,"35":3.26,"40":3.05},"8":{"t_mm":230,"30":4.12,"35":3.9,"40":3.66},"9":{"t_mm":230,"30":4.8,"35":4.631111,"40":4.355556},"10":{"t_mm":230,"30":5.697,"35":5.427,"40":5.193}},"D2L3":{"6":{"t_mm":230,"30":4.57,"35":4.36,"40":4.12},"7":{"t_mm":230,"30":3.97,"35":3.84,"40":3.64},"8":{"t_mm":230,"30":4.77,"35":4.47,"40":4.23},"9":{"t_mm":230,"30":5.635556,"35":5.466667,"40":5.182222},"10":{"t_mm":230,"30":6.534,"35":6.3,"40":6.165}},"D2L4":{"6":{"t_mm":230,"30":5.34,"35":5.13,"40":4.83},"7":{"t_mm":230,"30":4.63,"35":4.45,"40":4.23},"8":{"t_mm":230,"30":5.41,"35":5.24,"40":5.0},"9":{"t_mm":230,"30":6.373333,"35":6.177778,"40":5.982222},"10":{"t_mm":230,"30":7.353,"35":7.146,"40":6.93}},"D3L2":{"6":{"t_mm":230,"30":4.57,"35":4.36,"40":4.12},"7":{"t_mm":230,"30":3.97,"35":3.84,"40":3.64},"8":{"t_mm":230,"30":4.77,"35":4.47,"40":4.23},"9":{"t_mm":230,"30":5.635556,"35":5.466667,"40":5.182222},"10":{"t_mm":230,"30":6.534,"35":6.3,"40":6.165}},"D3L3":{"6":{"t_mm":230,"30":5.34,"35":5.13,"40":4.83},"7":{"t_mm":230,"30":4.71,"35":4.47,"40":4.32},"8":{"t_mm":230,"30":5.35,"35":5.18,"40":5.0},"9":{"t_mm":230,"30":6.34,"35":6.17,"40":5.87},"10":{"t_mm":230,"30":7.3,"35":7.12,"40":6.93}},"D3L4":{"6":{"t_mm":230,"30":6.08,"35":5.87,"40":5.36},"7":{"t_mm":230,"30":5.3,"35":5.16,"40":4.85},"8":{"t_mm":230,"30":6.01,"35":5.8,"40":5.55},"9":{"t_mm":230,"30":7.15,"35":6.91,"40":6.63},"10":{"t_mm":230,"30":8.24,"35":8.01,"40":7.8}},"D4L2":{"6":{"t_mm":230,"30":5.34,"35":5.13,"40":4.83},"7":{"t_mm":230,"30":4.63,"35":4.45,"40":4.23},"8":{"t_mm":230,"30":5.41,"35":5.24,"40":5.0},"9":{"t_mm":230,"30":6.37,"35":6.18,"40":5.98},"10":{"t_mm":230,"30":7.35,"35":7.15,"40":6.93}},"D4L3":{"6":{"t_mm":230,"30":6.08,"35":5.87,"40":5.36},"7":{"t_mm":230,"30":5.3,"35":5.16,"40":4.85},"8":{"t_mm":230,"30":6.01,"35":5.8,"40":5.55},"9":{"t_mm":230,"30":7.15,"35":6.91,"40":6.63},"10":{"t_mm":230,"30":8.24,"35":8.01,"40":7.8}},"D4L4":{"6":{"t_mm":230,"30":6.74,"35":6.5,"40":6.14},"7":{"t_mm":230,"30":5.7,"35":5.52,"40":5.31},"8":{"t_mm":230,"30":6.71,"35":6.52,"40":6.33},"9":{"t_mm":230,"30":8.0,"35":7.72,"40":7.44},"10":{"t_mm":230,"30":9.22,"35":8.96,"40":8.69}}}};
+const XG=[6,7,8,9,10], YG=[6,7,8,9,10], LG=[2,3,4], FG=[30,35,40];
+const SERIES=[{ll:2,var:'--s1',name:'LL = 2 kN/m²'},{ll:3,var:'--s2',name:'LL = 3 kN/m²'},{ll:4,var:'--s3',name:'LL = 4 kN/m²'}];
+
+function gridRate(x,y,dl,ll,f){ return DATA[x]['D'+dl+'L'+ll][y][String(f)]; }
+function gridThick(x,y,dl,ll){ return DATA[x]['D'+dl+'L'+ll][y]['t_mm']; }
+function bracket(g,v){
+  if(v<=g[0])return[0,0,0]; if(v>=g[g.length-1])return[g.length-1,g.length-1,0];
+  let i=0; while(g[i+1]<v)i++;
+  if(g[i]===v)return[i,i,0];
+  return [i,i+1,(v-g[i])/(g[i+1]-g[i])];
+}
+function interp(axes,fn,pt){
+  if(!axes.length)return fn(...pt);
+  const [g,...rest]=axes,[v,...tail]=pt,[lo,hi,w]=bracket(g,v);
+  const a=interp(rest,(...t)=>fn(g[lo],...t),tail);
+  if(lo===hi)return a;
+  const b=interp(rest,(...t)=>fn(g[hi],...t),tail);
+  return a*(1-w)+b*w;
+}
+const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
+function estimate(x,y,dl,ll,f){
+  const warns=[];
+  [['Span X',x,6,10,'m'],['Span Y',y,6,10,'m'],['Dead load',dl,2,4,'kN/m²'],
+   ['Live load',ll,2,4,'kN/m²'],['fcu',f,30,40,'MPa']].forEach(([n,v,lo,hi,u])=>{
+    if(!(v>=lo&&v<=hi))warns.push(`${n} = ${v} ${u} is outside the studied range ${lo}–${hi} ${u}; value clamped — estimate unreliable.`);
+  });
+  const rate=interp([XG,YG,LG,LG,FG],gridRate,[x,y,dl,ll,f]);
+  const t=interp([XG,YG,LG,LG],gridThick,[x,y,dl,ll]);
+  return {rate,t,panel:rate*clamp(x,6,10)*clamp(y,6,10),warns};
+}
+
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const inputs=['x','y','dl','ll','fcu'].map($);
+
+function readInputs(){
+  return {x:+$('x').value||6, y:+$('y').value||6, dl:+$('dl').value||2, ll:+$('ll').value||2, fcu:+$('fcu').value||30};
+}
+
+let curveCache=null;
+function update(){
+  const p=readInputs();
+  const r=estimate(p.x,p.y,p.dl,p.ll,p.fcu);
+  $('rate').textContent=r.rate.toFixed(2);
+  $('thick').textContent=Math.round(r.t);
+  $('panel').textContent=Math.round(r.panel);
+  const w=$('warns');
+  w.style.display=r.warns.length?'block':'none';
+  w.textContent=r.warns.join(' ');
+  $('ctitle').textContent=`Steel rate vs. span Y — X = ${clamp(p.x,6,10)} m, DL = ${clamp(p.dl,2,4)} kN/m², fcu = ${clamp(p.fcu,30,40)} MPa`;
+  drawChart(p);
+  drawTable(p);
+}
+
+const M={t:18,r:96,b:40,l:46};
+function chartGeom(){
+  const svg=$('chart'), W=svg.clientWidth||900, H=360;
+  return {svg,W,H,pw:W-M.l-M.r,ph:H-M.t-M.b};
+}
+function seriesData(p){
+  const xs=[]; for(let y=6;y<=10.001;y+=0.1)xs.push(Math.round(y*10)/10);
+  return SERIES.map(s=>({...s,pts:xs.map(y=>[y,estimate(p.x,y,p.dl,s.ll,p.fcu).rate])}));
+}
+function drawChart(p){
+  const {svg,W,H,pw,ph}=chartGeom();
+  const data=curveCache=seriesData(p);
+  const all=data.flatMap(s=>s.pts.map(q=>q[1]));
+  let lo=Math.floor(Math.min(...all)*2)/2-0.5, hi=Math.ceil(Math.max(...all)*2)/2+0.5;
+  const sx=y=>M.l+(y-6)/(10-6)*pw, sy=v=>M.t+(hi-v)/(hi-lo)*ph;
+  let g='';
+  // gridlines + y ticks
+  for(let v=Math.ceil(lo);v<=hi;v+=1){
+    g+=`<line x1="${M.l}" y1="${sy(v)}" x2="${M.l+pw}" y2="${sy(v)}" stroke="${css('--grid')}" stroke-width="1"/>`;
+    g+=`<text x="${M.l-8}" y="${sy(v)+4}" text-anchor="end">${v}</text>`;
+  }
+  // x axis
+  g+=`<line x1="${M.l}" y1="${M.t+ph}" x2="${M.l+pw}" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1"/>`;
+  for(let y=6;y<=10;y++)
+    g+=`<text x="${sx(y)}" y="${M.t+ph+18}" text-anchor="middle">${y}</text>`;
+  g+=`<text x="${M.l+pw/2}" y="${H-4}" text-anchor="middle">Span Y (m)</text>`;
+  g+=`<text transform="translate(12 ${M.t+ph/2}) rotate(-90)" text-anchor="middle">Steel rate (kg/m²)</text>`;
+  // series
+  data.forEach(s=>{
+    const c=css(s.var);
+    const d=s.pts.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join('');
+    g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    YG.forEach(y=>{
+      const v=s.pts.find(q=>q[0]===y)[1];
+      g+=`<circle cx="${sx(y)}" cy="${sy(v)}" r="3" fill="${c}"/>`;
+    });
+    const last=s.pts[s.pts.length-1];
+    g+=`<circle cx="${M.l+pw+10}" cy="${sy(last[1])}" r="4" fill="${c}"/>`+
+       `<text class="endlab" x="${M.l+pw+18}" y="${sy(last[1])+4}">LL=${s.ll}</text>`;
+  });
+  // current query marker on nearest LL series
+  const cl=clamp(p.ll,2,4);
+  const near=SERIES.reduce((a,b)=>Math.abs(b.ll-cl)<Math.abs(a.ll-cl)?b:a);
+  const qy=clamp(p.y,6,10);
+  const qv=estimate(p.x,qy,p.dl,near.ll,p.fcu).rate;
+  g+=`<circle cx="${sx(qy)}" cy="${sy(qv)}" r="6" fill="${css(near.var)}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
+  // hover capture
+  g+=`<rect id="hover" x="${M.l}" y="${M.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  g+=`<line id="xhair" x1="0" y1="${M.t}" x2="0" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1" style="display:none"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=g;
+  // legend
+  $('legend').innerHTML=SERIES.map(s=>
+    `<span><span class="chip" style="background:${css(s.var)}"></span>${s.name}</span>`).join('');
+  bindHover(sx,sy);
+}
+function bindHover(sx,sy){
+  const svg=$('chart'), tt=$('tt'), xh=svg.querySelector('#xhair'), hov=svg.querySelector('#hover');
+  hov.onmousemove=e=>{
+    const r=svg.getBoundingClientRect();
+    const fx=(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);
+    let y=6+(fx-M.l)/( (svg.viewBox.baseVal.width-M.l-M.r))*(10-6);
+    y=Math.round(clamp(y,6,10)*10)/10;
+    xh.setAttribute('x1',sx(y)); xh.setAttribute('x2',sx(y)); xh.style.display='';
+    const rows=curveCache.map(s=>{
+      const q=s.pts.find(q=>Math.abs(q[0]-y)<1e-6)||s.pts[s.pts.length-1];
+      return `<div><span class="chip" style="background:${css(s.var)};display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px"></span>LL=${s.ll}: <b>${q[1].toFixed(2)}</b> kg/m²</div>`;
+    }).join('');
+    tt.innerHTML=`<div style="margin-bottom:4px">Y = <b>${y.toFixed(1)}</b> m</div>${rows}`;
+    tt.style.display='block';
+    const card=svg.closest('.card').getBoundingClientRect();
+    tt.style.left=Math.min(e.clientX-card.left+14, card.width-170)+'px';
+    tt.style.top=(e.clientY-card.top+10)+'px';
+  };
+  hov.onmouseleave=()=>{tt.style.display='none';xh.style.display='none';};
+}
+function drawTable(p){
+  const rows=YG.map(y=>{
+    const cells=SERIES.map(s=>estimate(p.x,y,p.dl,s.ll,p.fcu).rate.toFixed(2)).map(v=>`<td>${v}</td>`).join('');
+    return `<tr><td>Y = ${y} m</td>${cells}</tr>`;
+  }).join('');
+  $('tablewrap').innerHTML=`<table><thead><tr><th>Span</th>${SERIES.map(s=>`<th>${s.name} (kg/m²)</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+$('tbtn').onclick=()=>{
+  const t=$('tablewrap'),c=$('chartwrap'),on=t.style.display!=='block';
+  t.style.display=on?'block':'none'; c.style.display=on?'none':'block';
+  $('tbtn').textContent=on?'Chart view':'Table view';
+  $('tbtn').setAttribute('aria-pressed',on);
+};
+inputs.forEach(el=>el.addEventListener('input',update));
+addEventListener('resize',()=>drawChart(readInputs()));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
+update();
+</script>
+</body>
+</html>
