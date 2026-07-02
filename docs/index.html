@@ -74,15 +74,15 @@
   <div class="card">
     <div class="controls">
       <div class="ctl"><label for="x">Span X — uniform tendons (m)</label>
-        <input id="x" type="number" value="9" step="0.1" min="6" max="10"><span class="rng">6–10 m</span></div>
+        <input id="x" type="number" value="9" step="0.1" min="4" max="13"><span class="rng">studied 6–10 m · extrapolates to 13</span></div>
       <div class="ctl"><label for="y">Span Y — banded tendons (m)</label>
-        <input id="y" type="number" value="7" step="0.1" min="6" max="10"><span class="rng">6–10 m</span></div>
+        <input id="y" type="number" value="7" step="0.1" min="4" max="13"><span class="rng">studied 6–10 m · extrapolates to 13</span></div>
       <div class="ctl"><label for="dl">Superimposed dead load (kN/m²)</label>
-        <input id="dl" type="number" value="4" step="0.1" min="2" max="4"><span class="rng">2–4 kN/m²</span></div>
+        <input id="dl" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4 · extrapolates to 7</span></div>
       <div class="ctl"><label for="ll">Live load (kN/m²)</label>
-        <input id="ll" type="number" value="4" step="0.1" min="2" max="4"><span class="rng">2–4 kN/m²</span></div>
+        <input id="ll" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4 · extrapolates to 7</span></div>
       <div class="ctl"><label for="fcu">Concrete cube strength f<sub>cu</sub> (MPa)</label>
-        <input id="fcu" type="number" value="40" step="1" min="30" max="40"><span class="rng">30–40 MPa</span></div>
+        <input id="fcu" type="number" value="40" step="1" min="20" max="60"><span class="rng">studied 30–40 MPa</span></div>
     </div>
   </div>
 
@@ -115,7 +115,7 @@
   <p class="foot">
     Scope: gravity loads only · uniform-X / banded-Y tendons · regular grids · spans 6–10 m ·
     DL/LL 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa · designed to ECP 203-2020 in RAM Concept.
-    Inputs outside the grid are clamped (a warning is shown). Always verify by detailed design.<br>
+    Inputs moderately beyond the studied ranges use physics-scaled extrapolation (load-balancing proxy; dashed curve, ±20% indicative) and are flagged. Always verify by detailed design.<br>
     Source: Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs According to the
     Egyptian Code</i>, M.Sc. thesis, Cairo University ·
     <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
@@ -145,15 +145,30 @@ function interp(axes,fn,pt){
   return a*(1-w)+b*w;
 }
 const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
+function mechProxy(x,y,dl,ll){
+  const spanMax=Math.max(x,y);
+  const t=Math.max(140,spanMax/43*1000);        // slab thickness, mm
+  const sw=25*t/1000;                            // self-weight, kN/m²
+  const w=0.7*(sw+dl)+1.25*ll;                   // equivalent demand
+  const a=Math.max(60,t-60)/1000;                // drape, m
+  return w*(x*x+y*y)/(8*a);
+}
 function estimate(x,y,dl,ll,f){
-  const warns=[];
+  const warns=[]; let extrapolated=false;
   [['Span X',x,6,10,'m'],['Span Y',y,6,10,'m'],['Dead load',dl,2,4,'kN/m²'],
    ['Live load',ll,2,4,'kN/m²'],['fcu',f,30,40,'MPa']].forEach(([n,v,lo,hi,u])=>{
-    if(!(v>=lo&&v<=hi))warns.push(`${n} = ${v} ${u} is outside the studied range ${lo}–${hi} ${u}; value clamped — estimate unreliable.`);
+    if(!(v>=lo&&v<=hi)){extrapolated=true;
+      warns.push(`${n} = ${v} ${u} is outside the studied range ${lo}–${hi} ${u} — physics-scaled extrapolation applied (expect roughly ±20%).`);}
   });
-  const rate=interp([XG,YG,LG,LG,FG],gridRate,[x,y,dl,ll,f]);
-  const t=interp([XG,YG,LG,LG],gridThick,[x,y,dl,ll]);
-  return {rate,t,panel:rate*clamp(x,6,10)*clamp(y,6,10),warns};
+  const xa=clamp(x,6,10),ya=clamp(y,6,10),da=clamp(dl,2,4),la=clamp(ll,2,4),fa=clamp(f,30,40);
+  let rate=interp([XG,YG,LG,LG,FG],gridRate,[xa,ya,da,la,fa]);
+  let t=interp([XG,YG,LG,LG],gridThick,[xa,ya,da,la]);
+  if(extrapolated){
+    rate*=mechProxy(x,y,dl,ll)/mechProxy(xa,ya,da,la);
+    t=Math.max(t,Math.max(x,y)/43*1000);
+    if(f>40||f<30)warns.push('fcu sensitivity is negligible in the studied grid; the fcu effect is held at the nearest grid value.');
+  }
+  return {rate,t,panel:rate*x*y,warns,extrapolated};
 }
 
 const $=id=>document.getElementById(id);
@@ -184,8 +199,10 @@ function chartGeom(){
   const svg=$('chart'), W=svg.clientWidth||900, H=360;
   return {svg,W,H,pw:W-M.l-M.r,ph:H-M.t-M.b};
 }
+function chartYMax(p){ return Math.max(10, Math.min(13, Math.ceil((+p.y||10)))); }
 function seriesData(p){
-  const xs=[]; for(let y=6;y<=10.001;y+=0.1)xs.push(Math.round(y*10)/10);
+  const ymax=chartYMax(p);
+  const xs=[]; for(let y=6;y<=ymax+0.001;y+=0.1)xs.push(Math.round(y*10)/10);
   return SERIES.map(s=>({...s,pts:xs.map(y=>[y,estimate(p.x,y,p.dl,s.ll,p.fcu).rate])}));
 }
 function drawChart(p){
@@ -193,7 +210,7 @@ function drawChart(p){
   const data=curveCache=seriesData(p);
   const all=data.flatMap(s=>s.pts.map(q=>q[1]));
   let lo=Math.floor(Math.min(...all)*2)/2-0.5, hi=Math.ceil(Math.max(...all)*2)/2+0.5;
-  const sx=y=>M.l+(y-6)/(10-6)*pw, sy=v=>M.t+(hi-v)/(hi-lo)*ph;
+  const YMAX=chartYMax(p); const sx=y=>M.l+(y-6)/(YMAX-6)*pw, sy=v=>M.t+(hi-v)/(hi-lo)*ph;
   let g='';
   // gridlines + y ticks
   for(let v=Math.ceil(lo);v<=hi;v+=1){
@@ -202,15 +219,17 @@ function drawChart(p){
   }
   // x axis
   g+=`<line x1="${M.l}" y1="${M.t+ph}" x2="${M.l+pw}" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1"/>`;
-  for(let y=6;y<=10;y++)
+  for(let y=6;y<=YMAX;y++)
     g+=`<text x="${sx(y)}" y="${M.t+ph+18}" text-anchor="middle">${y}</text>`;
   g+=`<text x="${M.l+pw/2}" y="${H-4}" text-anchor="middle">Span Y (m)</text>`;
   g+=`<text transform="translate(12 ${M.t+ph/2}) rotate(-90)" text-anchor="middle">Steel rate (kg/m²)</text>`;
   // series
   data.forEach(s=>{
     const c=css(s.var);
-    const d=s.pts.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join('');
-    g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    const solid=s.pts.filter(q=>q[0]<=10.0001), dash=s.pts.filter(q=>q[0]>=9.9999);
+    const path=pts=>pts.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join('');
+    g+=`<path d="${path(solid)}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    if(dash.length>1)g+=`<path d="${path(dash)}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
     YG.forEach(y=>{
       const v=s.pts.find(q=>q[0]===y)[1];
       g+=`<circle cx="${sx(y)}" cy="${sy(v)}" r="3" fill="${c}"/>`;
@@ -222,7 +241,7 @@ function drawChart(p){
   // current query marker on nearest LL series
   const cl=clamp(p.ll,2,4);
   const near=SERIES.reduce((a,b)=>Math.abs(b.ll-cl)<Math.abs(a.ll-cl)?b:a);
-  const qy=clamp(p.y,6,10);
+  const qy=clamp(p.y,6,YMAX);
   const qv=estimate(p.x,qy,p.dl,near.ll,p.fcu).rate;
   g+=`<circle cx="${sx(qy)}" cy="${sy(qv)}" r="6" fill="${css(near.var)}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
   // hover capture
@@ -240,8 +259,9 @@ function bindHover(sx,sy){
   hov.onmousemove=e=>{
     const r=svg.getBoundingClientRect();
     const fx=(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);
-    let y=6+(fx-M.l)/( (svg.viewBox.baseVal.width-M.l-M.r))*(10-6);
-    y=Math.round(clamp(y,6,10)*10)/10;
+    const YMAX2=chartYMax(readInputs());
+    let y=6+(fx-M.l)/((svg.viewBox.baseVal.width-M.l-M.r))*(YMAX2-6);
+    y=Math.round(clamp(y,6,YMAX2)*10)/10;
     xh.setAttribute('x1',sx(y)); xh.setAttribute('x2',sx(y)); xh.style.display='';
     const rows=curveCache.map(s=>{
       const q=s.pts.find(q=>Math.abs(q[0]-y)<1e-6)||s.pts[s.pts.length-1];

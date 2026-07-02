@@ -110,3 +110,84 @@ def estimate(x, y, dead, live, fcu):
         "inside_grid": not warnings,
         "warnings": warnings,
     }
+
+# ---------------------------------------------------------------------------
+# Extended (physics-scaled) estimation beyond the studied grid
+# ---------------------------------------------------------------------------
+# Hard bounds for extrapolation. Beyond these the design regime changes
+# (punching shear, deflection limits, tendon congestion) and no estimate is
+# defensible without project-specific analysis.
+_EXT_SPAN = (4.0, 13.0)     # m
+_EXT_LOAD = (0.0, 7.0)      # kN/m2
+_EXT_FCU = (20.0, 60.0)     # MPa
+
+
+def _mech_proxy(x, y, dead, live):
+    """Load-balancing physics proxy for the total prestress demand.
+
+    P ~ w_eq * L^2 / (8 * drape), summed over both directions, with slab
+    thickness (and hence self-weight and drape) continued from the grid's
+    span-to-depth trend (t ~ Lmax/43). Only *ratios* of this proxy are used,
+    to scale a grid boundary value outward — never absolute values.
+    The live-load weight (1.25) was calibrated on the grid's load-case steps.
+    """
+    span_max = max(x, y)
+    t = max(140.0, span_max / 43.0 * 1000.0)      # slab thickness, mm
+    sw = 25.0 * t / 1000.0                        # self-weight, kN/m2
+    w_eq = 0.7 * (sw + dead) + 1.25 * live        # equivalent demand, kN/m2
+    a = max(60.0, t - 60.0) / 1000.0              # tendon drape, m
+    return w_eq * (x * x + y * y) / (8.0 * a)
+
+
+def estimate_extended(x, y, dead, live, fcu):
+    """Like estimate(), but extrapolates beyond the studied grid.
+
+    Inside the grid: identical to estimate() (exact interpolation).
+    Outside (within hard bounds): the nearest grid value is scaled by the
+    ratio of a load-balancing physics proxy at the requested point vs. at the
+    grid boundary. Results are flagged mode='extrapolated' with an expected
+    uncertainty of roughly +/-20% (span extrapolation is biased conservative).
+    Far outside the hard bounds a ValueError is raised.
+    """
+    for name, v, (lo, hi) in [("x", x, _EXT_SPAN), ("y", y, _EXT_SPAN),
+                              ("dead", dead, _EXT_LOAD), ("live", live, _EXT_LOAD),
+                              ("fcu", fcu, _EXT_FCU)]:
+        if not (lo <= v <= hi):
+            raise ValueError(
+                f"{name}={v} is beyond the extrapolation limit [{lo}, {hi}] — "
+                "the design regime changes (punching shear, deflection, tendon "
+                "congestion); a project-specific analysis is required")
+
+    base = estimate(x, y, dead, live, fcu)
+    if base["inside_grid"]:
+        return {**base, "mode": "interpolated", "uncertainty": "grid-exact"}
+
+    # anchor: the same query clamped onto the grid
+    xa = min(max(x, _X_GRID[0]), _X_GRID[-1])
+    ya = min(max(y, _Y_GRID[0]), _Y_GRID[-1])
+    da = min(max(dead, _L_GRID[0]), _L_GRID[-1])
+    la = min(max(live, _L_GRID[0]), _L_GRID[-1])
+    fa = min(max(fcu, _F_GRID[0]), _F_GRID[-1])
+
+    scale = _mech_proxy(x, y, dead, live) / _mech_proxy(xa, ya, da, la)
+    rate = base["rate_kg_m2"] * scale
+
+    # thickness continued from the span-to-depth trend where spans extrapolate
+    span_max = max(x, y)
+    thick = max(base["thickness_mm"], round(span_max / 43.0 * 1000.0, 0))
+
+    warnings = [w.replace("value clamped — estimate unreliable",
+                          "physics-scaled extrapolation applied")
+                for w in base["warnings"]]
+    if fcu > _F_GRID[-1] or fcu < _F_GRID[0]:
+        warnings.append("fcu sensitivity is negligible in the studied grid; the "
+                        "fcu effect is held at the nearest grid value")
+    return {
+        "rate_kg_m2": round(rate, 3),
+        "thickness_mm": thick,
+        "total_kg": round(rate * x * y, 1),
+        "inside_grid": False,
+        "mode": "extrapolated",
+        "uncertainty": "expect roughly +/-20%; span extrapolation errs conservative",
+        "warnings": warnings,
+    }

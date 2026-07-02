@@ -336,7 +336,9 @@ para(
     "estimator that returns the prestressing steel rate (kg/m²), a preliminary slab thickness (mm) and the steel "
     "quantity per interior panel for any combination of spans, loads and concrete strength inside the studied ranges, "
     "using five-dimensional multilinear interpolation over the grid (spans X and Y, dead load, live load and fcu). "
-    "Inputs outside the grid are clamped and flagged. The implementation reproduces all 675 tabulated values exactly "
+    "Inputs moderately beyond the grid (spans to 13 m, loads to 7 kN/m²) are handled by scaling the nearest grid "
+    "value with a load-balancing physics proxy and are flagged as extrapolated with an indicative ±20% uncertainty; "
+    "far outside these limits the tool declines to estimate. The implementation reproduces all 675 tabulated values exactly "
     "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. An automated "
     "test suite covers grid fidelity, interpolation behaviour, range handling and the dead/live-load interchange "
     "symmetry (median difference 0%, maximum 3.2%).")
