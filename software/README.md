@@ -1,0 +1,53 @@
+# ptaid — PT slab design-aid estimator
+
+Implements the "future work" item of Kotb (2025): a programmatic interface to the
+thesis's design aid curves for two-way post-tensioned flat slabs per the Egyptian
+Code of Practice (ECP 203-2020).
+
+Estimates, for a candidate bay and loading:
+- **prestressing steel rate** (kg/m²),
+- **preliminary slab thickness** (mm),
+- **steel per interior panel** (kg),
+
+by multilinear interpolation over the full 675-case parametric grid extracted from
+thesis Tables 5.2–5.6 (spans 6–10 m both directions, DL/LL 2–4 kN/m², fcu 30–40 MPa,
+uniform tendons in X / banded in Y).
+
+## Use
+
+```bash
+# CLI
+python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40
+
+# Python
+from ptaid import estimate
+r = estimate(x=9, y=7, dead=4, live=4, fcu=40)
+print(r["rate_kg_m2"], r["thickness_mm"])
+```
+
+Run from this directory (or put `software/` on `PYTHONPATH`).
+
+## Validation
+
+`python3 -m pytest tests/` — checks include:
+- all 675 grid points reproduce the thesis tables,
+- the thesis Appendix A worked example (hospital, X=9 m, Y=7 m, fcu=40, DL=LL=4)
+  returns 5.71 kg/m² (thesis curve read: ~5.7; actual detailed design: 4.9 —
+  the curves are deliberately ~16% conservative for feasibility use),
+- interchanged DL/LL cases agree (median difference 0%, max 3.2% in the source data),
+- out-of-range inputs are clamped with explicit warnings.
+
+## Scope / disclaimer
+
+Gravity loads only; one tendon arrangement (uniform X / banded Y); regular grids;
+6–10 m spans; ECP 203-2020; single analysis package (RAM Concept). Outside these
+ranges the tool clamps and warns. Feasibility estimates only — always verify by
+detailed design.
+
+## Files
+
+- `ptaid/data.json` — the 675-case grid (steel rates + slab thicknesses)
+- `ptaid/__init__.py` — `estimate()` (5-D multilinear interpolation)
+- `ptaid/__main__.py` — CLI
+- `extract_data.py` — regenerates `data.json` from the thesis PDF (provenance)
+- `tests/` — pytest suite

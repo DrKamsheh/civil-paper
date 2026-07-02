@@ -256,8 +256,9 @@ subheading("5.2", "Parameter effects")
 para(
     "Span in the banded (Y) direction and live load emerged as the primary determinants of the prestressing steel "
     "requirement. Load cases with interchanged dead and live loads (e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with "
-    "LL = 2 kN/m²) produced identical steel rates, as expected from the service-level stress checks that govern the "
-    "design. Increasing concrete compressive strength reduced the steel demand, but with diminishing returns compared "
+    "LL = 2 kN/m²) produced essentially identical steel rates (median difference 0%, maximum 3.2% across the grid), "
+    "as expected from the service-level stress checks that govern the design. "
+    "Increasing concrete compressive strength reduced the steel demand, but with diminishing returns compared "
     "with span and load adjustments. For span aspect ratios Z = x/y below unity, the steel quantity is governed by the "
     "banded tendons along the Y-direction, whereas for Z above unity the uniform tendons in the X-direction govern, in "
     "both cases reflecting the higher tendon demand over the interior columns. Placing the banded tendons along the "
@@ -301,8 +302,8 @@ for c in [
     "is not an effective substitute for span and load optimisation.",
     "For span aspect ratios below unity the banded Y-direction tendons govern the steel quantity, while for ratios "
     "above unity the uniform X-direction tendons govern, reflecting the tendon demand over interior columns.",
-    "Load cases with interchanged dead and live loads yield identical prestressing steel rates under the governing "
-    "service-level checks.",
+    "Load cases with interchanged dead and live loads yield essentially identical prestressing steel rates under the "
+    "governing service-level checks.",
     "Banded tendons along the long direction combined with uniform tendons along the short direction give the lowest "
     "prestressing rates among the studied arrangements.",
     "The proposed curves enable rapid span optimisation, steel quantity estimation and cost analysis for feasibility "
