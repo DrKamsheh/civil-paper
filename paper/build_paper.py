@@ -137,6 +137,22 @@ para(
     "Concept package over the past fifteen years — but it does not provide a systematic, code-calibrated family of "
     "design aid curves covering the span, load and material ranges of common Egyptian practice.")
 para(
+    "More recent work approaches the quantity question from two directions, neither of which yields a precomputed "
+    "design aid. Per-project optimisation tools minimise tendon quantity or cost — Yousif and Saka (2021) embedded "
+    "ACI 318 provisions in metaheuristic optimisation that returns slab thickness and tendon numbers per direction; "
+    "Zelickman and Amir (2022) optimised arbitrary cable layouts by gradient-based finite-element optimisation; and "
+    "Farid et al. (2024) automated practical PT slab design in an influence-matrix framework — but each must be "
+    "re-run with a full analysis model for every candidate slab. Simulation-trained surrogates exist for related "
+    "responses — Ors et al. (2024) trained machine-learning models on an 81-case validated finite-element grid to "
+    "predict the punching-shear capacity of post-tensioned UHPC flat slabs, and Samarakoon and Hodne (2020) drew "
+    "qualitative layout recommendations from three EC2-designed flat plates — yet these target member behaviour "
+    "rather than the steel quantity itself. In the wider quantity-estimation literature, Fei et al. (2024) report "
+    "that data-driven estimators for reinforced concrete structures typically rely on datasets of 6–400 samples and "
+    "require explicit code-constraint enforcement to avoid infeasible outputs. To the authors' knowledge, no "
+    "published study provides code-calibrated design-aid curves, with an accompanying open software tool, that "
+    "return the prestressing steel quantity and preliminary thickness of two-way PT flat slabs directly from span, "
+    "load and concrete strength.")
+para(
     "The objective of this study is therefore to conduct a comprehensive parametric investigation of two-way PT flat "
     "slabs under gravity loads according to ECP 203-2020 and to condense its results into primary design aid curves. "
     "The curves give the required prestressing steel rate (kg/m²) as a function of span in each direction, dead and "
@@ -278,7 +294,11 @@ para(
     "increment reducing the steel rate by only 0.027–0.043 kg/m². Averaged per family, intensifying the load "
     "combinations raised the post-tensioning steel rate by about 5% (X = 6.0 m) up to about 11.5% (X = 10.0 m) per "
     "load-case step. These results consistently indicate that span selection and load estimation, rather than "
-    "concrete grade, are the effective levers for optimising prestressing steel quantities.")
+    "concrete grade, are the effective levers for optimising prestressing steel quantities. Following recommended "
+    "practice for reporting data-driven models in structural engineering (Naser & Alavi, 2021), these per-family "
+    "statistics are presented as descriptive support for the parametric trends rather than as a stand-alone "
+    "predictive model; multi-metric validation of the interpolated estimates against held-out design cases is "
+    "identified as future work.")
 subheading("5.4", "Worked application")
 para(
     "To illustrate the intended use of the curves, an existing hospital project that had already been fully designed "
@@ -320,7 +340,9 @@ para(
     "Future work should extend the curves to additional tendon arrangements (distributed–distributed, banded–banded "
     "and mixed), lateral (seismic and wind) load effects, other analysis packages for cross-verification, PT slabs "
     "with beams, and automation of the steel-rate estimation through a programming interface; application to built "
-    "projects would allow correction factors to be calibrated.")
+    "projects would allow correction factors to be calibrated. The openly released 675-case grid also offers a "
+    "training dataset for multi-metric-validated surrogate models, responding to the documented shortage of shared "
+    "datasets for machine-learning applications in structural design (Málaga-Chuquitaype, 2022).")
 
 # ---------- Back matter ----------
 heading(None, "AUTHOR CONTRIBUTIONS")
@@ -338,7 +360,9 @@ para(
     "using five-dimensional multilinear interpolation over the grid (spans X and Y, dead load, live load and fcu). "
     "Inputs moderately beyond the grid (spans to 13 m, loads to 7 kN/m²) are handled by scaling the nearest grid "
     "value with a load-balancing physics proxy and are flagged as extrapolated with an indicative ±20% uncertainty; "
-    "far outside these limits the tool declines to estimate. The implementation reproduces all 675 tabulated values exactly "
+    "far outside these limits the tool declines to estimate — mirroring the range-validity caution attached to "
+    "simulation-trained surrogates (Ors et al., 2024) and the code-constraint guarding recommended for data-driven "
+    "quantity estimators (Fei et al., 2024). The implementation reproduces all 675 tabulated values exactly "
     "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. An automated "
     "test suite covers grid fidelity, interpolation behaviour, range handling and the dead/live-load interchange "
     "symmetry (median difference 0%, maximum 3.2%).")
