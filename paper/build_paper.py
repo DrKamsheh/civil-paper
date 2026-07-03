@@ -58,8 +58,14 @@ def set_columns(section, n, space_twips=360):
     cols.set(qn("w:num"), str(n))
     cols.set(qn("w:space"), str(space_twips))
 
-# ---------- hyperlinks: clickable URLs/DOIs + internal cross-references ----------
+# ---------- hyperlinks ------------------------------------------------------------
+# Two styles: internal cross-references/citations are blue (#1155CC), NOT underlined;
+# external DOIs/URLs are underlined (the underline signals the link leaves the paper).
+# Internal links are keyed to bookmarks by NUMBER (not wording), so trims stay safe.
 _bm_id = [1000]
+_cite_map = {}        # "YYYY" -> [(first-author-surname-lower, ref_i anchor), ...]
+_ref_ids = {}         # id(paragraph._p) -> "ref_i" (reference entries: URL-only linkify)
+
 def _add_bookmark(paragraph, name):
     p = paragraph._p
     start = OxmlElement("w:bookmarkStart")
@@ -71,13 +77,29 @@ def _add_bookmark(paragraph, name):
     else: p.insert(0, start)
     p.append(end)
 
+def _cite_key(apa7):
+    m = re.search(r"\((\d{4})[a-z]?\)", apa7)
+    if not m: return None, None
+    author = apa7[:m.start()].strip().rstrip(".").strip()
+    head = author.split("&")[0]
+    surname = head.split(",")[0].strip() if "," in head else author.strip()
+    return surname.lower(), m.group(1)
+
+def register_reference(paragraph, apa7, i):
+    anchor = f"ref_{i}"
+    _add_bookmark(paragraph, anchor)
+    _ref_ids[id(paragraph._p)] = anchor
+    surname, year = _cite_key(apa7)
+    if surname and year:
+        _cite_map.setdefault(year, []).append((surname, anchor))
+
 def _run_el(rPr, text):
     r = OxmlElement("w:r")
     if rPr is not None: r.append(copy.deepcopy(rPr))
     t = OxmlElement("w:t"); t.set(qn("xml:space"), "preserve"); t.text = text
     r.append(t); return r
 
-def _link_el(part, rPr, text, url=None, anchor=None, underline=True, color="0563C1"):
+def _link_el(part, rPr, text, url=None, anchor=None, underline=False, color="1155CC"):
     hl = OxmlElement("w:hyperlink")
     if url is not None: hl.set(qn("r:id"), part.relate_to(url, RT.HYPERLINK, is_external=True))
     if anchor is not None: hl.set(qn("w:anchor"), anchor)
@@ -92,49 +114,78 @@ def _link_el(part, rPr, text, url=None, anchor=None, underline=True, color="0563
     t = OxmlElement("w:t"); t.set(qn("xml:space"), "preserve"); t.text = text
     r.append(t); hl.append(r); return hl
 
-_LINK_RE = re.compile(
-    r"(?P<url>https?://[^\s)]+)"
-    r"|(?P<kw>Sections?|Figs?\.?|Figures?|Tables?|Appendix)\s(?P<num>\d+(?:\.\d+)?|B?\d+|[AB])")
+_URL_RE = re.compile(r"https?://[^\s)]+")
+_XREF_RE = re.compile(
+    r"(Sections?|Figures?|Figs?\.?|Tables?|Appendix)\s+"
+    r"((?:B?\d+(?:\.\d+)?|[AB])(?:\s*(?:,|&|and|–|-|to)\s*(?:B?\d+(?:\.\d+)?|[AB]))*)")
+_NUM_RE = re.compile(r"B?\d+(?:\.\d+)?|[AB]")
+_YEAR_RE = re.compile(r"\b(?:19|20)\d{2}[a-z]?\b")
 
-def _anchor_for(kw, num):
+def _xref_anchor(kw, num):
     k = kw.lower()
-    if k.startswith("sec"): return f"sec_{num}"
-    if k.startswith("fig"): return f"fig_{num}"
-    if k.startswith("tab"): return f"tab_{num}"
-    if k.startswith("app"): return f"app_{num}"
+    if k.startswith("sec"): return "sec_" + num.replace(".", "_")
+    if k.startswith("fig"): return "fig_" + num
+    if k.startswith("tab"): return "tbl_" + num
+    if k.startswith("app"): return "app_" + num
     return None
 
-def _linkify(paragraph, bookmarks):
+def _link_spans(text, bookmarks, own_anchor, urls_only):
+    spans = []  # [start, end, is_url, payload]
+    for m in _URL_RE.finditer(text):
+        url = m.group(0).rstrip(".,);")
+        spans.append([m.start(), m.start() + len(url), True, url])
+    if not urls_only:
+        for m in _XREF_RE.finditer(text):        # cross-references (single or enumerated)
+            kw, lst, lstart = m.group(1), m.group(2), m.start(2)
+            nums = list(_NUM_RE.finditer(lst))
+            if len(nums) == 1:                    # whole "Section 4.1" phrase is the link
+                a = _xref_anchor(kw, nums[0].group(0))
+                if a in bookmarks and a != own_anchor:
+                    spans.append([m.start(), m.end(), False, a])
+            else:                                 # enumerated list: link each number
+                for nm in nums:
+                    a = _xref_anchor(kw, nm.group(0))
+                    if a in bookmarks and a != own_anchor:
+                        spans.append([lstart + nm.start(), lstart + nm.end(), False, a])
+        for m in _YEAR_RE.finditer(text):         # in-text citations: only the year links
+            for surname, anchor in _cite_map.get(m.group(0)[:4], ()):
+                if surname in text[max(0, m.start() - 60):m.start()].lower() and anchor != own_anchor:
+                    spans.append([m.start(), m.end(), False, anchor]); break
+    spans.sort(key=lambda s: (s[0], 0 if s[2] else 1, -(s[1] - s[0])))
+    out, last = [], -1
+    for s in spans:
+        if s[0] >= last: out.append(s); last = s[1]
+    return out
+
+def _linkify(paragraph, bookmarks, own_anchor=None, urls_only=False):
     part = paragraph.part
     for r_el in list(paragraph._p.findall(qn("w:r"))):
         t_el = r_el.find(qn("w:t"))
         if t_el is None or not t_el.text: continue
         text = t_el.text
-        matches = list(_LINK_RE.finditer(text))
-        if not matches: continue
+        spans = _link_spans(text, bookmarks, own_anchor, urls_only)
+        if not spans: continue
         rPr = r_el.find(qn("w:rPr"))
-        nodes = []; pos = 0
-        for m in matches:
-            if m.group("url"):
-                if m.start() > pos: nodes.append(_run_el(rPr, text[pos:m.start()]))
-                seg = m.group("url"); url = seg.rstrip(".,);"); trail = seg[len(url):]
-                nodes.append(_link_el(part, rPr, url, url=url))
-                if trail: nodes.append(_run_el(rPr, trail))
-                pos = m.end()
+        nodes, pos = [], 0
+        for s, e, is_url, payload in spans:
+            if s > pos: nodes.append(_run_el(rPr, text[pos:s]))
+            if is_url:
+                nodes.append(_link_el(part, rPr, text[s:e], url=payload, underline=True, color="0563C1"))
             else:
-                anchor = _anchor_for(m.group("kw"), m.group("num"))
-                if anchor and anchor in bookmarks:
-                    if m.start() > pos: nodes.append(_run_el(rPr, text[pos:m.start()]))
-                    nodes.append(_link_el(part, rPr, m.group(0), anchor=anchor, underline=False, color="1F4E79"))
-                    pos = m.end()
-        if pos == 0: continue
+                nodes.append(_link_el(part, rPr, text[s:e], anchor=payload, underline=False, color="1155CC"))
+            pos = e
         if pos < len(text): nodes.append(_run_el(rPr, text[pos:]))
         parent = r_el.getparent(); idx = list(parent).index(r_el); parent.remove(r_el)
         for i, n in enumerate(nodes): parent.insert(idx + i, n)
 
+def _own_bookmark(p_el):
+    bm = p_el.find(qn("w:bookmarkStart"))
+    return bm.get(qn("w:name")) if bm is not None else None
+
 def add_bookmarks_and_links(doc):
-    bookmarks = set(); targets = set()
-    for p in doc.paragraphs:
+    # existing bookmarks include the ref_* anchors placed while rendering the reference list
+    bookmarks = {b.get(qn("w:name")) for b in doc.element.body.findall(".//" + qn("w:bookmarkStart"))}
+    for p in doc.paragraphs:                      # place cross-reference target bookmarks
         t = p.text.strip()
         if not t: continue
         name = None
@@ -142,15 +193,15 @@ def add_bookmarks_and_links(doc):
         mf = re.match(r"^Fig\.\s(\d+)\.", t); mt = re.match(r"^TABLE\s(B?\d+)\.", t, re.I)
         ma = re.match(r"^APPENDIX\s([AB])\b", t)
         if m and p.runs and p.runs[0].bold: name = f"sec_{m.group(1)}"
-        elif m2 and p.runs and p.runs[0].italic: name = f"sec_{m2.group(1)}"
+        elif m2 and p.runs and p.runs[0].italic: name = "sec_" + m2.group(1).replace(".", "_")
         elif mf: name = f"fig_{mf.group(1)}"
-        elif mt: name = f"tab_{mt.group(1)}"
+        elif mt: name = f"tbl_{mt.group(1)}"
         elif ma: name = f"app_{ma.group(1)}"
         if name and name not in bookmarks:
-            _add_bookmark(p, name); bookmarks.add(name); targets.add(id(p._p))
-    for p in doc.paragraphs:
-        if id(p._p) in targets: continue
-        _linkify(p, bookmarks)
+            _add_bookmark(p, name); bookmarks.add(name)
+    for p in doc.paragraphs:                      # linkify; reference entries get DOIs only
+        own = _own_bookmark(p._p)
+        _linkify(p, bookmarks, own_anchor=own, urls_only=bool(own and own.startswith("ref_")))
     return bookmarks
 
 # ---------- Title block (single column) ----------
@@ -537,11 +588,12 @@ para("The authors declare no conflict of interest.")
 heading(None, "REFERENCES")
 with open(os.path.join(HERE, "references.json")) as f:
     refs = json.load(f)
-for entry in sorted(refs, key=lambda e: e["apa7"].lower()):
+for i, entry in enumerate(sorted(refs, key=lambda e: e["apa7"].lower())):
     p = doc.add_paragraph()
     r = p.add_run(entry["apa7"]); r.font.size = Pt(9)
     pf = p.paragraph_format
     pf.left_indent = Inches(0.25); pf.first_line_indent = Inches(-0.25); pf.space_after = Pt(4)
+    register_reference(p, entry["apa7"], i)
 
 heading(None, "APPENDIX A: SOFTWARE IMPLEMENTATION")
 para(

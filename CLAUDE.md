@@ -36,6 +36,37 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
   double-column layout, table bounds, and glyphs (², ×, −, en-dashes) must be proofed
   by the user in Word — remind them when layout-affecting changes are made.
 
+## Hyperlinks in the paper (.docx)
+
+`build_paper.py` adds all hyperlinks on every build via `add_bookmarks_and_links(doc)`
+(`register_reference` + `_linkify`). Two styles:
+- **Internal** (cross-references and citations): blue **#1155CC**, *not* underlined.
+- **External** (reference DOIs/URLs): **underlined** — the underline is the deliberate signal
+  that the link leaves the document.
+
+1. **Internal cross-references** — auto-detected in body *and* caption text and linked to a
+   bookmark: `Section N`, `Section N.M`, `Figure N` / `Fig. N`, `Table N` (incl. `Table B1`–`B5`),
+   `Appendix X`. For a single reference the whole phrase is the link ("Section 5.2", "Fig. 6").
+   Enumerated lists are split — in "Figs 4–6", "Tables B1–B5", "Sections 5.2, 5.3 and 5.4" each
+   number links to its own target, not just the first. (This paper has no design-point "DPn" targets.)
+2. **In-text citations** — only the **year** is clickable. In "(Naser & Alavi, 2021)" only `2021`
+   is the hyperlink; the surname stays plain and is used only to disambiguate *which* reference —
+   `_linkify` scans the ~60 chars before the year for a matching first-author surname via `_cite_map`
+   (keyed by surname + year, built in `register_reference`).
+3. **Reference-list DOIs/URLs** — external, underlined; the list is flush-left with a hanging
+   indent (APA 7). Reference entries are **DOI-only** — their own years are never citation-linked.
+
+Bookmarks (placed automatically): heading `sec_N`, subheading `sec_N_M`, appendix `app_X`,
+figure caption `fig_N`, table caption `tbl_N`, each reference entry `ref_i`.
+
+Invariants (asserted-quality; re-verify after any trim): **no dangling anchors** (every internal
+link resolves to a real bookmark), **no self-links** (a caption never links to its own anchor),
+**rewording-safe** (bookmarks are keyed by *number*, not wording, so text trims keep every inbound
+cross-reference working). These are literal hyperlinks, not Word auto-updating REF fields, so if
+figures/tables are renumbered during MDPI reformatting the link *targets* stay correct but the
+visible number won't auto-update — do a final pass at submission. To extend, edit `_XREF_RE`/`_NUM_RE`,
+`_cite_key`/`_cite_map`, or `add_bookmarks_and_links` in `build_paper.py`.
+
 ## References policy
 
 - Every reference lives in `paper/references.json` with a `verified` field. Do not add a
