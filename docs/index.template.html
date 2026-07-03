@@ -25,7 +25,7 @@
   html,body{margin:0}
   body{background:var(--page);color:var(--ink-1);overflow-x:hidden;
        font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-  .wrap{max-width:1080px;margin:0 auto;padding:12px 12px 10px;min-height:100dvh;
+  .wrap{max-width:1080px;margin:0 auto;padding:12px 12px 10px;height:100dvh;overflow:hidden;
         display:flex;flex-direction:column;gap:10px}
   .apphead{display:flex;justify-content:space-between;align-items:center;gap:10px}
   h1{font-size:18px;margin:0}
@@ -43,7 +43,7 @@
   .ctl input{width:100%;padding:7px 9px;font:inherit;color:var(--ink-1);
              background:var(--page);border:1px solid var(--axis);border-radius:6px}
   .ctl .rng{font-size:10.5px;color:var(--ink-muted)}
-  .chartcard{display:flex;flex-direction:column;min-width:0}
+  .chartcard{display:flex;flex-direction:column;min-width:0;flex:1;min-height:0}
   .chart-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px}
   .chart-title{font-size:13px;font-weight:600}
   .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--ink-2);margin-top:2px}
@@ -52,7 +52,7 @@
   .toggle{font:12px system-ui;color:var(--ink-2);background:none;border:1px solid var(--axis);
           border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
   .toggle.active{color:var(--surface-1);background:var(--s1);border-color:var(--s1)}
-  #chartwrap{position:relative;height:clamp(220px,40vh,460px);margin-top:8px}
+  #chartwrap{position:relative;flex:1;min-height:150px;margin-top:8px}
   #chart{width:100%;height:100%;display:block}
   svg text{font:11px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink-muted)}
   svg .endlab{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -72,7 +72,7 @@
   .tile .u{font-size:11.5px;color:var(--ink-muted)}
   .warns{margin-top:8px;display:none;background:var(--warn-bg);color:var(--warn-ink);
          border-radius:8px;padding:7px 10px;font-size:12px}
-  #tablewrap{display:none;overflow-x:auto;margin-top:8px}
+  #tablewrap{display:none;overflow:auto;margin-top:8px;flex:1;min-height:0}
   table{border-collapse:collapse;width:100%;font-size:12.5px}
   th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid);
         font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
@@ -92,7 +92,7 @@
     .ctl label{font-size:11px;line-height:1.25}
     .ctl input{padding:6px 8px}
     .ctl .rng{display:none}                 /* scope lives in the About panel */
-    #chartwrap{height:clamp(180px,30vh,300px);margin-top:6px}
+    #chartwrap{min-height:120px;margin-top:6px}
     .tiles{margin-top:8px;padding-top:8px;gap:10px}
     .tile .k{font-size:10.5px}
     .tile .v{font-size:19px}
@@ -122,15 +122,15 @@
   <div class="dash">
     <section class="card">
       <div class="controls">
-        <div class="ctl"><label for="x">Span X, uniform tendons (m)</label>
+        <div class="ctl"><label for="x">Span X (m) · uniform</label>
           <input id="x" type="number" value="9" step="0.1" min="4" max="13"><span class="rng">studied 6–10, to 13</span></div>
-        <div class="ctl"><label for="y">Span Y, banded tendons (m)</label>
+        <div class="ctl"><label for="y">Span Y (m) · banded</label>
           <input id="y" type="number" value="7" step="0.1" min="4" max="13"><span class="rng">studied 6–10, to 13</span></div>
-        <div class="ctl"><label for="dl">Superimposed dead load (kN/m²)</label>
+        <div class="ctl"><label for="dl">Dead load (SDL, kN/m²)</label>
           <input id="dl" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4, to 7</span></div>
         <div class="ctl"><label for="ll">Live load (kN/m²)</label>
           <input id="ll" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4, to 7</span></div>
-        <div class="ctl"><label for="fcu">Concrete cube strength f<sub>cu</sub> (MPa)</label>
+        <div class="ctl"><label for="fcu">Cube strength f<sub>cu</sub> (MPa)</label>
           <input id="fcu" type="number" value="40" step="1" min="20" max="60"><span class="rng">studied 30–40</span></div>
       </div>
     </section>
@@ -344,6 +344,7 @@ $('infobtn').onclick=()=>{ const i=$('info'), open=i.hidden; i.hidden=!open;
   $('infobtn').setAttribute('aria-expanded',open); requestAnimationFrame(()=>drawChart(readInputs())); };
 inputs.forEach(el=>el.addEventListener('input',()=>{ if(!demo.running) update(); }));
 addEventListener('resize',()=>drawChart(readInputs()));
+if(window.ResizeObserver){ new ResizeObserver(()=>{ if(!demo.running) drawChart(readInputs()); }).observe($('chartwrap')); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
 
 // -------- Demo: one continuous, readable timeline --------
