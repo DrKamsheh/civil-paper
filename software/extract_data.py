@@ -20,6 +20,14 @@ OUT = os.path.join(HERE, "ptaid", "data.json")
 PAGES = {6: 84, 7: 89, 8: 94, 9: 99, 10: 104}
 CASES = [(2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (3, 4), (4, 2), (4, 3), (4, 4)]
 
+# Documented source corrections applied after parsing. Thesis Table 5.5 (X = 9)
+# prints the fcu = 40 MPa rate for load case D3L3 at Y = 6 m as 4.58, which both
+# violates the monotonic decrease of steel rate with concrete strength and
+# contradicts the thesis's own load-symmetric twins: the identical-total-load cases
+# D2L4 and D4L2 at the same X = 9, Y = 6 both give 3.56. The value is therefore a
+# thesis typo; we restore the symmetry-consistent 3.56. (key: (X, "DdLl", Y, fcu))
+KNOWN_CORRECTIONS = {("9", "D3L3", "6", "40"): 3.56}
+
 
 def parse_page(doc, pno):
     rows = {}
@@ -51,6 +59,12 @@ def main():
                 str(int(r[1])): {"t_mm": int(r[2]), "30": r[3], "35": r[4], "40": r[5]}
                 for r in block
             }
+    # Apply documented source corrections (thesis typos) before the sanity guards.
+    for (x, case, y, f), val in KNOWN_CORRECTIONS.items():
+        assert dataset[x][case][y][f] != val, \
+            f"correction {(x, case, y, f)} already equals {val} — thesis PDF may have been fixed; review KNOWN_CORRECTIONS"
+        dataset[x][case][y][f] = val
+
     # Sanity guards so a layout/font change in a future PDF fails loudly here
     # rather than silently emitting wrong numbers. Plausible ECP-203 PT rates for
     # this parameter space sit well within 1.5–10.5 kg/m2; thicknesses 120–320 mm.
@@ -65,14 +79,15 @@ def main():
         f"steel rate outside plausible range [{min(rates)}, {max(rates)}] — check PDF parse"
     assert all(120 <= t <= 320 for t in thicks), \
         f"slab thickness outside plausible range [{min(thicks)}, {max(thicks)}] — check PDF parse"
-    # Higher strength lowers steel demand only weakly, so individual cases can
-    # invert; the *average* trend must still decrease with fcu (catches a swapped
-    # 30/35/40 column order without failing on the real data's minor inversions).
-    def _mean(k):
-        vs = [yv[k] for xv in dataset.values() for c in xv.values() for yv in c.values()]
-        return sum(vs) / len(vs)
-    assert _mean("30") > _mean("35") > _mean("40"), \
-        "mean steel rate not decreasing with fcu — check the 30/35/40 column order"
+    # Higher strength lowers steel demand, so after the documented corrections every
+    # cell must be non-increasing across fcu = 30 -> 35 -> 40. This catches a swapped
+    # column order or a mis-parsed digit (e.g. the corrected D3L3 4.58 typo) loudly.
+    for xk, xv in dataset.items():
+        for ck, c in xv.items():
+            for yk, yv in c.items():
+                assert yv["30"] >= yv["35"] >= yv["40"], \
+                    f"steel rate not decreasing with fcu at X={xk} {ck} Y={yk}: " \
+                    f'{yv["30"]}/{yv["35"]}/{yv["40"]} — check parse or add a correction'
 
     with open(OUT, "w") as f:
         json.dump(dataset, f, indent=1)

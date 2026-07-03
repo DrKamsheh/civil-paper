@@ -62,6 +62,12 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
    (interchanging DL/LL leaves the rate unchanged — service check responds to the *total*
    load); say "total superimposed load (dead + live)" as dominant, never "live load" alone.
    The software's `_mech_proxy` must weight DL and LL equally for the same reason.
+   Thesis Table 5.5 typo RESOLVED: X=9, D3L3, Y=6, fcu=40 prints 4.58 (breaks fcu-monotonicity);
+   the load-symmetric twins D2L4 and D4L2 at the same X/Y both give 3.56, so the correct value
+   is 3.56 — applied as a documented `KNOWN_CORRECTIONS` override in `extract_data.py` (which now
+   also enforces strict per-cell fcu-monotonicity). Flag to Hatem for his thesis record.
+   Table 1 average ratio = 84.7% (true mean of the 21 tabulated ratios; a reviewer's "85.66%"
+   does not reconcile — do not "round up").
 3. **Gloss jargon on first use** for adjacent-field readers: banded vs uniform tendons,
    fcu (cube strength), whiffletree, hyperstatic, load-case step.
 4. **No overclaiming:** "supported" not "corroborated/confirmed" for R² < 0.7; state

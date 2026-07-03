@@ -192,7 +192,7 @@ para(
     "The same geometry, materials, tendon layout and bonded reinforcement were reproduced in RAM Concept (Fig. 1) "
     "with a fine quadrilateral mesh (Fig. 2), and the whiffletree loading was converted to equivalent point loads. "
     "Table 1 compares the measured and computed vertical deflections at the 21 instrumented locations: the ratio of "
-    "measured to computed values ranged from 71.5% to 98.6% with an average of 85%, i.e., the model consistently "
+    "measured to computed values ranged from 71.5% to 98.6% with an average of 84.7%, i.e., the model consistently "
     "overestimates service deflections slightly and therefore errs on the safe side for design purposes. A companion "
     "comparison against the ADAPT package showed consistent results. The calibrated modelling procedure was then "
     "carried unchanged into the parametric study.")
@@ -238,7 +238,7 @@ for rw in tab.rows:
         for p in c.paragraphs:
             p.paragraph_format.space_after = Pt(0)
             for r in p.runs: r.font.size = Pt(7.5)
-para("Average ratio: 85%. Average difference: 0.015 in (max 0.037 in, min 0.001 in).", size=8, italic=True, space_after=10)
+para("Average ratio: 84.7%. Average difference: 0.015 in (max 0.037 in, min 0.001 in).", size=8, italic=True, space_after=10)
 
 # ---------- 4. Parametric study ----------
 heading("4", "PARAMETRIC STUDY")
