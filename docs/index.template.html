@@ -89,9 +89,12 @@
   th{color:var(--ink-muted);font-weight:500;font-size:11.5px}
   td:first-child,th:first-child{text-align:left}
   .tt{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--ring);
-      border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ink-2);box-shadow:0 4px 14px rgba(0,0,0,.12);
-      display:none;min-width:150px;z-index:4}
+      border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.45;color:var(--ink-2);
+      box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;min-width:150px;z-index:4;white-space:nowrap}
   .tt b{color:var(--ink-1);font-variant-numeric:tabular-nums}
+  /* fixed-width number slots so the rows never reflow as the values change */
+  .tt .ttn{display:inline-block;min-width:4.4ch;text-align:right;font-variant-numeric:tabular-nums}
+  .tt .ttrow{margin-top:1px}
   /* Mobile: condense vertically so the whole tool fits with minimal scrolling */
   @media (max-width:520px){
     .wrap{padding:8px;gap:7px}
@@ -338,13 +341,19 @@ function onChartMove(e){
   xh.setAttribute('x1',sx(y)); xh.setAttribute('x2',sx(y)); xh.style.display='';
   const rows=curveCache.map(s=>{
     const q=s.pts.find(q=>Math.abs(q[0]-y)<1e-6)||s.pts[s.pts.length-1];
-    return `<div><span class="chip" style="background:${css(s.var)};display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px"></span>LL=${s.ll}: <b>${q[1].toFixed(2)}</b> kg/m²</div>`;
+    return `<div class="ttrow"><span class="chip" style="background:${css(s.var)};display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px"></span>LL=${s.ll}: <b class="ttn">${q[1].toFixed(2)}</b> kg/m²</div>`;
   }).join('');
-  tt.innerHTML=`<div style="margin-bottom:4px">Y = <b>${y.toFixed(1)}</b> m</div>${rows}`;
+  tt.innerHTML=`<div style="margin-bottom:3px">Y = <b class="ttn">${y.toFixed(1)}</b> m</div>${rows}`;
   tt.style.display='block';
+  // keep the tooltip fully inside the card: clamp horizontally, flip above the
+  // cursor near the bottom edge so it never runs off-screen (it can't be scrolled to).
   const card=svg.closest('.card').getBoundingClientRect();
-  tt.style.left=Math.min(e.clientX-card.left+14, card.width-170)+'px';
-  tt.style.top=(e.clientY-card.top+10)+'px';
+  const tw=tt.offsetWidth, th=tt.offsetHeight;
+  let left=Math.max(8, Math.min(e.clientX-card.left+14, card.width-tw-8));
+  let top=e.clientY-card.top+12;
+  if(top+th>card.height-6) top=e.clientY-card.top-th-12;
+  top=Math.max(6, Math.min(top, card.height-th-6));
+  tt.style.left=left+'px'; tt.style.top=top+'px';
 }
 function onChartLeave(){
   const svg=$('chart'), xh=svg.querySelector('#xhair');
