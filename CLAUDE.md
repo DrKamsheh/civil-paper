@@ -77,10 +77,16 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 - Prof. Abdallah's email in the author block ([email TBD]).
 - **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
   "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
-  this — needs his sign-off); confirm regression units read as kg/m² per metre of span.
-- Curve figures (Figs 4–6) are now **re-plotted natively** from `software/plot_curves.py`
-  (reads `ptaid/data.json`), not thesis PDF crops — this resolved the lost-Excel-originals
-  problem and fixed the "SPAN AT Y-DIRECTIO" typo a reviewer flagged. Figs 1–3, 7 remain crops.
+  this — needs his sign-off); confirm regression units read as kg/m² per metre of span;
+  **Sadek (2022)'s exact parameter ranges** (spans/loads/strengths covered) so the intro can
+  contrast them against our 675-case grid; the underlying absolute-kg data behind Fig 7 (banded
+  steel) if we want to re-plot it natively in kg/m² for metric consistency with Figs 4–6.
+- Curve figures (Figs 4–6, and Fig 8 the 40 MPa strength-comparison) are now **re-plotted
+  natively** from `software/plot_curves.py` (reads `ptaid/data.json`), not thesis PDF crops —
+  this resolved the lost-Excel-originals problem and fixed the "SPAN AT Y-DIRECTIO" typo a
+  reviewer flagged. Figs 1–3, 7 remain crops.
+- Table 2 (slab thickness vs. governing/longer span, 140–230 mm for 6–10 m) is generated in
+  `build_paper.py` from the same span/depth logic reflected in `data.json`.
 - Final format: this IEEE double-column draft is for review; *CivilEng* submission
   requires reflow onto the MDPI template (and the proceedings option uses
   `IOCCI2026_proceeding_paper-template.dot`).

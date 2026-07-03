@@ -253,9 +253,41 @@ para(
     "combinations, with the superimposed dead load (SDL, i.e., loading additional to the slab self-weight, which the "
     "model computes separately) and the live load each taking values of 2.0, 3.0 and 4.0 kN/m²; and (4) concrete cube "
     "compressive strength (fcu) of 30, 35 and 40 MPa. Slab "
-    "thicknesses follow the span-to-depth guidance reviewed in Section 2, and every model was designed to satisfy all "
+    "thicknesses were set from the span-to-depth guidance reviewed in Section 2 and are governed by the longer of the "
+    "two spans, as listed in Table 2 (span/depth ≈ 43–45); every model was designed to satisfy all "
     "ECP 203-2020 stress, strength and deflection checks. The output recorded from each model is the optimum "
     "prestressing steel rate (kg/m²).")
+
+# Table 2 — slab thickness vs. governing (longer) span
+caption("TABLE 2. Slab thickness assigned to each governing (longer) span.")
+t2 = [(6.0, 140, 42.9), (7.0, 160, 43.8), (8.0, 180, 44.4), (9.0, 200, 45.0), (10.0, 230, 43.5)]
+tab2 = doc.add_table(rows=1, cols=3)
+tab2.style = "Light Grid Accent 1"
+for c, txt in zip(tab2.rows[0].cells, ["Longer span (m)", "Thickness (mm)", "Span/depth"]):
+    c.paragraphs[0].add_run(txt).bold = True
+for span, thk, sd in t2:
+    cells_ = tab2.add_row().cells
+    for c, v in zip(cells_, (f"{span:.1f}", str(thk), f"{sd:.1f}")):
+        c.paragraphs[0].add_run(v)
+COL_W2 = [1.20, 1.15, 1.05]
+tab2.autofit = False
+tblPr2 = tab2._tbl.tblPr
+layout2 = OxmlElement("w:tblLayout"); layout2.set(qn("w:type"), "fixed"); tblPr2.append(layout2)
+mar2 = OxmlElement("w:tblCellMar")
+for side in ("left", "right"):
+    el = OxmlElement(f"w:{side}"); el.set(qn("w:w"), "40"); el.set(qn("w:type"), "dxa"); mar2.append(el)
+tblPr2.append(mar2)
+tblW2 = OxmlElement("w:tblW"); tblW2.set(qn("w:w"), str(int(sum(COL_W2) * 1440))); tblW2.set(qn("w:type"), "dxa")
+tblPr2.append(tblW2)
+for rw in tab2.rows:
+    for c, w in zip(rw.cells, COL_W2):
+        c.width = Inches(w)
+    for c in rw.cells:
+        for p in c.paragraphs:
+            p.paragraph_format.space_after = Pt(0)
+            for r in p.runs: r.font.size = Pt(8)
+para("", space_after=8)
+
 figure(FIG("fig_4_3_study_plan.png"), 3.4, "Fig. 3. Parametric study plan: nine load cases × three concrete strengths × span grid.")
 
 # ---------- 5. Results ----------
@@ -279,7 +311,8 @@ para(
     "rates (median difference 0%, maximum 3.2% across the grid), confirming that the governing service-level stress "
     "check responds to the unfactored total load (dead plus live) rather than to either component individually. "
     "Increasing concrete compressive strength reduced the steel demand, but with diminishing returns compared "
-    "with span and load adjustments. For span aspect ratios Z = x/y below unity (Z < 1, i.e., Y is the longer span), "
+    "with span and load adjustments; the 40 MPa family (Fig. 8, Appendix) is barely displaced from its 30 MPa "
+    "counterpart in Fig. 5. For span aspect ratios Z = x/y below unity (Z < 1, i.e., Y is the longer span), "
     "the steel quantity is governed by the banded tendons along the Y-direction, whereas for Z above unity the uniform "
     "tendons in the X-direction govern, in "
     "both cases reflecting the higher tendon demand over the interior columns. Placing the banded tendons along the "
@@ -304,7 +337,10 @@ para(
     "statistics are presented as descriptive support for the parametric trends rather than as a stand-alone "
     "predictive model. Because the underlying finite-element results are deterministic (noise-free), the moderate R² "
     "reflects a linear model imperfectly capturing an inherently non-linear response — notably the flattening of the "
-    "curves beyond a span of about 8 m as the slab thickness steps up — rather than scatter in the data. Multi-metric "
+    "curves beyond a span of about 8 m as the slab thickness steps up — rather than scatter in the data. A higher-order "
+    "(polynomial) fit was not pursued because the regression here serves only to rank and quantify the descriptive "
+    "trends; the smooth curve family itself, exposed through the interpolating software tool (Appendix), is the "
+    "predictive artifact and captures the non-linearity without a closed-form model. Multi-metric "
     "validation of the interpolated estimates against held-out design cases is "
     "identified as future work.")
 subheading("5.4", "Worked application")
@@ -389,6 +425,7 @@ para(
     "the interpolated curve family for the selected parameters and offers an animated demonstration of the span, "
     "load and concrete-strength effects, at https://kamsheh96.github.io/civil-paper/. "
     "Source code and the extracted grid data: https://github.com/Kamsheh96/civil-paper (software/).")
+figure(FIG("fig_curves_X8_fcu40.png"), 3.1, "Fig. 8. Prestressing steel rate vs. Y-direction span at fcu = 40 MPa, X = 8.0 m; directly comparable to Fig. 5 (fcu = 30 MPa) and confirming that raising the concrete grade lowers the steel rate only marginally.")
 
 # ---------- References (APA 7, alphabetical, hanging indent) ----------
 heading(None, "REFERENCES")

@@ -57,3 +57,6 @@ def plot_family(x, fcu=30):
 if __name__ == "__main__":
     for x in (6, 8, 10):
         print("wrote", plot_family(x))
+    # strength-comparison figure for the appendix: same X = 8.0 m family at 40 MPa,
+    # to sit beside the 30 MPa Fig. 5 and show the marginal effect of concrete grade
+    print("wrote", plot_family(8, fcu=40))
