@@ -401,14 +401,14 @@ heading(None, "DATA AVAILABILITY STATEMENT")
 para("The complete 675-case parametric dataset (prestressing-steel-rate and slab-thickness values), the ptaid "
      "estimator source code, its automated test suite, and the dependency-free web calculator are openly available "
      "at https://github.com/Kamsheh96/civil-paper, with the calculator hosted at "
-     "https://kamsheh96.github.io/civil-paper/. The complete 675-case grid is provided in the repository rather than "
-     "tabulated in this paper; the released values reproduce the parametric-study results exactly. The web calculator "
-     "is generated from that single dataset, guaranteeing consistency between the paper, the software and the online "
-     "tool.")
+     "https://kamsheh96.github.io/civil-paper/. The complete 675-case grid is tabulated in Appendix B (Tables B1–B5) "
+     "and released in machine-readable form in the repository; the two are identical, and the web calculator is "
+     "generated from that same single dataset, guaranteeing consistency between the paper, the software and the "
+     "online tool.")
 heading(None, "CONFLICTS OF INTEREST")
 para("The authors declare no conflict of interest.")
 
-heading(None, "APPENDIX: SOFTWARE IMPLEMENTATION")
+heading(None, "APPENDIX A: SOFTWARE IMPLEMENTATION")
 para(
     "The 675-case parametric grid underlying the design aid curves has been implemented as ptaid, an open-source "
     "estimator that returns the prestressing steel rate (kg/m²), a preliminary slab thickness (mm) and the steel "
@@ -431,6 +431,58 @@ para(
     "load and concrete-strength effects, at https://kamsheh96.github.io/civil-paper/. "
     "Source code and the extracted grid data: https://github.com/Kamsheh96/civil-paper (software/).")
 figure(FIG("fig_curves_X8_fcu40.png"), 3.1, "Fig. 8. Prestressing steel rate vs. Y-direction span at fcu = 40 MPa, X = 8.0 m; directly comparable to Fig. 5 (fcu = 30 MPa) and confirming that raising the concrete grade lowers the steel rate only marginally.")
+
+# ---------- Appendix B: complete parametric dataset (full page width) ----------
+# Generated directly from ptaid/data.json so the tabulated grid stays byte-identical
+# to the software's single source of truth. One table per X-span; each cell lists the
+# steel rate at fcu = 30 / 35 / 40 MPa, so all 675 values appear across the five tables.
+grid = json.load(open(os.path.join(HERE, "..", "software", "ptaid", "data.json")))
+
+appx = doc.add_section(WD_SECTION.CONTINUOUS)
+set_columns(appx, 1)
+heading(None, "APPENDIX B: COMPLETE PARAMETRIC DATASET")
+para(
+    "For a fully self-contained record, the entire 675-case grid underlying the design aid curves is tabulated below. "
+    "Tables B1–B5 give the required prestressing steel rate (kg/m²) for the five X-direction spans; within each table "
+    "the rows are the nine load cases (superimposed dead load SDL / live load LL, in kN/m²) and the columns are the "
+    "five Y-direction spans. Each cell lists three values — the rate at fcu = 30 / 35 / 40 MPa — so the marginal "
+    "effect of concrete grade is visible directly. These values are reproduced without change by the accompanying "
+    "software and web calculator.")
+
+YS = ["6", "7", "8", "9", "10"]
+CASES = ["D2L2", "D2L3", "D2L4", "D3L2", "D3L3", "D3L4", "D4L2", "D4L3", "D4L4"]
+BCOL_W = [1.05] + [1.24] * 5  # ~7.25 in usable width
+for i, xs in enumerate(["6", "7", "8", "9", "10"], start=1):
+    caption(f"TABLE B{i}. Prestressing steel rate (kg/m²), X = {xs}.0 m. Cell values are fcu = 30 / 35 / 40 MPa.")
+    tb = doc.add_table(rows=1, cols=6)
+    tb.style = "Light Grid Accent 1"
+    for c, txt in zip(tb.rows[0].cells, ["SDL / LL", "Y = 6.0", "Y = 7.0", "Y = 8.0", "Y = 9.0", "Y = 10.0"]):
+        c.paragraphs[0].add_run(txt).bold = True
+    for case in CASES:
+        cells_ = tb.add_row().cells
+        label = f"{case[1]} / {case[3]}"
+        cells_[0].paragraphs[0].add_run(label)
+        for j, ys in enumerate(YS, start=1):
+            leaf = grid[xs][case][ys]
+            trip = " / ".join(f"{leaf[f]:.2f}" for f in ("30", "35", "40"))
+            cells_[j].paragraphs[0].add_run(trip)
+    tb.autofit = False
+    tblPrB = tb._tbl.tblPr
+    layoutB = OxmlElement("w:tblLayout"); layoutB.set(qn("w:type"), "fixed"); tblPrB.append(layoutB)
+    marB = OxmlElement("w:tblCellMar")
+    for side in ("left", "right"):
+        el = OxmlElement(f"w:{side}"); el.set(qn("w:w"), "30"); el.set(qn("w:type"), "dxa"); marB.append(el)
+    tblPrB.append(marB)
+    tblWB = OxmlElement("w:tblW"); tblWB.set(qn("w:w"), str(int(sum(BCOL_W) * 1440))); tblWB.set(qn("w:type"), "dxa")
+    tblPrB.append(tblWB)
+    for rw in tb.rows:
+        for c, w in zip(rw.cells, BCOL_W):
+            c.width = Inches(w)
+        for c in rw.cells:
+            for p in c.paragraphs:
+                p.paragraph_format.space_after = Pt(0)
+                for r in p.runs: r.font.size = Pt(8)
+    para("", space_after=8)
 
 # ---------- References (APA 7, alphabetical, hanging indent) ----------
 heading(None, "REFERENCES")

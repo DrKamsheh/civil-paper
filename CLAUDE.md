@@ -88,6 +88,10 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
   "Dead"→"SDL" mislabel a reviewer flagged. Figs 1, 2, 7 remain crops.
 - Table 2 (slab thickness vs. governing/longer span, 140–230 mm for 6–10 m) is generated in
   `build_paper.py` from the same span/depth logic reflected in `data.json`.
+- Appendix B (Tables B1–B5, full page width via a 1-column continuous section) tabulates the
+  complete 675-case grid — one table per X-span, cells are the fcu = 30/35/40 MPa triplet —
+  generated in `build_paper.py` directly from `ptaid/data.json` so the paper is self-contained
+  and byte-identical to the software. The Data Availability Statement references these tables.
 - Final format: this IEEE double-column draft is for review; *CivilEng* submission
   requires reflow onto the MDPI template (and the proceedings option uses
   `IOCCI2026_proceeding_paper-template.dot`).
