@@ -105,8 +105,7 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 - **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
   "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;
-  **Sadek (2022)'s exact parameter ranges** (spans/loads/strengths covered) so the intro can
-  contrast them against our 675-case grid; the underlying absolute-kg data behind Fig 7 (banded
+  the underlying absolute-kg data behind Fig 7 (banded
   steel) if we want to re-plot it natively in kg/m² for metric consistency with Figs 4–6.
 - Curve figures (Figs 4–6, and Fig 8 the 40 MPa strength-comparison) plus the study-plan
   schematic (Fig 3) are now **re-plotted natively** from `software/plot_curves.py` (reads
@@ -122,6 +121,11 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 - Final format: this IEEE double-column draft is for review; *CivilEng* submission
   requires reflow onto the MDPI template (and the proceedings option uses
   `IOCCI2026_proceeding_paper-template.dot`).
+
+Resolved (3 Jul 2026): Sadek (2022) scope mined from `sadek/Sadek_2022_thesis_compressed-1.pdf`
+(§5.2 schedule) — 375 ADAPT Builder models: spans 8–12 m (5×5), 5 selected DL/LL combos
+(2–5 kN/m²), fcu 30/35/40, ECP 203-2007/2017, same uniform-X/banded-Y layout. Intro now contrasts
+this against our 6–10 m / 9-load-case / ECP 203-2020 / RAM / 675-case grid (complementary, not a repeat).
 
 Resolved (1 Jul 2026): Ghoneim & El-Mihilmy cited as 2023 (Hatem holds the 2023 hard copy);
 Christov & Petrova kept as the Weimar-repository-verified IKM 2000 record (Hatem's original

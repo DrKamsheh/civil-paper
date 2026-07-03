@@ -132,11 +132,17 @@ para(
     "Padhiar et al. (2018) examined the effect of load balancing on punching shear and deflection for different "
     "concrete grades; Farouk et al. (2018) evaluated PT slab behaviour under different tendon schemes; Shende and Patil "
     "(2019) compared RC and PT slab systems under IS and ACI provisions; Abdelaziz and Abdalla (2021) evaluated the "
-    "cost of PT slabs in multi-storey buildings considering seismic effects; and Sadek (2022) proposed design aid "
-    "curves for two-way PT flat slabs according to the Egyptian code for a specific set of parameters. Collectively, this "
-    "literature demonstrates the maturity of finite-element design workflows for PT floors — particularly with the RAM "
-    "Concept package over the past fifteen years — but it does not provide a systematic, code-calibrated family of "
-    "design aid curves covering the span, load and material ranges of common Egyptian practice.")
+    "cost of PT slabs in multi-storey buildings considering seismic effects; and Sadek (2022) — the closest prior "
+    "work — proposed ECP-based design aid curves for the same slab type from 375 ADAPT Builder models spanning "
+    "8.0–12.0 m, with five selected dead/live load combinations (2.0–5.0 kN/m²) and three concrete strengths to "
+    "ECP 203-2007/2017. Collectively, this literature demonstrates the maturity of finite-element design workflows for "
+    "PT floors — particularly with the RAM Concept and ADAPT packages over the past fifteen years — but the only "
+    "directly comparable ECP design aids (Sadek, 2022) cover a different, longer span band with coarse load sampling "
+    "under the superseded code, and none is paired with an open estimation tool. The present study is therefore "
+    "complementary rather than a repeat: it targets the shorter and mid-range 6.0–10.0 m bays common in Egyptian "
+    "residential and commercial floors, resolves dead and live load on a full 3 × 3 factorial (nine load cases, "
+    "2.0–4.0 kN/m² each), recalibrates to the current ECP 203-2020 in RAM Concept, and releases the resulting "
+    "675-case grid through an open estimator.")
 para(
     "More recent work approaches the quantity question from two directions, neither of which yields a precomputed "
     "design aid. Per-project optimisation tools minimise tendon quantity or cost — Yousif and Saka (2021) embedded "
