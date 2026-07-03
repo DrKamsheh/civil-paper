@@ -49,7 +49,10 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
    Known: factorial grid = 675 design cases; thesis "≈750 runs" RESOLVED (Hatem, 1 Jul 2026:
    ~75 extra runs gave duplicative results and were removed — paper reports 675, §4 explains);
    statistics are **per curve family** (R² 0.406–0.645, span coeff 0.19–0.63) — never
-   present one family's numbers as global.
+   present one family's numbers as global. Load: dead and live enter **symmetrically**
+   (interchanging DL/LL leaves the rate unchanged — service check responds to the *total*
+   load); say "total superimposed load (dead + live)" as dominant, never "live load" alone.
+   The software's `_mech_proxy` must weight DL and LL equally for the same reason.
 3. **Gloss jargon on first use** for adjacent-field readers: banded vs uniform tendons,
    fcu (cube strength), whiffletree, hyperstatic, load-case step.
 4. **No overclaiming:** "supported" not "corroborated/confirmed" for R² < 0.7; state
@@ -64,9 +67,11 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 
 - Prof. Abdallah's email in the author block ([email TBD]).
 - **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
-  "V8i"); mechanism behind curves flattening/dipping beyond Y ≈ 8 m (§5.2 — reviewers will
-  ask); confirm regression units read as kg/m² per metre of span; whether the original Excel
-  chart files exist for native re-plotting in the MDPI version.
+  "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
+  this — needs his sign-off); confirm regression units read as kg/m² per metre of span.
+- Curve figures (Figs 4–6) are now **re-plotted natively** from `software/plot_curves.py`
+  (reads `ptaid/data.json`), not thesis PDF crops — this resolved the lost-Excel-originals
+  problem and fixed the "SPAN AT Y-DIRECTIO" typo a reviewer flagged. Figs 1–3, 7 remain crops.
 - Final format: this IEEE double-column draft is for review; *CivilEng* submission
   requires reflow onto the MDPI template (and the proceedings option uses
   `IOCCI2026_proceeding_paper-template.dot`).

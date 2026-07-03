@@ -128,5 +128,45 @@
   "apa7": "Aalami, B. O., & Jurgens, J. D. (2003). Guidelines for the design of post-tensioned floors. Concrete International, 25(3), 77–83.",
   "doi": null,
   "verified": true
+ },
+ {
+  "apa7": "Yousif, S., & Saka, M. P. (2021). Optimum design of post-tensioned flat slabs with its columns to ACI 318-11 using population based beetle antennae search algorithm. Computers & Structures, 256, 106520. https://doi.org/10.1016/j.compstruc.2021.106520",
+  "doi": "10.1016/j.compstruc.2021.106520",
+  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+ },
+ {
+  "apa7": "Zelickman, Y., & Amir, O. (2022). Optimization of post-tensioned concrete slabs for minimum cost. Engineering Structures, 259, 114132. https://doi.org/10.1016/j.engstruct.2022.114132",
+  "doi": "10.1016/j.engstruct.2022.114132",
+  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+ },
+ {
+  "apa7": "Farid, A. F., Kamal, A., & Rashed, Y. F. (2024). An automated optimized design of practical post-tensioned slabs. Journal of Engineering and Applied Science, 71, 161. https://doi.org/10.1186/s44147-024-00496-6",
+  "doi": "10.1186/s44147-024-00496-6",
+  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+ },
+ {
+  "apa7": "Ors, D. M., Ramadan, M., Farghal Maree, A. M., Zaher, A. H., Afifi, A., & Ebid, A. M. (2024). Machine learning base models to predict the punching shear capacity of posttensioned UHPC flat slabs. Scientific Reports, 14, 3969. https://doi.org/10.1038/s41598-024-54358-5",
+  "doi": "10.1038/s41598-024-54358-5",
+  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+ },
+ {
+  "apa7": "Fei, Y., Liao, W., Lu, X., & Guan, H. (2024). Knowledge-enhanced graph neural networks for construction material quantity estimation of reinforced concrete buildings. Computer-Aided Civil and Infrastructure Engineering, 39(4), 518–538. https://doi.org/10.1111/mice.13094",
+  "doi": "10.1111/mice.13094",
+  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+ },
+ {
+  "apa7": "Naser, M. Z., & Alavi, A. H. (2021). Error metrics and performance fitness indicators for artificial intelligence and machine learning in engineering and sciences. Architecture, Structures and Construction, 3, 499–517. https://doi.org/10.1007/s44150-021-00015-8",
+  "doi": "10.1007/s44150-021-00015-8",
+  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+ },
+ {
+  "apa7": "Málaga-Chuquitaype, C. (2022). Machine learning in structural design: An opinionated review. Frontiers in Built Environment, 8, 815717. https://doi.org/10.3389/fbuil.2022.815717",
+  "doi": "10.3389/fbuil.2022.815717",
+  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+ },
+ {
+  "apa7": "Samarakoon, S. M. S. M. K., & Hodne, B. (2020). Parametric study of different unbonded tendon layouts in pre-stressed concrete flat plates. International Journal of Concrete Structures and Materials, 14, 56. https://doi.org/10.1186/s40069-020-00433-w",
+  "doi": "10.1186/s40069-020-00433-w",
+  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
  }
 ]

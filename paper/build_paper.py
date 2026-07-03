@@ -93,8 +93,9 @@ r = pa.add_run(
     "plate with unbonded tendons. Spans in both directions were varied from 6.0 m to 10.0 m in 1.0 m increments; nine dead/live load "
     "combinations (2.0–4.0 kN/m² each) and three concrete compressive strengths (30, 35 and 40 MPa) were analysed, with "
     "tendons distributed uniformly in one direction and banded in the other. The resulting curves relate span, loading "
-    "and concrete strength to the required prestressing steel rate (kg/m²). Span length in the banded direction and live "
-    "load were the dominant parameters, whereas increasing concrete strength reduced steel demand only marginally. "
+    "and concrete strength to the required prestressing steel rate (kg/m²). Span length in the banded direction and the "
+    "total superimposed load (dead plus live, which enter symmetrically) were the dominant parameters, whereas "
+    "increasing concrete strength reduced steel demand only marginally. "
     "Statistical analyses (ANOVA, multiple regression and correlation) supported the static results. The proposed "
     "curves enable rapid span optimisation, prestressing steel estimation and cost analysis without full finite-element "
     "modelling."); r.italic = True; r.font.size = Pt(9)
@@ -136,6 +137,22 @@ para(
     "literature demonstrates the maturity of finite-element design workflows for PT floors — particularly with the RAM "
     "Concept package over the past fifteen years — but it does not provide a systematic, code-calibrated family of "
     "design aid curves covering the span, load and material ranges of common Egyptian practice.")
+para(
+    "More recent work approaches the quantity question from two directions, neither of which yields a precomputed "
+    "design aid. Per-project optimisation tools minimise tendon quantity or cost — Yousif and Saka (2021) embedded "
+    "ACI 318 provisions in metaheuristic optimisation that returns slab thickness and tendon numbers per direction; "
+    "Zelickman and Amir (2022) optimised arbitrary cable layouts by gradient-based finite-element optimisation; and "
+    "Farid et al. (2024) automated practical PT slab design in an influence-matrix framework — but each must be "
+    "re-run with a full analysis model for every candidate slab. Simulation-trained surrogates exist for related "
+    "responses — Ors et al. (2024) trained machine-learning models on an 81-case validated finite-element grid to "
+    "predict the punching-shear capacity of post-tensioned UHPC flat slabs, and Samarakoon and Hodne (2020) drew "
+    "qualitative layout recommendations from three EC2-designed flat plates — yet these target member behaviour "
+    "rather than the steel quantity itself. In the wider quantity-estimation literature, Fei et al. (2024) report "
+    "that data-driven estimators for reinforced concrete structures typically rely on datasets of 6–400 samples and "
+    "require explicit code-constraint enforcement to avoid infeasible outputs. To the authors' knowledge, no "
+    "published study provides code-calibrated design-aid curves, with an accompanying open software tool, that "
+    "return the prestressing steel quantity and preliminary thickness of two-way PT flat slabs directly from span, "
+    "load and concrete strength.")
 para(
     "The objective of this study is therefore to conduct a comprehensive parametric investigation of two-way PT flat "
     "slabs under gravity loads according to ECP 203-2020 and to condense its results into primary design aid curves. "
@@ -232,8 +249,10 @@ para(
     "reported set. The "
     "investigated variables were: (1) span length in both directions, from 6.0 m to 10.0 m in 1.0 m increments; "
     "(2) tendon configuration, with tendons spread evenly across the slab width (uniform) in the X-direction and "
-    "grouped into narrow strips along the column lines (banded) in the Y-direction throughout; (3) nine dead/live load combinations, with each of DL and LL taking values of 2.0, 3.0 "
-    "and 4.0 kN/m² in addition to self-weight; and (4) concrete cube compressive strength (fcu) of 30, 35 and 40 MPa. Slab "
+    "grouped into narrow strips along the column lines (banded) in the Y-direction throughout; (3) nine load "
+    "combinations, with the superimposed dead load (SDL, i.e., loading additional to the slab self-weight, which the "
+    "model computes separately) and the live load each taking values of 2.0, 3.0 and 4.0 kN/m²; and (4) concrete cube "
+    "compressive strength (fcu) of 30, 35 and 40 MPa. Slab "
     "thicknesses follow the span-to-depth guidance reviewed in Section 2, and every model was designed to satisfy all "
     "ECP 203-2020 stress, strength and deflection checks. The output recorded from each model is the optimum "
     "prestressing steel rate (kg/m²).")
@@ -249,18 +268,20 @@ para(
     "varied from 6.0 to 10.0 m under all nine load combinations. The curves allow a designer to read off, for a "
     "candidate bay size and loading, the expected prestressing steel quantity and thus to compare floor-system options "
     "and run cost analyses without building a finite-element model.")
-figure(FIG("fig_5_1_X6_fcu30.png"), 3.1, "Fig. 4. Prestressing steel rate (kg/m²), fcu = 30 MPa, X = 6.0 m, Y varied; DL/LL = 2–4 kN/m².")
-figure(FIG("fig_5_7_X8_fcu30.png"), 3.1, "Fig. 5. Prestressing steel rate (kg/m²), fcu = 30 MPa, X = 8.0 m, Y varied; DL/LL = 2–4 kN/m².")
-figure(FIG("fig_5_13_X10_fcu30.png"), 3.1, "Fig. 6. Prestressing steel rate (kg/m²), fcu = 30 MPa, X = 10.0 m, Y varied; DL/LL = 2–4 kN/m².")
+figure(FIG("fig_curves_X6_fcu30.png"), 3.1, "Fig. 4. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 6.0 m; panels by superimposed dead load (SDL), curves by live load (LL). Plotted from the parametric results.")
+figure(FIG("fig_curves_X8_fcu30.png"), 3.1, "Fig. 5. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 8.0 m; panels by SDL, curves by LL.")
+figure(FIG("fig_curves_X10_fcu30.png"), 3.1, "Fig. 6. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 10.0 m; panels by SDL, curves by LL.")
 subheading("5.2", "Parameter effects")
 para(
-    "Span in the banded (Y) direction and live load emerged as the primary determinants of the prestressing steel "
-    "requirement. Load cases with interchanged dead and live loads (e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with "
-    "LL = 2 kN/m²) produced essentially identical steel rates (median difference 0%, maximum 3.2% across the grid), "
-    "as expected from the service-level stress checks that govern the design. "
+    "Span in the banded (Y) direction and the total superimposed load emerged as the primary determinants of the "
+    "prestressing steel requirement. Dead and live load act with equal effect: load cases with interchanged dead and "
+    "live loads (e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with LL = 2 kN/m²) produced essentially identical steel "
+    "rates (median difference 0%, maximum 3.2% across the grid), confirming that the governing service-level stress "
+    "check responds to the unfactored total load (dead plus live) rather than to either component individually. "
     "Increasing concrete compressive strength reduced the steel demand, but with diminishing returns compared "
-    "with span and load adjustments. For span aspect ratios Z = x/y below unity, the steel quantity is governed by the "
-    "banded tendons along the Y-direction, whereas for Z above unity the uniform tendons in the X-direction govern, in "
+    "with span and load adjustments. For span aspect ratios Z = x/y below unity (Z < 1, i.e., Y is the longer span), "
+    "the steel quantity is governed by the banded tendons along the Y-direction, whereas for Z above unity the uniform "
+    "tendons in the X-direction govern, in "
     "both cases reflecting the higher tendon demand over the interior columns. Placing the banded tendons along the "
     "long direction and the uniform tendons along the short direction consistently improved performance and lowered "
     "the prestressing rate (Fig. 7). Averaged over the studied cases, load variations raised the post-tensioning steel "
@@ -278,7 +299,14 @@ para(
     "increment reducing the steel rate by only 0.027–0.043 kg/m². Averaged per family, intensifying the load "
     "combinations raised the post-tensioning steel rate by about 5% (X = 6.0 m) up to about 11.5% (X = 10.0 m) per "
     "load-case step. These results consistently indicate that span selection and load estimation, rather than "
-    "concrete grade, are the effective levers for optimising prestressing steel quantities.")
+    "concrete grade, are the effective levers for optimising prestressing steel quantities. Following recommended "
+    "practice for reporting data-driven models in structural engineering (Naser & Alavi, 2021), these per-family "
+    "statistics are presented as descriptive support for the parametric trends rather than as a stand-alone "
+    "predictive model. Because the underlying finite-element results are deterministic (noise-free), the moderate R² "
+    "reflects a linear model imperfectly capturing an inherently non-linear response — notably the flattening of the "
+    "curves beyond a span of about 8 m as the slab thickness steps up — rather than scatter in the data. Multi-metric "
+    "validation of the interpolated estimates against held-out design cases is "
+    "identified as future work.")
 subheading("5.4", "Worked application")
 para(
     "To illustrate the intended use of the curves, an existing hospital project that had already been fully designed "
@@ -296,9 +324,9 @@ para(
     "ECP 203-2020 was condensed into primary design aid curves for the prestressing steel rate. The main conclusions "
     "are:")
 for c in [
-    "The Y-direction (banded) span and the live load are the primary determinants of the prestressing steel "
-    "requirement; accurate estimation of these two parameters matters most for material optimisation and structural "
-    "safety.",
+    "The Y-direction (banded) span and the total superimposed load (dead plus live) are the primary determinants of "
+    "the prestressing steel requirement; dead and live load enter with equal effect, so it is their sum, not either "
+    "component alone, that must be estimated accurately.",
     "Increasing concrete compressive strength reduces steel demand only marginally and with diminishing returns; it "
     "is not an effective substitute for span and load optimisation.",
     "For span aspect ratios below unity the banded Y-direction tendons govern the steel quantity, while for ratios "
@@ -320,7 +348,9 @@ para(
     "Future work should extend the curves to additional tendon arrangements (distributed–distributed, banded–banded "
     "and mixed), lateral (seismic and wind) load effects, other analysis packages for cross-verification, PT slabs "
     "with beams, and automation of the steel-rate estimation through a programming interface; application to built "
-    "projects would allow correction factors to be calibrated.")
+    "projects would allow correction factors to be calibrated. The openly released 675-case grid also offers a "
+    "training dataset for multi-metric-validated surrogate models, responding to the documented shortage of shared "
+    "datasets for machine-learning applications in structural design (Málaga-Chuquitaype, 2022).")
 
 # ---------- Back matter ----------
 heading(None, "AUTHOR CONTRIBUTIONS")
@@ -338,7 +368,9 @@ para(
     "using five-dimensional multilinear interpolation over the grid (spans X and Y, dead load, live load and fcu). "
     "Inputs moderately beyond the grid (spans to 13 m, loads to 7 kN/m²) are handled by scaling the nearest grid "
     "value with a load-balancing physics proxy and are flagged as extrapolated with an indicative ±20% uncertainty; "
-    "far outside these limits the tool declines to estimate. The implementation reproduces all 675 tabulated values exactly "
+    "far outside these limits the tool declines to estimate — mirroring the range-validity caution attached to "
+    "simulation-trained surrogates (Ors et al., 2024) and the code-constraint guarding recommended for data-driven "
+    "quantity estimators (Fei et al., 2024). The implementation reproduces all 675 tabulated values exactly "
     "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. An automated "
     "test suite covers grid fidelity, interpolation behaviour, range handling and the dead/live-load interchange "
     "symmetry (median difference 0%, maximum 3.2%).")

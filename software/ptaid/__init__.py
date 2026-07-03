@@ -125,18 +125,23 @@ _EXT_FCU = (20.0, 60.0)     # MPa
 def _mech_proxy(x, y, dead, live):
     """Load-balancing physics proxy for the total prestress demand.
 
-    P ~ w_eq * L^2 / (8 * drape), summed over both directions, with slab
+    P ~ w_total * L^2 / (8 * drape), summed over both directions, with slab
     thickness (and hence self-weight and drape) continued from the grid's
     span-to-depth trend (t ~ Lmax/43). Only *ratios* of this proxy are used,
     to scale a grid boundary value outward — never absolute values.
-    The live-load weight (1.25) was calibrated on the grid's load-case steps.
+
+    Dead and live load enter with equal weight: the governing service-level
+    tensile-stress check responds to the total unfactored load (self-weight +
+    superimposed dead + live), which is why interchanging dead and live in the
+    675-case grid leaves the steel rate essentially unchanged (Section 5.2 of
+    the paper). Weighting them differently here would contradict that finding.
     """
     span_max = max(x, y)
     t = max(140.0, span_max / 43.0 * 1000.0)      # slab thickness, mm
     sw = 25.0 * t / 1000.0                        # self-weight, kN/m2
-    w_eq = 0.7 * (sw + dead) + 1.25 * live        # equivalent demand, kN/m2
+    w_total = sw + dead + live                    # total service load, kN/m2
     a = max(60.0, t - 60.0) / 1000.0              # tendon drape, m
-    return w_eq * (x * x + y * y) / (8.0 * a)
+    return w_total * (x * x + y * y) / (8.0 * a)
 
 
 def estimate_extended(x, y, dead, live, fcu):
