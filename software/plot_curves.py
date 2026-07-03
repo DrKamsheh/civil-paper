@@ -54,9 +54,55 @@ def plot_family(x, fcu=30):
     return out
 
 
+def plot_study_plan():
+    """Native replacement for the thesis study-plan crop (Fig. 3).
+
+    The original crop carried lowercase unit typos ('kn/m2', 'Mpa') and labelled
+    the varied dead load 'Dead'/'D' rather than the superimposed dead load (SDL)
+    used consistently in the text and in Figs 4-6. This redraws the same 5x5 x 9 x 3
+    factorial as a clean grayscale schematic with correct SI unit casing and 'SDL'.
+    """
+    from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+
+    fig, ax = plt.subplots(figsize=(3.4, 3.4))
+    ax.set_xlim(0, 10); ax.set_ylim(3.0, 12); ax.axis("off")
+
+    def box(cx, cy, w, h, lines, fs=7.5, fc="white"):
+        ax.add_patch(FancyBboxPatch((cx - w / 2, cy - h / 2), w, h,
+                     boxstyle="round,pad=0.08,rounding_size=0.18",
+                     linewidth=1.1, edgecolor="black", facecolor=fc))
+        ax.text(cx, cy, "\n".join(lines), ha="center", va="center", fontsize=fs)
+
+    def arrow(x0, y0, x1, y1):
+        ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>",
+                     mutation_scale=11, linewidth=1.1, color="black"))
+
+    # three input factors across the top
+    box(2.0, 10.6, 3.4, 2.0, ["Span grid", "X = 6–10 m", "Y = 6–10 m", "(5 × 5 = 25)"])
+    box(5.0, 10.6, 2.6, 2.0, ["Load cases", "SDL = 2, 3, 4 kN/m²", "LL = 2, 3, 4 kN/m²", "(9)"], fs=6.6)
+    box(8.0, 10.6, 3.0, 2.0, ["Concrete", "f$_{cu}$ = 30, 35,", "40 MPa", "(3)"])
+
+    # multiply-down into the model box
+    for cx in (2.0, 5.0, 8.0):
+        arrow(cx, 9.6, 5.0, 7.9)
+    ax.text(7.2, 8.9, "25 × 9 × 3", ha="center", va="center", fontsize=7.5, style="italic")
+    box(5.0, 7.0, 7.6, 1.6, ["675 design models", "RAM Concept · ECP 203-2020",
+                             "(all stress, strength & deflection checks)"], fs=7.0, fc="0.93")
+
+    arrow(5.0, 6.2, 5.0, 5.0)
+    box(5.0, 4.1, 7.6, 1.5, ["Optimum prestressing", "steel rate (kg/m²)"], fs=8.5, fc="0.86")
+
+    fig.tight_layout(pad=0.3)
+    out = os.path.join(OUTDIR, "fig_4_3_study_plan.png")
+    fig.savefig(out, dpi=220)
+    plt.close(fig)
+    return out
+
+
 if __name__ == "__main__":
     for x in (6, 8, 10):
         print("wrote", plot_family(x))
     # strength-comparison figure for the appendix: same X = 8.0 m family at 40 MPa,
     # to sit beside the 30 MPa Fig. 5 and show the marginal effect of concrete grade
     print("wrote", plot_family(8, fcu=40))
+    print("wrote", plot_study_plan())

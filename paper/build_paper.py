@@ -318,9 +318,12 @@ para(
     "both cases reflecting the higher tendon demand over the interior columns. Placing the banded tendons along the "
     "long direction and the uniform tendons along the short direction consistently improved performance and lowered "
     "the prestressing rate (Fig. 7). Averaged over the studied cases, load variations raised the post-tensioning steel "
-    "rate by roughly 5–11.5% per load-case step (each step adds 1.0 kN/m² of imposed load), the sensitivity growing "
-    "with the fixed span (Section 5.3).")
-figure(FIG("fig_5_22_banded_X9.png"), 3.1, "Fig. 7. Total banded prestressing steel (kg) in the Y-direction, fcu = 40 MPa, X = 9.0 m, Y varied.")
+    "rate by roughly 5–11.5% per load-case step (each step adds 1.0 kN/m² to the superimposed dead or live load), the "
+    "sensitivity growing with the fixed span (Section 5.3).")
+figure(FIG("fig_5_22_banded_X9.png"), 3.1, "Fig. 7. Total banded prestressing steel (absolute mass, kg) in the "
+    "Y-direction, fcu = 40 MPa, X = 9.0 m, Y varied. This orientation comparison is shown as total mass rather than "
+    "the kg/m² rate of Figs 4–6 because it isolates the absolute steel used by the banded tendons alone; here 'D' "
+    "denotes the superimposed dead load (SDL).")
 subheading("5.3", "Statistical analysis")
 para(
     "ANOVA, multiple regression and correlation analyses were performed separately for each curve family (X = 6.0 "
@@ -378,8 +381,9 @@ for c in [
     for r in p.runs: r.font.size = Pt(10)
 para(
     "The scope of the curves should be respected when applying them: they cover gravity loading only, a single "
-    "tendon arrangement (uniform X / banded Y), regular column grids with spans of 6.0–10.0 m, imposed loads of "
-    "2.0–4.0 kN/m² and fcu of 30–40 MPa, all designed to ECP 203-2020 in a single analysis package; values outside "
+    "tendon arrangement (uniform X / banded Y), regular column grids with spans of 6.0–10.0 m, superimposed dead and "
+    "live loads of 2.0–4.0 kN/m² each and fcu of 30–40 MPa, all designed to ECP 203-2020 in a single analysis "
+    "package; values outside "
     "these ranges require project-specific analysis. "
     "Future work should extend the curves to additional tendon arrangements (distributed–distributed, banded–banded "
     "and mixed), lateral (seismic and wind) load effects, other analysis packages for cross-verification, PT slabs "
@@ -397,9 +401,10 @@ heading(None, "DATA AVAILABILITY STATEMENT")
 para("The complete 675-case parametric dataset (prestressing-steel-rate and slab-thickness values), the ptaid "
      "estimator source code, its automated test suite, and the dependency-free web calculator are openly available "
      "at https://github.com/Kamsheh96/civil-paper, with the calculator hosted at "
-     "https://kamsheh96.github.io/civil-paper/. The dataset was extracted from Tables 5.2–5.6 and reproduces them "
-     "exactly; the web calculator is generated from that single dataset, guaranteeing consistency between the paper, "
-     "the software and the online tool.")
+     "https://kamsheh96.github.io/civil-paper/. The complete 675-case grid is provided in the repository rather than "
+     "tabulated in this paper; the released values reproduce the parametric-study results exactly. The web calculator "
+     "is generated from that single dataset, guaranteeing consistency between the paper, the software and the online "
+     "tool.")
 heading(None, "CONFLICTS OF INTEREST")
 para("The authors declare no conflict of interest.")
 
