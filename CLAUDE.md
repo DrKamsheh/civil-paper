@@ -57,8 +57,13 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
    thesis internal inconsistencies get flagged to the authors, not silently pick-one.
    Known: factorial grid = 675 design cases; thesis "≈750 runs" RESOLVED (Hatem, 1 Jul 2026:
    ~75 extra runs gave duplicative results and were removed — paper reports 675, §4 explains);
-   statistics are **per curve family** (R² 0.406–0.645, span coeff 0.19–0.63) — never
-   present one family's numbers as global. Load: dead and live enter **symmetrically**
+   statistics are **per curve family** (per fixed X). The thesis §5.3 stats were partly wrong/
+   fabricated and DID NOT reproduce from the grid — CORRECTED (Jul 2026) by recomputing from
+   data.json: full multiple regression (rate ~ span+SDL+LL+fcu) gives **R² 0.85–0.94** (not the
+   thesis's 0.406–0.645); span coeff 0.16→0.69 kg/m²/m (X=6→9); fcu is **statistically SIGNIFICANT**
+   (p<0.0001, not "insignificant") but small in effect size (0.15–0.23 kg/m² per 5 MPa, ~7.9% over
+   30→40); SDL≈LL coefficients (confirms near-symmetry); span-only r 0.33–0.73. Load effect ≈0.5–0.7
+   kg/m² per kN/m² (~10–15%), not the thesis's "5–11.5%". Never present one family's numbers as global. Load: dead and live enter **symmetrically**
    (interchanging DL/LL leaves the rate unchanged — service check responds to the *total*
    load); say "total superimposed load (dead + live)" as dominant, never "live load" alone.
    NUANCE (Hatem, Jul 2026): DL/LL are **nearly** — not strictly — symmetric. Interchanged pairs
