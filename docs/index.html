@@ -55,8 +55,11 @@
   .toggle{font:12px system-ui;color:var(--ink-2);background:none;border:1px solid var(--axis);
           border-radius:6px;padding:4px 10px;cursor:pointer}
   .toggle.active{color:var(--surface-1);background:var(--s1);border-color:var(--s1)}
-  .democap{font-size:13px;color:var(--ink-2);background:var(--warn-bg);border-radius:8px;
-           padding:8px 12px;margin:4px 0 10px;min-height:1.4em;transition:opacity .3s}
+  /* fixed height so different-length captions never resize the box or shift the chart */
+  .democap{font-size:13px;line-height:1.4;color:var(--ink-2);background:var(--warn-bg);
+           border-radius:8px;padding:8px 12px;margin:4px 0 10px;height:4.4em;display:flex;
+           align-items:center;overflow:hidden;transition:opacity .3s}
+  @media (max-width:520px){ .democap{height:6.2em} }
   .democap b{color:var(--ink-1)}
   table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
   th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--grid);
@@ -211,7 +214,10 @@ function chartGeom(){
   const svg=$('chart'), W=svg.clientWidth||900, H=360;
   return {svg,W,H,pw:W-M.l-M.r,ph:H-M.t-M.b};
 }
-function chartYMax(p){ return Math.max(10, Math.min(13, Math.ceil((+p.y||10)))); }
+// Right edge of the span axis: follows the query span CONTINUOUSLY (no integer
+// stepping), so it stays at 10 m for in-grid work and extends smoothly only when
+// the span itself goes beyond 10 m (the scene-4 extrapolation sweep).
+function chartYMax(p){ return Math.max(10, Math.min(13, (+p.y||10))); }
 function seriesData(p){
   const ymax=chartYMax(p);
   const xs=[]; for(let y=6;y<=ymax+0.001;y+=0.1)xs.push(Math.round(y*10)/10);
@@ -221,7 +227,11 @@ function drawChart(p){
   const {svg,W,H,pw,ph}=chartGeom();
   const data=curveCache=seriesData(p);
   const all=data.flatMap(s=>s.pts.map(q=>q[1]));
-  let lo=Math.floor(Math.min(...all)*2)/2-0.5, hi=Math.ceil(Math.max(...all)*2)/2+0.5;
+  // Lock the vertical scale during the demo so curves move within a fixed frame
+  // (comparable), instead of the axis auto-rescaling every frame.
+  let lo, hi;
+  if(demo.running && demo.frame){ lo=demo.frame.yLo; hi=demo.frame.yHi; }
+  else { lo=Math.floor(Math.min(...all)*2)/2-0.5; hi=Math.ceil(Math.max(...all)*2)/2+0.5; }
   const YMAX=chartYMax(p); const sx=y=>M.l+(y-6)/(YMAX-6)*pw, sy=v=>M.t+(hi-v)/(hi-lo)*ph;
   let g='';
   // gridlines + y ticks
@@ -309,32 +319,45 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
 // so there are no hard cuts between steps. Captions appear, then a read-pause,
 // then a slow eased tween, then an absorb-pause. x and LL are held fixed the
 // whole time (only y, dl, fcu move) so nothing ever jumps sideways.
-const demo = { running:false, raf:0, timer:0 };
+const demo = { running:false, raf:0, timer:0, frame:null };
 const setF=(id,v)=>{ $(id).value=(Math.round(v*100)/100); };
 const easeInOut=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
-const READ=3200, HOLD=2400;   // pause to read a new caption / to absorb the result
+const READ=3600, HOLD=2600;   // pause to read a new caption / to absorb the result
+// Captions kept short and similar in length so the fixed-height box never overflows.
 const CAP={
-  span:'<b>1 · Span drives demand.</b> As the banded (Y-direction) span grows, the required steel rate rises — then flattens past about 8&nbsp;m, where the slab steps up in thickness. Watch the marker climb the curve.',
-  load:'<b>2 · Load lifts every curve — dead and live count equally.</b> Raising the superimposed dead load lifts the whole family; live load would do exactly the same, because only the <i>total</i> load matters.',
-  fcu :'<b>3 · Concrete strength barely helps.</b> Going from 30 to 40&nbsp;MPa shifts the curves only slightly — grade is a weak lever next to span and load.',
-  ext :'<b>4 · Beyond the studied grid, the tool extrapolates.</b> Past a 10&nbsp;m span the curve turns dashed — a physics-scaled estimate (±20%), not validated data.',
+  span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel — the rise flattens past about 8&nbsp;m as the slab thickens. Watch the marker climb.',
+  load:'<b>2 · Load lifts every curve.</b> More load, more steel — and dead and live load count equally, because only their <i>total</i> matters.',
+  fcu :'<b>3 · Concrete strength barely helps.</b> Going 30&nbsp;→&nbsp;40&nbsp;MPa shifts the curves only slightly; grade is a weak lever next to span and load.',
+  ext :'<b>4 · Beyond the grid, it extrapolates.</b> Past 10&nbsp;m the curve turns dashed — a physics-scaled estimate (±20%), not validated data.',
+  reset:'<b>↻ Looping back to the start…</b>',
 };
+
+// Lock the axes for the whole demo: x to 13 m, y to an envelope covering every
+// scene, sampled once so nothing rescales while the curves move.
+function computeFrame(){
+  const vals=[];
+  for(const dl of [2,3,4]) for(const fcu of [30,40]) for(const ll of [2,3,4])
+    for(let y=6;y<=13;y++) vals.push(estimate(8,y,dl,ll,fcu).rate);
+  const mn=Math.min(...vals), mx=Math.max(...vals);
+  return { xMax:13, yLo:Math.floor(mn*2)/2-0.5, yHi:Math.ceil(mx*2)/2+0.5 };
+}
 
 // The timeline: cap (fade in caption), pause (hold), tween (ease inputs from current→to).
 function buildTimeline(){
   return [
     {cap:CAP.span}, {pause:READ},
-    {tween:{y:10}, ms:5200}, {pause:HOLD},
+    {tween:{y:10}, ms:5600}, {pause:HOLD},
     {cap:CAP.load}, {pause:READ},
-    {tween:{y:8},  ms:1600},               // glide back to mid-span, continuous
-    {tween:{dl:4}, ms:5000}, {pause:HOLD},
+    {tween:{y:8},  ms:2000},               // glide back to mid-span, continuous
+    {tween:{dl:4}, ms:5200}, {pause:HOLD},
     {cap:CAP.fcu}, {pause:READ},
-    {tween:{fcu:40}, ms:4400}, {pause:HOLD},
+    {tween:{fcu:40}, ms:4600}, {pause:HOLD},
     {cap:CAP.ext}, {pause:READ},
-    {tween:{fcu:30, dl:3}, ms:1800},       // settle before the extrapolation sweep
-    {tween:{y:13}, ms:5600}, {pause:HOLD+800},
-    {tween:{y:6, dl:2, fcu:30}, ms:2600},  // smooth reset back to scene 1 start
+    {tween:{fcu:30, dl:3}, ms:2200},       // settle before the extrapolation sweep
+    {tween:{y:13}, ms:6000}, {pause:HOLD+1200},
+    {cap:CAP.reset}, {pause:1800},
+    {tween:{y:6, dl:2, fcu:30}, ms:4400}, {pause:1200},   // slow, smooth reset to scene 1
   ];
 }
 
@@ -364,11 +387,12 @@ function runTimeline(tl, i){
   else if(step.tween){ tweenTo(step.tween, step.ms, next); }
 }
 function stopDemo(restore){
-  demo.running=false; cancelAnimationFrame(demo.raf); clearTimeout(demo.timer);
+  demo.running=false; demo.frame=null; cancelAnimationFrame(demo.raf); clearTimeout(demo.timer);
   $('demobtn').textContent='▶ Demo'; $('demobtn').classList.remove('active');
   $('demobtn').setAttribute('aria-pressed',false);
   const cap=$('democap'); cap.style.opacity=0; setTimeout(()=>{cap.hidden=true;},300);
-  if(restore){ setF('x',9);setF('y',7);setF('dl',4);setF('ll',4);setF('fcu',40); update(); }
+  if(restore){ setF('x',9);setF('y',7);setF('dl',4);setF('ll',4);setF('fcu',40); }
+  update();
 }
 $('demobtn').onclick=()=>{
   if(demo.running){ stopDemo(true); return; }
@@ -376,8 +400,9 @@ $('demobtn').onclick=()=>{
   $('demobtn').textContent='■ Stop'; $('demobtn').classList.add('active');
   $('demobtn').setAttribute('aria-pressed',true);
   if($('tablewrap').style.display==='block') $('tbtn').onclick();  // ensure chart view
-  // establish scene-1 start state instantly (this is the very beginning), then run
-  setF('x',8); setF('ll',3); setF('fcu',30); setF('dl',2); setF('y',6); update();
+  // establish scene-1 start state instantly, lock the axes, then run
+  setF('x',8); setF('ll',3); setF('fcu',30); setF('dl',2); setF('y',6);
+  demo.frame=computeFrame(); update();
   runTimeline(buildTimeline(), 0);
 };
 
