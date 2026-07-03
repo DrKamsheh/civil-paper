@@ -21,12 +21,13 @@ PAGES = {6: 84, 7: 89, 8: 94, 9: 99, 10: 104}
 CASES = [(2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (3, 4), (4, 2), (4, 3), (4, 4)]
 
 # Documented source corrections applied after parsing. Thesis Table 5.5 (X = 9)
-# prints the fcu = 40 MPa rate for load case D3L3 at Y = 6 m as 4.58, which both
-# violates the monotonic decrease of steel rate with concrete strength and
-# contradicts the thesis's own load-symmetric twins: the identical-total-load cases
-# D2L4 and D4L2 at the same X = 9, Y = 6 both give 3.56. The value is therefore a
-# thesis typo; we restore the symmetry-consistent 3.56. (key: (X, "DdLl", Y, fcu))
-KNOWN_CORRECTIONS = {("9", "D3L3", "6", "40"): 3.56}
+# prints the fcu = 40 MPa rate for load case D3L3 at Y = 6 m as 4.58, which is
+# impossible: steel demand must not rise as concrete strength increases, and the
+# 35 MPa value for the same cell is 3.77. The correct as-run RAM value is 3.40,
+# confirmed by the author (H. Kotb, Jul 2026) from the workbook (Sheet1). We do NOT
+# infer it from the equal-total-load cases (D2L4/D4L2 = 3.56), because dead and live
+# carry different load factors and are not strictly interchangeable. (key: (X, "DdLl", Y, fcu))
+KNOWN_CORRECTIONS = {("9", "D3L3", "6", "40"): 3.40}
 
 
 def parse_page(doc, pno):

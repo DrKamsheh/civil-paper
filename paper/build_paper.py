@@ -306,10 +306,12 @@ figure(FIG("fig_curves_X10_fcu30.png"), 3.1, "Fig. 6. Prestressing steel rate vs
 subheading("5.2", "Parameter effects")
 para(
     "Span in the banded (Y) direction and the total superimposed load emerged as the primary determinants of the "
-    "prestressing steel requirement. Dead and live load act with equal effect: load cases with interchanged dead and "
-    "live loads (e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with LL = 2 kN/m²) produced nearly identical steel "
-    "rates (median difference 0%, maximum 3.2% across the grid), confirming that the governing service-level stress "
-    "check responds to the unfactored total load (dead plus live) rather than to either component individually. "
+    "prestressing steel requirement. Dead and live load act with nearly equal effect: interchanging them "
+    "(e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with LL = 2 kN/m²) left the steel rate unchanged in most cases "
+    "(median difference 0%, maximum 3.2% across the grid), with dead-heavy combinations requiring marginally less "
+    "steel. The prestressing quantity is therefore governed mainly by the service-level stress check on the unfactored "
+    "total load (dead plus live), with only a small residual sensitivity to the dead/live split that reflects their "
+    "different ultimate load factors. "
     "Increasing concrete compressive strength reduced the steel demand, but with diminishing returns compared "
     "with span and load adjustments; the 40 MPa family (Fig. 8, Appendix) is barely displaced from its 30 MPa "
     "counterpart in Fig. 5. For span aspect ratios Z = x/y below unity (Z < 1, i.e., Y is the longer span), "
@@ -372,8 +374,9 @@ para(
     "are:")
 for c in [
     "The Y-direction (banded) span and the total superimposed load (dead plus live) are the primary determinants of "
-    "the prestressing steel requirement; dead and live load enter with equal effect, so it is their sum, not either "
-    "component alone, that must be estimated accurately.",
+    "the prestressing steel requirement; dead and live load enter with nearly equal effect (a small systematic "
+    "residual, at most 3.2%, slightly favours dead-heavy loading owing to their different load factors), so it is "
+    "essentially their sum that must be estimated accurately.",
     "Increasing concrete compressive strength reduces steel demand only marginally and with diminishing returns; it "
     "is not an effective substitute for span and load optimisation.",
     "For span aspect ratios below unity the banded Y-direction tendons govern the steel quantity, while for ratios "

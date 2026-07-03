@@ -61,11 +61,20 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
    present one family's numbers as global. Load: dead and live enter **symmetrically**
    (interchanging DL/LL leaves the rate unchanged — service check responds to the *total*
    load); say "total superimposed load (dead + live)" as dominant, never "live load" alone.
-   The software's `_mech_proxy` must weight DL and LL equally for the same reason.
-   Thesis Table 5.5 typo RESOLVED: X=9, D3L3, Y=6, fcu=40 prints 4.58 (breaks fcu-monotonicity);
-   the load-symmetric twins D2L4 and D4L2 at the same X/Y both give 3.56, so the correct value
-   is 3.56 — applied as a documented `KNOWN_CORRECTIONS` override in `extract_data.py` (which now
-   also enforces strict per-cell fcu-monotonicity). Flag to Hatem for his thesis record.
+   NUANCE (Hatem, Jul 2026): DL/LL are **nearly** — not strictly — symmetric. Interchanged pairs
+   are exactly equal in 87% of cases (median diff 0%, max 3.2%), but the non-equal ones are
+   systematic: dead-heavy needs marginally LESS steel (27/29 cases) because dead carries a lower
+   ultimate load factor than live. Say "nearly equal effect, small residual (≤3.2%) favouring
+   dead-heavy from different load factors" — do NOT reinstate flat "equal effect / only the sum
+   matters." `_mech_proxy` still weights DL/LL equally (the ≤3.2% residual is immaterial for the
+   rough extrapolation proxy). Do NOT infer a grid value from equal-total load cases — Hatem
+   rejects that (different factors), so they need not match.
+   Thesis Table 5.5 typo RESOLVED: X=9, D3L3, Y=6, fcu=40 prints 4.58 (impossible — can't exceed
+   the 3.77 at 35 MPa). Correct as-run RAM value is **3.40**, confirmed by Hatem (Jul 2026) from
+   the workbook Sheet1 — NOT the symmetry-inferred 3.56 (he rejected that reasoning). Applied as a
+   documented `KNOWN_CORRECTIONS` override in `extract_data.py` (which also enforces strict per-cell
+   fcu-monotonicity). Note: `Hatem Kotb Thesis data.xlsx` is internally inconsistent (Sheet1 vs
+   Sheet3 differ in ~12 cells); our data.json faithfully matches the published thesis tables.
    Table 1 average ratio = 84.7% (true mean of the 21 tabulated ratios; a reviewer's "85.66%"
    does not reconcile — do not "round up").
    Tendon-orientation claim RESOLVED: the thesis is self-contradictory — p115 (Conclusions) says
