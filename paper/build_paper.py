@@ -93,8 +93,9 @@ r = pa.add_run(
     "plate with unbonded tendons. Spans in both directions were varied from 6.0 m to 10.0 m in 1.0 m increments; nine dead/live load "
     "combinations (2.0–4.0 kN/m² each) and three concrete compressive strengths (30, 35 and 40 MPa) were analysed, with "
     "tendons distributed uniformly in one direction and banded in the other. The resulting curves relate span, loading "
-    "and concrete strength to the required prestressing steel rate (kg/m²). Span length in the banded direction and live "
-    "load were the dominant parameters, whereas increasing concrete strength reduced steel demand only marginally. "
+    "and concrete strength to the required prestressing steel rate (kg/m²). Span length in the banded direction and the "
+    "total superimposed load (dead plus live, which enter symmetrically) were the dominant parameters, whereas "
+    "increasing concrete strength reduced steel demand only marginally. "
     "Statistical analyses (ANOVA, multiple regression and correlation) supported the static results. The proposed "
     "curves enable rapid span optimisation, prestressing steel estimation and cost analysis without full finite-element "
     "modelling."); r.italic = True; r.font.size = Pt(9)
@@ -248,8 +249,10 @@ para(
     "reported set. The "
     "investigated variables were: (1) span length in both directions, from 6.0 m to 10.0 m in 1.0 m increments; "
     "(2) tendon configuration, with tendons spread evenly across the slab width (uniform) in the X-direction and "
-    "grouped into narrow strips along the column lines (banded) in the Y-direction throughout; (3) nine dead/live load combinations, with each of DL and LL taking values of 2.0, 3.0 "
-    "and 4.0 kN/m² in addition to self-weight; and (4) concrete cube compressive strength (fcu) of 30, 35 and 40 MPa. Slab "
+    "grouped into narrow strips along the column lines (banded) in the Y-direction throughout; (3) nine load "
+    "combinations, with the superimposed dead load (SDL, i.e., loading additional to the slab self-weight, which the "
+    "model computes separately) and the live load each taking values of 2.0, 3.0 and 4.0 kN/m²; and (4) concrete cube "
+    "compressive strength (fcu) of 30, 35 and 40 MPa. Slab "
     "thicknesses follow the span-to-depth guidance reviewed in Section 2, and every model was designed to satisfy all "
     "ECP 203-2020 stress, strength and deflection checks. The output recorded from each model is the optimum "
     "prestressing steel rate (kg/m²).")
@@ -265,18 +268,20 @@ para(
     "varied from 6.0 to 10.0 m under all nine load combinations. The curves allow a designer to read off, for a "
     "candidate bay size and loading, the expected prestressing steel quantity and thus to compare floor-system options "
     "and run cost analyses without building a finite-element model.")
-figure(FIG("fig_5_1_X6_fcu30.png"), 3.1, "Fig. 4. Prestressing steel rate (kg/m²), fcu = 30 MPa, X = 6.0 m, Y varied; DL/LL = 2–4 kN/m².")
-figure(FIG("fig_5_7_X8_fcu30.png"), 3.1, "Fig. 5. Prestressing steel rate (kg/m²), fcu = 30 MPa, X = 8.0 m, Y varied; DL/LL = 2–4 kN/m².")
-figure(FIG("fig_5_13_X10_fcu30.png"), 3.1, "Fig. 6. Prestressing steel rate (kg/m²), fcu = 30 MPa, X = 10.0 m, Y varied; DL/LL = 2–4 kN/m².")
+figure(FIG("fig_curves_X6_fcu30.png"), 3.1, "Fig. 4. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 6.0 m; panels by superimposed dead load (SDL), curves by live load (LL). Plotted from the parametric results.")
+figure(FIG("fig_curves_X8_fcu30.png"), 3.1, "Fig. 5. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 8.0 m; panels by SDL, curves by LL.")
+figure(FIG("fig_curves_X10_fcu30.png"), 3.1, "Fig. 6. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 10.0 m; panels by SDL, curves by LL.")
 subheading("5.2", "Parameter effects")
 para(
-    "Span in the banded (Y) direction and live load emerged as the primary determinants of the prestressing steel "
-    "requirement. Load cases with interchanged dead and live loads (e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with "
-    "LL = 2 kN/m²) produced essentially identical steel rates (median difference 0%, maximum 3.2% across the grid), "
-    "as expected from the service-level stress checks that govern the design. "
+    "Span in the banded (Y) direction and the total superimposed load emerged as the primary determinants of the "
+    "prestressing steel requirement. Dead and live load act with equal effect: load cases with interchanged dead and "
+    "live loads (e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with LL = 2 kN/m²) produced essentially identical steel "
+    "rates (median difference 0%, maximum 3.2% across the grid), confirming that the governing service-level stress "
+    "check responds to the unfactored total load (dead plus live) rather than to either component individually. "
     "Increasing concrete compressive strength reduced the steel demand, but with diminishing returns compared "
-    "with span and load adjustments. For span aspect ratios Z = x/y below unity, the steel quantity is governed by the "
-    "banded tendons along the Y-direction, whereas for Z above unity the uniform tendons in the X-direction govern, in "
+    "with span and load adjustments. For span aspect ratios Z = x/y below unity (Z < 1, i.e., Y is the longer span), "
+    "the steel quantity is governed by the banded tendons along the Y-direction, whereas for Z above unity the uniform "
+    "tendons in the X-direction govern, in "
     "both cases reflecting the higher tendon demand over the interior columns. Placing the banded tendons along the "
     "long direction and the uniform tendons along the short direction consistently improved performance and lowered "
     "the prestressing rate (Fig. 7). Averaged over the studied cases, load variations raised the post-tensioning steel "
@@ -297,7 +302,10 @@ para(
     "concrete grade, are the effective levers for optimising prestressing steel quantities. Following recommended "
     "practice for reporting data-driven models in structural engineering (Naser & Alavi, 2021), these per-family "
     "statistics are presented as descriptive support for the parametric trends rather than as a stand-alone "
-    "predictive model; multi-metric validation of the interpolated estimates against held-out design cases is "
+    "predictive model. Because the underlying finite-element results are deterministic (noise-free), the moderate R² "
+    "reflects a linear model imperfectly capturing an inherently non-linear response — notably the flattening of the "
+    "curves beyond a span of about 8 m as the slab thickness steps up — rather than scatter in the data. Multi-metric "
+    "validation of the interpolated estimates against held-out design cases is "
     "identified as future work.")
 subheading("5.4", "Worked application")
 para(
@@ -316,9 +324,9 @@ para(
     "ECP 203-2020 was condensed into primary design aid curves for the prestressing steel rate. The main conclusions "
     "are:")
 for c in [
-    "The Y-direction (banded) span and the live load are the primary determinants of the prestressing steel "
-    "requirement; accurate estimation of these two parameters matters most for material optimisation and structural "
-    "safety.",
+    "The Y-direction (banded) span and the total superimposed load (dead plus live) are the primary determinants of "
+    "the prestressing steel requirement; dead and live load enter with equal effect, so it is their sum, not either "
+    "component alone, that must be estimated accurately.",
     "Increasing concrete compressive strength reduces steel demand only marginally and with diminishing returns; it "
     "is not an effective substitute for span and load optimisation.",
     "For span aspect ratios below unity the banded Y-direction tendons govern the steel quantity, while for ratios "

@@ -57,4 +57,5 @@ detailed design.
 - `ptaid/__init__.py` — `estimate()` (5-D multilinear interpolation)
 - `ptaid/__main__.py` — CLI
 - `extract_data.py` — regenerates `data.json` from the thesis PDF (provenance)
+- `plot_curves.py` — re-plots the paper's design-aid curve figures from `data.json`
 - `tests/` — pytest suite

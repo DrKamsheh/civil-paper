@@ -146,10 +146,13 @@ function interp(axes,fn,pt){
 }
 const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
 function mechProxy(x,y,dl,ll){
+  // Dead and live weighted equally: the service-level check responds to total
+  // load (self-weight + SDL + live); interchanging DL/LL leaves the grid rate
+  // unchanged, so they must be weighted equally here too.
   const spanMax=Math.max(x,y);
   const t=Math.max(140,spanMax/43*1000);        // slab thickness, mm
   const sw=25*t/1000;                            // self-weight, kN/m²
-  const w=0.7*(sw+dl)+1.25*ll;                   // equivalent demand
+  const w=sw+dl+ll;                              // total service load
   const a=Math.max(60,t-60)/1000;                // drape, m
   return w*(x*x+y*y)/(8*a);
 }
