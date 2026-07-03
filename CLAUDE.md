@@ -68,6 +68,13 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
    also enforces strict per-cell fcu-monotonicity). Flag to Hatem for his thesis record.
    Table 1 average ratio = 84.7% (true mean of the 21 tabulated ratios; a reviewer's "85.66%"
    does not reconcile — do not "round up").
+   Tendon-orientation claim RESOLVED: the thesis is self-contradictory — p115 (Conclusions) says
+   banding the LONG span gives a lower rate, but p55 (point 7) credits banding the SHORT span
+   (deflection/constructability), and the actual grid shows the effect is minor and non-systematic
+   (banded-short lower in 132/256 rectangular cases, mean diff ~1.5%). Paper now states orientation
+   is a minor, non-primary lever — do NOT reinstate "banding the long direction lowers the rate."
+   Flag to Hatem for his thesis record. Same bay in two orientations = transpose X and Y (tendons
+   are banded in Y throughout).
 3. **Gloss jargon on first use** for adjacent-field readers: banded vs uniform tendons,
    fcu (cube strength), whiffletree, hyperstatic, load-case step.
 4. **No overclaiming:** "supported" not "corroborated/confirmed" for R² < 0.7; state

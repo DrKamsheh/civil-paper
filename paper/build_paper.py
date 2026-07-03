@@ -307,7 +307,7 @@ subheading("5.2", "Parameter effects")
 para(
     "Span in the banded (Y) direction and the total superimposed load emerged as the primary determinants of the "
     "prestressing steel requirement. Dead and live load act with equal effect: load cases with interchanged dead and "
-    "live loads (e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with LL = 2 kN/m²) produced essentially identical steel "
+    "live loads (e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with LL = 2 kN/m²) produced nearly identical steel "
     "rates (median difference 0%, maximum 3.2% across the grid), confirming that the governing service-level stress "
     "check responds to the unfactored total load (dead plus live) rather than to either component individually. "
     "Increasing concrete compressive strength reduced the steel demand, but with diminishing returns compared "
@@ -315,9 +315,14 @@ para(
     "counterpart in Fig. 5. For span aspect ratios Z = x/y below unity (Z < 1, i.e., Y is the longer span), "
     "the steel quantity is governed by the banded tendons along the Y-direction, whereas for Z above unity the uniform "
     "tendons in the X-direction govern, in "
-    "both cases reflecting the higher tendon demand over the interior columns. Placing the banded tendons along the "
-    "long direction and the uniform tendons along the short direction consistently improved performance and lowered "
-    "the prestressing rate (Fig. 7). Averaged over the studied cases, load variations raised the post-tensioning steel "
+    "both cases reflecting the higher tendon demand over the interior columns. Because tendons were banded in the "
+    "Y-direction throughout, a rectangular bay can be compared in its two orientations — banding the longer versus "
+    "the shorter span — by transposing X and Y; this orientation choice had only a minor, non-systematic effect on "
+    "the steel rate (about 1.5% on average across the rectangular bays, occasionally larger at extreme aspect ratios), "
+    "with the shorter banded span giving the marginally lower rate in slightly more than half of the cases, so no "
+    "single orientation is universally optimal on steel quantity alone. Figure 7 shows the absolute banded-steel "
+    "quantity increasing with the banded (Y) span for X = 9.0 m. Averaged over the studied cases, load variations "
+    "raised the post-tensioning steel "
     "rate by roughly 5–11.5% per load-case step (each step adds 1.0 kN/m² to the superimposed dead or live load), the "
     "sensitivity growing with the fixed span (Section 5.3).")
 figure(FIG("fig_5_22_banded_X9.png"), 3.1, "Fig. 7. Total banded prestressing steel (absolute mass, kg) in the "
@@ -339,8 +344,11 @@ para(
     "practice for reporting data-driven models in structural engineering (Naser & Alavi, 2021), these per-family "
     "statistics are presented as descriptive support for the parametric trends rather than as a stand-alone "
     "predictive model. Because the underlying finite-element results are deterministic (noise-free), the moderate R² "
-    "reflects a linear model imperfectly capturing an inherently non-linear response — notably the flattening of the "
-    "curves beyond a span of about 8 m as the slab thickness steps up — rather than scatter in the data. A higher-order "
+    "reflects a linear model imperfectly capturing an inherently non-linear response — notably the flattening, and in "
+    "places the outright dip, of the curves where the slab thickness steps up beyond a span of about 8 m (a thicker "
+    "slab balances more load for the same prestress, so the rate can fall even as the span grows — e.g. at X = 7.0 m "
+    "under 4.0/4.0 kN/m² the 30 MPa rate drops from 6.17 kg/m² at Y = 9.0 m to 5.91 kg/m² at Y = 10.0 m as the slab "
+    "steps from 200 to 230 mm) — rather than scatter in the data. A higher-order "
     "(polynomial) fit was not pursued because the regression here serves only to rank and quantify the descriptive "
     "trends; the smooth curve family itself, exposed through the interpolating software tool (Appendix), is the "
     "predictive artifact and captures the non-linearity without a closed-form model. Multi-metric "
@@ -370,10 +378,12 @@ for c in [
     "is not an effective substitute for span and load optimisation.",
     "For span aspect ratios below unity the banded Y-direction tendons govern the steel quantity, while for ratios "
     "above unity the uniform X-direction tendons govern, reflecting the tendon demand over interior columns.",
-    "Load cases with interchanged dead and live loads yield essentially identical prestressing steel rates under the "
-    "governing service-level checks.",
-    "Banded tendons along the long direction combined with uniform tendons along the short direction give the lowest "
-    "prestressing rates among the studied arrangements.",
+    "Load cases with interchanged dead and live loads yield nearly identical prestressing steel rates (within about "
+    "3%) under the governing service-level checks.",
+    "Tendon orientation — banding the longer versus the shorter span — has only a minor, non-systematic effect on the "
+    "steel rate (about 1.5% on average across the rectangular bays), so it is not a primary lever for reducing "
+    "prestressing quantity and is better decided on deflection and constructability grounds at the detailed-design "
+    "stage.",
     "The proposed curves enable rapid span optimisation, steel quantity estimation and cost analysis for feasibility "
     "studies without recourse to full finite-element modelling.",
 ]:
