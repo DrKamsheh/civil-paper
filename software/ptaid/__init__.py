@@ -13,17 +13,18 @@ Feasibility-stage estimates only — not a substitute for project-specific desig
 import json
 import os
 from bisect import bisect_right
+from typing import Callable
 
 __version__ = "0.1.0"
 
-_DATA = None
+_DATA: dict | None = None
 _X_GRID = [6.0, 7.0, 8.0, 9.0, 10.0]
 _Y_GRID = [6.0, 7.0, 8.0, 9.0, 10.0]
 _L_GRID = [2.0, 3.0, 4.0]
 _F_GRID = [30.0, 35.0, 40.0]
 
 
-def _data():
+def _data() -> dict:
     global _DATA
     if _DATA is None:
         with open(os.path.join(os.path.dirname(__file__), "data.json")) as f:
@@ -31,16 +32,16 @@ def _data():
     return _DATA
 
 
-def _grid_rate(x, y, dl, ll, fcu):
+def _grid_rate(x: float, y: float, dl: float, ll: float, fcu: float) -> float:
     """Steel rate at an exact grid point (all args grid values)."""
     return _data()[str(int(x))][f"D{int(dl)}L{int(ll)}"][str(int(y))][str(int(fcu))]
 
 
-def _grid_thickness(x, y, dl, ll):
+def _grid_thickness(x: float, y: float, dl: float, ll: float) -> int:
     return _data()[str(int(x))][f"D{int(dl)}L{int(ll)}"][str(int(y))]["t_mm"]
 
 
-def _bracket(grid, v):
+def _bracket(grid: list[float], v: float) -> tuple[int, int, float]:
     """Return (lo, hi, w) with grid[lo] <= v <= grid[hi] and interpolation weight w."""
     if v <= grid[0]:
         return 0, 0, 0.0
@@ -53,7 +54,7 @@ def _bracket(grid, v):
     return i, i + 1, w
 
 
-def _interp(axes, values_fn, point):
+def _interp(axes: list[list[float]], values_fn: Callable, point: tuple) -> float:
     """Multilinear interpolation over the listed axes (recursive)."""
     if not axes:
         return values_fn(*point)
@@ -67,7 +68,7 @@ def _interp(axes, values_fn, point):
     return a * (1 - w) + b * w
 
 
-def estimate(x, y, dead, live, fcu):
+def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     """Estimate the prestressing steel rate for a two-way PT flat slab.
 
     Parameters
@@ -88,7 +89,7 @@ def estimate(x, y, dead, live, fcu):
         inside_grid      — True if every input lies within the studied ranges
         warnings         — list of range warnings (inputs are clamped to the grid)
     """
-    warnings = []
+    warnings: list[str] = []
     for name, v, grid in [("x", x, _X_GRID), ("y", y, _Y_GRID),
                           ("dead", dead, _L_GRID), ("live", live, _L_GRID),
                           ("fcu", fcu, _F_GRID)]:
@@ -101,12 +102,12 @@ def estimate(x, y, dead, live, fcu):
                    _grid_rate, (x, y, dead, live, fcu))
     thick = _interp([_X_GRID, _Y_GRID, _L_GRID, _L_GRID],
                     _grid_thickness, (x, y, dead, live))
-    xc = min(max(x, _X_GRID[0]), _X_GRID[-1])
-    yc = min(max(y, _Y_GRID[0]), _Y_GRID[-1])
+    x_clamp = min(max(x, _X_GRID[0]), _X_GRID[-1])
+    y_clamp = min(max(y, _Y_GRID[0]), _Y_GRID[-1])
     return {
         "rate_kg_m2": round(rate, 3),
         "thickness_mm": round(thick, 0),
-        "total_kg": round(rate * xc * yc, 1),
+        "total_kg": round(rate * x_clamp * y_clamp, 1),
         "inside_grid": not warnings,
         "warnings": warnings,
     }
@@ -121,15 +122,20 @@ _EXT_SPAN = (4.0, 13.0)     # m
 _EXT_LOAD = (0.0, 7.0)      # kN/m2
 _EXT_FCU = (20.0, 60.0)     # MPa
 
+# Beyond this span the governing limit state typically shifts from service
+# tensile stress (which the proxy models) to deflection and punching shear, so
+# the load-balancing estimate can understate the true demand. Flagged, not barred.
+_DEFLECTION_SPAN_M = 11.0
+
 # Engineering constants used to continue the grid's trends when extrapolating.
-# Mirrored in docs/index.html (T_MIN_MM, SPAN_DEPTH, COVER_MM, CONC_UNIT_WT).
+# Mirrored in docs/index.template.html (T_MIN_MM, SPAN_DEPTH, COVER_MM, CONC_UNIT_WT).
 _T_MIN_MM = 140.0        # minimum practical slab thickness (mm)
 _SPAN_DEPTH = 43.0       # span-to-depth ratio for thickness continuation
 _COVER_MM = 60.0         # tendon cover / drape offset from the soffit (mm)
 _CONC_UNIT_WT = 25.0     # reinforced-concrete unit weight (kN/m3)
 
 
-def _mech_proxy(x, y, dead, live):
+def _mech_proxy(x: float, y: float, dead: float, live: float) -> float:
     """Load-balancing physics proxy for the total prestress demand.
 
     P ~ w_total * L^2 / (8 * drape), summed over both directions, with slab
@@ -151,7 +157,7 @@ def _mech_proxy(x, y, dead, live):
     return w_total * (x * x + y * y) / (8.0 * a)
 
 
-def estimate_extended(x, y, dead, live, fcu):
+def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     """Like estimate(), but extrapolates beyond the studied grid.
 
     Inside the grid: identical to estimate() (exact interpolation).
@@ -175,13 +181,12 @@ def estimate_extended(x, y, dead, live, fcu):
         return {**base, "mode": "interpolated", "uncertainty": "grid-exact"}
 
     # anchor: the same query clamped onto the grid
-    xa = min(max(x, _X_GRID[0]), _X_GRID[-1])
-    ya = min(max(y, _Y_GRID[0]), _Y_GRID[-1])
-    da = min(max(dead, _L_GRID[0]), _L_GRID[-1])
-    la = min(max(live, _L_GRID[0]), _L_GRID[-1])
-    fa = min(max(fcu, _F_GRID[0]), _F_GRID[-1])
+    x_clamp = min(max(x, _X_GRID[0]), _X_GRID[-1])
+    y_clamp = min(max(y, _Y_GRID[0]), _Y_GRID[-1])
+    dead_clamp = min(max(dead, _L_GRID[0]), _L_GRID[-1])
+    live_clamp = min(max(live, _L_GRID[0]), _L_GRID[-1])
 
-    scale = _mech_proxy(x, y, dead, live) / _mech_proxy(xa, ya, da, la)
+    scale = _mech_proxy(x, y, dead, live) / _mech_proxy(x_clamp, y_clamp, dead_clamp, live_clamp)
     rate = base["rate_kg_m2"] * scale
 
     # thickness continued from the span-to-depth trend where spans extrapolate
@@ -194,6 +199,12 @@ def estimate_extended(x, y, dead, live, fcu):
     if fcu > _F_GRID[-1] or fcu < _F_GRID[0]:
         warnings.append("fcu sensitivity is negligible in the studied grid; the "
                         "fcu effect is held at the nearest grid value")
+    if span_max > _DEFLECTION_SPAN_M:
+        warnings.append(
+            f"span {span_max:g} m exceeds ~{_DEFLECTION_SPAN_M:g} m: deflection and "
+            "punching shear typically govern before service stresses at this scale, "
+            "so this load-balancing estimate may understate the required steel — "
+            "treat as strongly indicative and confirm by detailed analysis")
     return {
         "rate_kg_m2": round(rate, 3),
         "thickness_mm": thick,

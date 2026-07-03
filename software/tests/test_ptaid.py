@@ -131,3 +131,12 @@ def test_web_grid_matches_data_json():
     # this fails if the embedded copy drifts from the single source of truth.
     assert _embedded_web_grid() == DATA, \
         "docs/index.html is out of sync with ptaid/data.json — run software/build_web.py"
+
+
+def test_large_span_flags_deflection_governing():
+    # spans past ~11 m: warn that deflection/punching likely govern
+    assert any("deflection" in w for w in estimate_extended(9, 12, 3, 3, 35)["warnings"])
+    # a 10.5 m span (extrapolated but modest) does not trip the deflection flag
+    assert not any("deflection" in w for w in estimate_extended(9, 10.5, 3, 3, 35)["warnings"])
+    # in-grid queries carry no such warning
+    assert not any("deflection" in w for w in estimate_extended(9, 10, 3, 3, 35)["warnings"])

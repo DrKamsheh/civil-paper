@@ -182,7 +182,7 @@ const XG=[6,7,8,9,10], YG=[6,7,8,9,10], LG=[2,3,4], FG=[30,35,40];
 const SERIES=[{ll:2,var:'--s1',name:'LL = 2 kN/m²'},{ll:3,var:'--s2',name:'LL = 3 kN/m²'},{ll:4,var:'--s3',name:'LL = 4 kN/m²'}];
 
 // Engineering constants for the extrapolation proxy (mirror ptaid/__init__.py).
-const T_MIN_MM=140, SPAN_DEPTH=43, COVER_MM=60, CONC_UNIT_WT=25;
+const T_MIN_MM=140, SPAN_DEPTH=43, COVER_MM=60, CONC_UNIT_WT=25, DEFLECTION_SPAN=11;
 
 function gridRate(x,y,dl,ll,f){ return DATA[x]['D'+dl+'L'+ll][y][String(f)]; }
 function gridThick(x,y,dl,ll){ return DATA[x]['D'+dl+'L'+ll][y]['t_mm']; }
@@ -219,13 +219,15 @@ function estimate(x,y,dl,ll,f){
     if(!(v>=lo&&v<=hi)){extrapolated=true;
       warns.push(`${n} = ${v} ${u} is outside the studied range ${lo} to ${hi} ${u}; physics-scaled extrapolation applied (expect roughly ±20%).`);}
   });
-  const xa=clamp(x,6,10),ya=clamp(y,6,10),da=clamp(dl,2,4),la=clamp(ll,2,4),fa=clamp(f,30,40);
-  let rate=interp([XG,YG,LG,LG,FG],gridRate,[xa,ya,da,la,fa]);
-  let t=interp([XG,YG,LG,LG],gridThick,[xa,ya,da,la]);
+  const xClamp=clamp(x,6,10), yClamp=clamp(y,6,10), deadClamp=clamp(dl,2,4),
+        liveClamp=clamp(ll,2,4), fcuClamp=clamp(f,30,40);
+  let rate=interp([XG,YG,LG,LG,FG],gridRate,[xClamp,yClamp,deadClamp,liveClamp,fcuClamp]);
+  let t=interp([XG,YG,LG,LG],gridThick,[xClamp,yClamp,deadClamp,liveClamp]);
   if(extrapolated){
-    rate*=mechProxy(x,y,dl,ll)/mechProxy(xa,ya,da,la);
+    rate*=mechProxy(x,y,dl,ll)/mechProxy(xClamp,yClamp,deadClamp,liveClamp);
     t=Math.max(t,Math.max(x,y)/SPAN_DEPTH*1000);
     if(f>40||f<30)warns.push('fcu sensitivity is negligible in the studied grid; the fcu effect is held at the nearest grid value.');
+    if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Span beyond ~${DEFLECTION_SPAN} m: deflection and punching shear typically govern before service stresses, so this estimate may understate the required steel — treat as strongly indicative.`);
   }
   return {rate,t,panel:rate*x*y,warns,extrapolated};
 }
@@ -313,36 +315,43 @@ function drawChart(p){
   const qv=estimate(p.x,qy,p.dl,near.ll,p.fcu).rate;
   g+=`<circle cx="${sx(qy)}" cy="${sy(qv)}" r="6" fill="${css(near.var)}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
   // hover capture
-  g+=`<rect id="hover" x="${M.l}" y="${M.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
   g+=`<line id="xhair" x1="0" y1="${M.t}" x2="0" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1" style="display:none"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.innerHTML=g;
+  hoverCtx={sx, YMAX};   // geometry for the one-time hover handler
   // legend
   $('legend').innerHTML=SERIES.map(s=>
     `<span><span class="chip" style="background:${css(s.var)}"></span>${s.name}</span>`).join('');
-  bindHover(sx,sy);
 }
-function bindHover(sx,sy){
-  const svg=$('chart'), tt=$('tt'), xh=svg.querySelector('#xhair'), hov=svg.querySelector('#hover');
-  hov.onmousemove=e=>{
-    const r=svg.getBoundingClientRect();
-    const fx=(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);
-    const YMAX2=chartYMax(readInputs());
-    let y=6+(fx-M.l)/((svg.viewBox.baseVal.width-M.l-M.r))*(YMAX2-6);
-    y=Math.round(clamp(y,6,YMAX2)*10)/10;
-    xh.setAttribute('x1',sx(y)); xh.setAttribute('x2',sx(y)); xh.style.display='';
-    const rows=curveCache.map(s=>{
-      const q=s.pts.find(q=>Math.abs(q[0]-y)<1e-6)||s.pts[s.pts.length-1];
-      return `<div><span class="chip" style="background:${css(s.var)};display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px"></span>LL=${s.ll}: <b>${q[1].toFixed(2)}</b> kg/m²</div>`;
-    }).join('');
-    tt.innerHTML=`<div style="margin-bottom:4px">Y = <b>${y.toFixed(1)}</b> m</div>${rows}`;
-    tt.style.display='block';
-    const card=svg.closest('.card').getBoundingClientRect();
-    tt.style.left=Math.min(e.clientX-card.left+14, card.width-170)+'px';
-    tt.style.top=(e.clientY-card.top+10)+'px';
-  };
-  hov.onmouseleave=()=>{tt.style.display='none';xh.style.display='none';};
+// Hover is bound ONCE to the persistent <svg> with named functions (not rebound
+// per draw); it reads the current geometry from hoverCtx, which drawChart updates.
+let hoverCtx=null;
+function onChartMove(e){
+  if(!hoverCtx) return;
+  const svg=$('chart'), tt=$('tt'), xh=svg.querySelector('#xhair');
+  if(!xh) return;
+  const {sx,YMAX}=hoverCtx;
+  const r=svg.getBoundingClientRect();
+  const fx=(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);
+  let y=6+(fx-M.l)/((svg.viewBox.baseVal.width-M.l-M.r))*(YMAX-6);
+  y=Math.round(clamp(y,6,YMAX)*10)/10;
+  xh.setAttribute('x1',sx(y)); xh.setAttribute('x2',sx(y)); xh.style.display='';
+  const rows=curveCache.map(s=>{
+    const q=s.pts.find(q=>Math.abs(q[0]-y)<1e-6)||s.pts[s.pts.length-1];
+    return `<div><span class="chip" style="background:${css(s.var)};display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px"></span>LL=${s.ll}: <b>${q[1].toFixed(2)}</b> kg/m²</div>`;
+  }).join('');
+  tt.innerHTML=`<div style="margin-bottom:4px">Y = <b>${y.toFixed(1)}</b> m</div>${rows}`;
+  tt.style.display='block';
+  const card=svg.closest('.card').getBoundingClientRect();
+  tt.style.left=Math.min(e.clientX-card.left+14, card.width-170)+'px';
+  tt.style.top=(e.clientY-card.top+10)+'px';
 }
+function onChartLeave(){
+  const svg=$('chart'), xh=svg.querySelector('#xhair');
+  $('tt').style.display='none'; if(xh) xh.style.display='none';
+}
+$('chart').addEventListener('mousemove', onChartMove);
+$('chart').addEventListener('mouseleave', onChartLeave);
 function drawTable(p){
   const rows=YG.map(y=>{
     const cells=SERIES.map(s=>estimate(p.x,y,p.dl,s.ll,p.fcu).rate.toFixed(2)).map(v=>`<td>${v}</td>`).join('');
