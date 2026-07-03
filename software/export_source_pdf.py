@@ -28,7 +28,8 @@ FILES = [
     ("software/plot_curves.py", os.path.join(HERE, "plot_curves.py")),
     ("software/build_web.py", os.path.join(HERE, "build_web.py")),
     ("software/tests/test_ptaid.py", os.path.join(HERE, "tests", "test_ptaid.py")),
-    ("docs/index.html  (web calculator)", os.path.join(ROOT, "docs", "index.html")),
+    ("docs/index.template.html  (web calculator source; docs/index.html is generated from this + data.json)",
+     os.path.join(ROOT, "docs", "index.template.html")),
 ]
 
 CHROME = "/opt/pw-browsers/chromium"
