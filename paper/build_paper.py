@@ -4,13 +4,14 @@
 Regenerate:  python3 paper/build_paper.py
 References come from paper/references.json (verified entries with DOIs).
 """
-import json, os
+import json, os, re, copy
 from docx import Document
 from docx.shared import Pt, Inches, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.section import WD_SECTION
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG = lambda name: os.path.join(HERE, "figures", name)
@@ -56,6 +57,101 @@ def set_columns(section, n, space_twips=360):
     cols = section._sectPr.xpath("./w:cols")[0]
     cols.set(qn("w:num"), str(n))
     cols.set(qn("w:space"), str(space_twips))
+
+# ---------- hyperlinks: clickable URLs/DOIs + internal cross-references ----------
+_bm_id = [1000]
+def _add_bookmark(paragraph, name):
+    p = paragraph._p
+    start = OxmlElement("w:bookmarkStart")
+    start.set(qn("w:id"), str(_bm_id[0])); start.set(qn("w:name"), name)
+    end = OxmlElement("w:bookmarkEnd"); end.set(qn("w:id"), str(_bm_id[0]))
+    _bm_id[0] += 1
+    pPr = p.find(qn("w:pPr"))
+    if pPr is not None: pPr.addnext(start)
+    else: p.insert(0, start)
+    p.append(end)
+
+def _run_el(rPr, text):
+    r = OxmlElement("w:r")
+    if rPr is not None: r.append(copy.deepcopy(rPr))
+    t = OxmlElement("w:t"); t.set(qn("xml:space"), "preserve"); t.text = text
+    r.append(t); return r
+
+def _link_el(part, rPr, text, url=None, anchor=None, underline=True, color="0563C1"):
+    hl = OxmlElement("w:hyperlink")
+    if url is not None: hl.set(qn("r:id"), part.relate_to(url, RT.HYPERLINK, is_external=True))
+    if anchor is not None: hl.set(qn("w:anchor"), anchor)
+    r = OxmlElement("w:r")
+    rp = copy.deepcopy(rPr) if rPr is not None else OxmlElement("w:rPr")
+    for tag in ("w:color", "w:u"):
+        for e in rp.findall(qn(tag)): rp.remove(e)
+    c = OxmlElement("w:color"); c.set(qn("w:val"), color); rp.append(c)
+    if underline:
+        u = OxmlElement("w:u"); u.set(qn("w:val"), "single"); rp.append(u)
+    r.append(rp)
+    t = OxmlElement("w:t"); t.set(qn("xml:space"), "preserve"); t.text = text
+    r.append(t); hl.append(r); return hl
+
+_LINK_RE = re.compile(
+    r"(?P<url>https?://[^\s)]+)"
+    r"|(?P<kw>Sections?|Figs?\.?|Figures?|Tables?|Appendix)\s(?P<num>\d+(?:\.\d+)?|B?\d+|[AB])")
+
+def _anchor_for(kw, num):
+    k = kw.lower()
+    if k.startswith("sec"): return f"sec_{num}"
+    if k.startswith("fig"): return f"fig_{num}"
+    if k.startswith("tab"): return f"tab_{num}"
+    if k.startswith("app"): return f"app_{num}"
+    return None
+
+def _linkify(paragraph, bookmarks):
+    part = paragraph.part
+    for r_el in list(paragraph._p.findall(qn("w:r"))):
+        t_el = r_el.find(qn("w:t"))
+        if t_el is None or not t_el.text: continue
+        text = t_el.text
+        matches = list(_LINK_RE.finditer(text))
+        if not matches: continue
+        rPr = r_el.find(qn("w:rPr"))
+        nodes = []; pos = 0
+        for m in matches:
+            if m.group("url"):
+                if m.start() > pos: nodes.append(_run_el(rPr, text[pos:m.start()]))
+                seg = m.group("url"); url = seg.rstrip(".,);"); trail = seg[len(url):]
+                nodes.append(_link_el(part, rPr, url, url=url))
+                if trail: nodes.append(_run_el(rPr, trail))
+                pos = m.end()
+            else:
+                anchor = _anchor_for(m.group("kw"), m.group("num"))
+                if anchor and anchor in bookmarks:
+                    if m.start() > pos: nodes.append(_run_el(rPr, text[pos:m.start()]))
+                    nodes.append(_link_el(part, rPr, m.group(0), anchor=anchor, underline=False, color="1F4E79"))
+                    pos = m.end()
+        if pos == 0: continue
+        if pos < len(text): nodes.append(_run_el(rPr, text[pos:]))
+        parent = r_el.getparent(); idx = list(parent).index(r_el); parent.remove(r_el)
+        for i, n in enumerate(nodes): parent.insert(idx + i, n)
+
+def add_bookmarks_and_links(doc):
+    bookmarks = set(); targets = set()
+    for p in doc.paragraphs:
+        t = p.text.strip()
+        if not t: continue
+        name = None
+        m = re.match(r"^(\d+)\.\s+\S", t); m2 = re.match(r"^(\d+\.\d+)\s+\S", t)
+        mf = re.match(r"^Fig\.\s(\d+)\.", t); mt = re.match(r"^TABLE\s(B?\d+)\.", t, re.I)
+        ma = re.match(r"^APPENDIX\s([AB])\b", t)
+        if m and p.runs and p.runs[0].bold: name = f"sec_{m.group(1)}"
+        elif m2 and p.runs and p.runs[0].italic: name = f"sec_{m2.group(1)}"
+        elif mf: name = f"fig_{mf.group(1)}"
+        elif mt: name = f"tab_{mt.group(1)}"
+        elif ma: name = f"app_{ma.group(1)}"
+        if name and name not in bookmarks:
+            _add_bookmark(p, name); bookmarks.add(name); targets.add(id(p._p))
+    for p in doc.paragraphs:
+        if id(p._p) in targets: continue
+        _linkify(p, bookmarks)
+    return bookmarks
 
 # ---------- Title block (single column) ----------
 para("Design Aid Curves for Two-Way Post-Tensioned Flat Slabs According to the Egyptian Code of Practice (ECP 203)",
@@ -525,7 +621,9 @@ for i, xs in enumerate(["6", "7", "8", "9", "10"], start=1):
                 for r in p.runs: r.font.size = Pt(8)
     para("", space_after=8)
 
+bookmarks = add_bookmarks_and_links(doc)
+
 out = os.path.join(HERE, "CivilEng-PT-slab-design-aids-draft-v2-IEEE.docx")
 doc.save(out)
 words = sum(len(p.text.split()) for p in doc.paragraphs)
-print("saved:", out, "| total words:", words)
+print("saved:", out, "| total words:", words, "| bookmarks:", len(bookmarks))
