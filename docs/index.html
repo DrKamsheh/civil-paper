@@ -81,7 +81,8 @@
   .tile .v{font-size:23px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .tile .u{font-size:11.5px;color:var(--ink-muted)}
   .warns{margin-top:8px;display:none;background:var(--warn-bg);color:var(--warn-ink);
-         border-radius:8px;padding:7px 10px;font-size:12px}
+         border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.4;
+         max-height:30vh;overflow-y:auto;overscroll-behavior:contain}
   #tablewrap{display:none;overflow:auto;margin-top:8px;flex:1;min-height:0}
   table{border-collapse:collapse;width:100%;font-size:12.5px}
   th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid);
@@ -220,7 +221,7 @@ function estimate(x,y,dl,ll,f){
   [['Span X',x,6,10,'m'],['Span Y',y,6,10,'m'],['Dead load',dl,2,4,'kN/m²'],
    ['Live load',ll,2,4,'kN/m²'],['fcu',f,30,40,'MPa']].forEach(([n,v,lo,hi,u])=>{
     if(!(v>=lo&&v<=hi)){extrapolated=true;
-      warns.push(`${n} = ${v} ${u} is outside the studied range ${lo} to ${hi} ${u}; physics-scaled extrapolation applied (expect roughly ±20%).`);}
+      warns.push(`${n} = ${v} ${u} is outside the ${lo}–${hi} ${u} grid — extrapolated (expect ±20%).`);}
   });
   const xClamp=clamp(x,6,10), yClamp=clamp(y,6,10), deadClamp=clamp(dl,2,4),
         liveClamp=clamp(ll,2,4), fcuClamp=clamp(f,30,40);
@@ -229,8 +230,8 @@ function estimate(x,y,dl,ll,f){
   if(extrapolated){
     rate*=mechProxy(x,y,dl,ll)/mechProxy(xClamp,yClamp,deadClamp,liveClamp);
     t=Math.max(t,Math.max(x,y)/SPAN_DEPTH*1000);
-    if(f>40||f<30)warns.push('fcu sensitivity is negligible in the studied grid; the fcu effect is held at the nearest grid value.');
-    if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Span beyond ~${DEFLECTION_SPAN} m: deflection and punching shear typically govern before service stresses, so this estimate may understate the required steel — treat as strongly indicative.`);
+    if(f>40||f<30)warns.push('f_cu is held at the nearest grid value (its effect is negligible).');
+    if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Beyond ~${DEFLECTION_SPAN} m, deflection and punching shear may govern and this can understate the steel — indicative only.`);
   }
   return {rate,t,panel:rate*x*y,warns,extrapolated};
 }
