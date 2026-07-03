@@ -353,15 +353,21 @@ para(
     "lowering the rate by about 0.15–0.23 kg/m² per 5 MPa — a 7.9% reduction on average from 30 to 40 MPa; in "
     "effect-size terms this is far below the span and load effects, so concrete grade remains a weak lever for "
     "prestressing quantity even though it is not statistically negligible. On span alone the rate–span correlation is "
-    "more moderate (r = 0.33–0.73), precisely because the co-dominant load level is omitted from a span-only reading. "
-    "The individual design curves are close to linear in span (the largest departure of any curve from a "
-    "straight-line fit is about 0.9 kg/m²), showing only a mild flattening — and, where the slab thickness steps up at "
-    "larger spans, a slight dip — as a deeper slab balances more load for the same prestress (for example at "
-    "X = 7.0 m under 4.0/4.0 kN/m² the 30 MPa rate eases from 6.17 kg/m² at Y = 9.0 m to 5.91 kg/m² at Y = 10.0 m as "
-    "the slab steps from 200 to 230 mm). These statistics are reported as descriptive support for the parametric "
-    "trends, following recommended practice for data-driven models in structural engineering (Naser & Alavi, 2021); "
-    "the delivered predictive artifact is the smooth interpolated curve family exposed through the software tool "
-    "(Appendix), whose multi-metric validation against held-out design cases is identified as future work.")
+    "only moderate (r = 0.33–0.73), partly because the co-dominant load level is omitted from a span-only reading, but "
+    "also because the individual rate–span curves are markedly non-linear. In every X-family the curves are "
+    "non-monotonic, passing through a minimum near Y = 7.0 m before rising steeply — a U- or V-shape rather than a "
+    "straight line (for example, at X = 10.0 m and 30 MPa the 4.0/4.0 kN/m² rate falls from 6.74 kg/m² at Y = 6.0 m to "
+    "5.70 kg/m² at Y = 7.0 m, then climbs to 9.22 kg/m² at Y = 10.0 m). This shape arises from the changing span "
+    "aspect ratio and the associated shift in which tendon direction governs (Section 5.2), compounded at intermediate "
+    "spans by the slab-thickness step-ups, where a deeper slab momentarily balances more load for the same prestress; "
+    "at X = 10.0 m the thickness is constant at 230 mm, so there the aspect-ratio effect acts alone. A single linear "
+    "span term cannot represent this behaviour, so although the multiple regression captures the aggregate variance "
+    "(mainly through the load level and the broad upward span trend), the shape of each curve is reproduced only by "
+    "interpolation over the grid. Following recommended practice for reporting data-driven models in structural "
+    "engineering (Naser & Alavi, 2021), these statistics are presented as descriptive support for the parametric "
+    "trends; the delivered predictive artifact is the interpolated curve family exposed through the software tool "
+    "(Appendix), which reproduces the non-linear curves directly, and whose multi-metric validation against held-out "
+    "design cases is identified as future work.")
 subheading("5.4", "Worked application")
 para(
     "To illustrate the intended use of the curves, an existing hospital project that had already been fully designed "
@@ -475,8 +481,10 @@ para(
     "Tables B1–B5 give the required prestressing steel rate (kg/m²) for the five X-direction spans; within each table "
     "the rows are the nine load cases (superimposed dead load SDL / live load LL, in kN/m²) and the columns are the "
     "five Y-direction spans. Each cell lists three values — the rate at fcu = 30 / 35 / 40 MPa — so the marginal "
-    "effect of concrete grade is visible directly. These values are reproduced without change by the accompanying "
-    "software and web calculator.")
+    "effect of concrete grade is visible directly. Where two load cases with interchanged dead and live loads (for "
+    "example 2/3 and 3/2) show identical entries — as they do throughout the X = 8.0 and 9.0 m tables — this is the "
+    "near-symmetric load response of Section 5.2 (the governing service check responds to the total load), not a "
+    "repeated row. These values are reproduced without change by the accompanying software and web calculator.")
 
 YS = ["6", "7", "8", "9", "10"]
 CASES = ["D2L2", "D2L3", "D2L4", "D3L2", "D3L3", "D3L4", "D4L2", "D4L3", "D4L4"]

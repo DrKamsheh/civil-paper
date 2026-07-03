@@ -63,7 +63,13 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
    thesis's 0.406–0.645); span coeff 0.16→0.69 kg/m²/m (X=6→9); fcu is **statistically SIGNIFICANT**
    (p<0.0001, not "insignificant") but small in effect size (0.15–0.23 kg/m² per 5 MPa, ~7.9% over
    30→40); SDL≈LL coefficients (confirms near-symmetry); span-only r 0.33–0.73. Load effect ≈0.5–0.7
-   kg/m² per kN/m² (~10–15%), not the thesis's "5–11.5%". Never present one family's numbers as global. Load: dead and live enter **symmetrically**
+   kg/m² per kN/m² (~10–15%), not the thesis's "5–11.5%". Never present one family's numbers as global.
+   Curve SHAPE: the rate–span design curves are **non-linear and non-monotonic (U/V-shaped, min ~Y=7 m)**
+   in every X-family — do NOT call them "close to linear" (that was an over-correction, now fixed). At
+   X=10 all 9 curves dip (6.74→5.70→…→9.22 for D4L4/30) at constant 230 mm thickness → aspect-ratio
+   effect, not thickness. Transposed-load rows are identical at X=8,9 (genuine near-symmetry, service
+   governs — NOT a table-duplication bug; verified against the Excel). Reference list: every entry must
+   be cited inline (removed orphaned ACI 318-19; do NOT cite ACI 318-19 for span/depth — nonprestressed). Load: dead and live enter **symmetrically**
    (interchanging DL/LL leaves the rate unchanged — service check responds to the *total*
    load); say "total superimposed load (dead + live)" as dominant, never "live load" alone.
    NUANCE (Hatem, Jul 2026): DL/LL are **nearly** — not strictly — symmetric. Interchanged pairs
