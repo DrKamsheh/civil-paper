@@ -57,10 +57,13 @@
   #chart{width:100%;height:100%;display:block}
   svg text{font:11px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink-muted)}
   svg .endlab{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
-  /* demo caption overlays the chart top so it never changes the layout height */
-  .democap{position:absolute;left:6px;right:6px;top:6px;z-index:3;font-size:12.5px;line-height:1.4;
-           color:var(--ink-1);background:var(--warn-bg);border:1px solid var(--ring);
-           border-radius:8px;padding:7px 10px;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:opacity .3s}
+  /* demo caption is a reserved bar ABOVE the chart (only present during the demo,
+     so it never overlaps the curves); fixed height so it doesn't resize per scene */
+  .democap{margin-top:8px;height:4.2em;display:flex;align-items:center;overflow:hidden;
+           font-size:12.5px;line-height:1.4;color:var(--ink-1);background:var(--warn-bg);
+           border:1px solid var(--ring);border-radius:8px;padding:6px 10px;transition:opacity .3s}
+  .democap>span{display:block;width:100%}
+  @media (max-width:520px){ .democap{height:6em} }
   .democap b{color:var(--ink-1)}
   .num{display:inline-block;min-width:3.6ch;text-align:center;font-variant-numeric:tabular-nums}
   .tiles{display:flex;gap:12px;margin-top:10px;border-top:1px solid var(--ring);padding-top:10px}
@@ -126,9 +129,9 @@
           <button class="toggle" id="tbtn" aria-pressed="false">Table</button>
         </div>
       </div>
+      <div class="democap" id="democap" hidden></div>
       <div id="chartwrap"><svg id="chart" role="img"
-           aria-label="Design aid curves: prestressing steel rate versus span in the Y direction for live loads of 2, 3 and 4 kN/m2"></svg>
-        <div class="democap" id="democap" hidden></div></div>
+           aria-label="Design aid curves: prestressing steel rate versus span in the Y direction for live loads of 2, 3 and 4 kN/m2"></svg></div>
       <div id="tablewrap"></div>
       <div class="tiles">
         <div class="tile"><div class="k">Steel rate</div><div class="v" id="rate">–</div><div class="u">kg/m²</div></div>
@@ -221,7 +224,7 @@ function update(){
   drawTable(p);
 }
 
-const M={t:18,r:96,b:40,l:46};
+const M={t:16,r:16,b:38,l:44};
 function chartGeom(){
   const svg=$('chart'), W=svg.clientWidth||900, H=svg.clientHeight||320;
   return {svg,W,H,pw:W-M.l-M.r,ph:H-M.t-M.b};
@@ -268,9 +271,8 @@ function drawChart(p){
       const v=s.pts.find(q=>q[0]===y)[1];
       g+=`<circle cx="${sx(y)}" cy="${sy(v)}" r="3" fill="${c}"/>`;
     });
-    const last=s.pts[s.pts.length-1];
-    g+=`<circle cx="${M.l+pw+10}" cy="${sy(last[1])}" r="4" fill="${c}"/>`+
-       `<text class="endlab" x="${M.l+pw+18}" y="${sy(last[1])+4}">LL=${s.ll}</text>`;
+    // series identity comes from the legend (above), so no right-edge labels here —
+    // that keeps the full width for the plot on narrow screens
   });
   // current query marker on nearest LL series
   const cl=clamp(p.ll,2,4);
