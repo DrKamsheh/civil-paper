@@ -199,9 +199,13 @@ para(
     "with a fine quadrilateral mesh (Fig. 2), and the whiffletree loading was converted to equivalent point loads. "
     "Table 1 compares the measured and computed vertical deflections at the 21 instrumented locations: the ratio of "
     "measured to computed values ranged from 71.5% to 98.6% with an average of 84.7%, i.e., the model consistently "
-    "overestimates service deflections slightly and therefore errs on the safe side for design purposes. A companion "
-    "comparison against the ADAPT package showed consistent results. The calibrated modelling procedure was then "
-    "carried unchanged into the parametric study.")
+    "overestimates service deflections slightly and therefore errs on the safe side for design purposes. As a further "
+    "cross-software check, independent of the scale-model test, six representative bays (X = 9.0 and 10.0 m at "
+    "Y = 8.0, 9.0 and 10.0 m) were re-modelled in ADAPT Builder under three load cases (dead/live of 2/2, 2/3 and "
+    "3/3 kN/m²) at fcu = 30 MPa: RAM Concept returned on average about 95% of the ADAPT-Builder prestressing-steel "
+    "quantity (individual bays ranging from 84% to 102%), confirming that the design outputs are not specific to a "
+    "single analysis package. The calibrated modelling procedure was then carried unchanged into the parametric "
+    "study.")
 figure(FIG("fig_3_7_model_plan.png"), 3.3, "Fig. 1. Plan geometry of the validated model (verification slab after Hemakom, 1975).")
 figure(FIG("fig_3_11_meshing.png"), 3.3, "Fig. 2. Finite-element floor meshing of the verification model in RAM Concept.")
 
