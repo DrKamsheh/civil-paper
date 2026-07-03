@@ -164,8 +164,13 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     Outside (within hard bounds): the nearest grid value is scaled by the
     ratio of a load-balancing physics proxy at the requested point vs. at the
     grid boundary. Results are flagged mode='extrapolated' with an expected
-    uncertainty of roughly +/-20% (span extrapolation is biased conservative).
-    Far outside the hard bounds a ValueError is raised.
+    uncertainty of roughly +/-20%. The proxy grows sub-quadratically with span
+    (the thicker slab's larger drape partly offsets the L^2 moment growth, so a
+    10->13 m square bay rises ~1.4x, not the 1.7x of pure L^2), and the direction
+    of the bias is not validated outside the grid — beyond ~11 m span, deflection
+    and punching shear typically govern and the load-balancing estimate may in
+    fact understate the steel (see warnings). Far outside the hard bounds a
+    ValueError is raised.
     """
     for name, v, (lo, hi) in [("x", x, _EXT_SPAN), ("y", y, _EXT_SPAN),
                               ("dead", dead, _EXT_LOAD), ("live", live, _EXT_LOAD),
@@ -211,6 +216,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
         "total_kg": round(rate * x * y, 1),
         "inside_grid": False,
         "mode": "extrapolated",
-        "uncertainty": "expect roughly +/-20%; span extrapolation errs conservative",
+        "uncertainty": "expect roughly +/-20%; bias direction unvalidated outside the grid "
+                       "(beyond ~11 m span, deflection/punching may govern and this may understate)",
         "warnings": warnings,
     }

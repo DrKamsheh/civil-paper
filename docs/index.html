@@ -189,7 +189,7 @@ function gridThick(x,y,dl,ll){ return DATA[x]['D'+dl+'L'+ll][y]['t_mm']; }
 function bracket(g,v){
   if(v<=g[0])return[0,0,0]; if(v>=g[g.length-1])return[g.length-1,g.length-1,0];
   let i=0; while(g[i+1]<v)i++;
-  if(g[i]===v)return[i,i,0];
+  if(g[i+1]===v)return[i+1,i+1,0];   // exact interior grid point: early-exit (parity with Python _bracket)
   return [i,i+1,(v-g[i])/(g[i+1]-g[i])];
 }
 function interp(axes,fn,pt){
