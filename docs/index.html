@@ -22,121 +22,123 @@
     }
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--page);color:var(--ink-1);
-       font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-  .wrap{max-width:980px;margin:0 auto;padding:24px 16px 48px}
-  h1{font-size:22px;margin:0 0 4px}
-  .sub{color:var(--ink-2);margin:0 0 20px;font-size:14px}
-  .card{background:var(--surface-1);border:1px solid var(--ring);border-radius:10px;
-        padding:16px;margin-bottom:16px}
-  .controls{display:flex;flex-wrap:wrap;gap:14px}
-  .ctl{display:flex;flex-direction:column;gap:4px}
-  .ctl label{font-size:12px;color:var(--ink-2)}
-  .ctl input{width:110px;padding:7px 9px;font:inherit;color:var(--ink-1);
+  html,body{margin:0}
+  body{background:var(--page);color:var(--ink-1);overflow-x:hidden;
+       font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:12px 12px 10px;min-height:100dvh;
+        display:flex;flex-direction:column;gap:10px}
+  .apphead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  h1{font-size:18px;margin:0}
+  .infobtn{font-size:12px;color:var(--ink-2);background:none;border:1px solid var(--axis);
+           border-radius:6px;padding:4px 9px;cursor:pointer;white-space:nowrap}
+  #info{font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--surface-1);
+        border:1px solid var(--ring);border-radius:8px;padding:10px 12px}
+  #info a{color:var(--s1)} #info code{font-size:11px}
+  .dash{display:grid;grid-template-columns:1fr;gap:10px;flex:1;min-height:0}
+  @media (min-width:760px){ .dash{grid-template-columns:290px 1fr} }
+  .card{background:var(--surface-1);border:1px solid var(--ring);border-radius:10px;padding:12px}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (min-width:760px){ .controls{grid-template-columns:1fr} }
+  .ctl{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .ctl label{font-size:11.5px;color:var(--ink-2)}
+  .ctl input{width:100%;padding:7px 9px;font:inherit;color:var(--ink-1);
              background:var(--page);border:1px solid var(--axis);border-radius:6px}
-  .ctl .rng{font-size:11px;color:var(--ink-muted)}
-  .tiles{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;
-         border-top:1px solid var(--ring);padding-top:14px}
-  .tile{flex:1 1 150px}
-  .tile .k{font-size:12px;color:var(--ink-2)}
-  /* tabular figures + reserved width so a changing value never nudges its unit/label */
-  .tile .v{font-size:30px;font-weight:650;letter-spacing:-.01em;
-           font-variant-numeric:tabular-nums;min-width:3.5ch;display:inline-block}
-  .tile .u{font-size:13px;color:var(--ink-muted);font-weight:400}
-  /* fixed-width numeric slot for inline numbers (e.g. the chart title) */
-  .num{display:inline-block;min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
-  .warns{margin-top:10px;display:none;background:var(--warn-bg);color:var(--warn-ink);
-         border-radius:8px;padding:8px 12px;font-size:13px}
-  .chart-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
-  .chart-title{font-size:14px;font-weight:600}
-  .legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2)}
+  .ctl .rng{font-size:10.5px;color:var(--ink-muted)}
+  .chartcard{display:flex;flex-direction:column;min-width:0}
+  .chart-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px}
+  .chart-title{font-size:13px;font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--ink-2);margin-top:2px}
   .legend .chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .btns{display:flex;gap:8px}
+  .toggle{font:12px system-ui;color:var(--ink-2);background:none;border:1px solid var(--axis);
+          border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+  .toggle.active{color:var(--surface-1);background:var(--s1);border-color:var(--s1)}
+  #chartwrap{position:relative;height:clamp(220px,40vh,460px);margin-top:8px}
+  #chart{width:100%;height:100%;display:block}
   svg text{font:11px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink-muted)}
   svg .endlab{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+  /* demo caption overlays the chart top so it never changes the layout height */
+  .democap{position:absolute;left:6px;right:6px;top:6px;z-index:3;font-size:12.5px;line-height:1.4;
+           color:var(--ink-1);background:var(--warn-bg);border:1px solid var(--ring);
+           border-radius:8px;padding:7px 10px;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:opacity .3s}
+  .democap b{color:var(--ink-1)}
+  .num{display:inline-block;min-width:3.6ch;text-align:center;font-variant-numeric:tabular-nums}
+  .tiles{display:flex;gap:12px;margin-top:10px;border-top:1px solid var(--ring);padding-top:10px}
+  .tile{flex:1 1 0;min-width:0}
+  .tile .k{font-size:11px;color:var(--ink-2)}
+  .tile .v{font-size:23px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .tile .u{font-size:11.5px;color:var(--ink-muted)}
+  .warns{margin-top:8px;display:none;background:var(--warn-bg);color:var(--warn-ink);
+         border-radius:8px;padding:7px 10px;font-size:12px}
+  #tablewrap{display:none;overflow-x:auto;margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid);
+        font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+  th{color:var(--ink-muted);font-weight:500;font-size:11.5px}
+  td:first-child,th:first-child{text-align:left}
   .tt{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--ring);
       border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ink-2);box-shadow:0 4px 14px rgba(0,0,0,.12);
-      display:none;min-width:150px}
+      display:none;min-width:150px;z-index:4}
   .tt b{color:var(--ink-1);font-variant-numeric:tabular-nums}
-  .toggle{font:12px system-ui;color:var(--ink-2);background:none;border:1px solid var(--axis);
-          border-radius:6px;padding:4px 10px;cursor:pointer}
-  .toggle.active{color:var(--surface-1);background:var(--s1);border-color:var(--s1)}
-  /* fixed height so different-length captions never resize the box or shift the chart */
-  .democap{font-size:13px;line-height:1.45;color:var(--ink-2);background:var(--warn-bg);
-           border-radius:8px;padding:8px 12px;margin:4px 0 10px;height:4.6em;display:flex;
-           align-items:center;overflow:hidden;transition:opacity .3s}
-  .democap>span{display:block;width:100%}   /* single flex child: text flows/wraps normally */
-  @media (max-width:520px){ .democap{height:8.2em} }
-  .democap b{color:var(--ink-1)}
-  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
-  th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--grid);
-        font-variant-numeric:tabular-nums;color:var(--ink-2)}
-  th{color:var(--ink-muted);font-weight:500;font-size:12px}
-  td:first-child,th:first-child{text-align:left}
-  .foot{font-size:12.5px;color:var(--ink-muted)}
-  .foot a{color:var(--s1)}
-  #tablewrap{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>PT Slab Design Aid</h1>
-  <p class="sub">Prestressing steel estimator for two-way post-tensioned flat slabs per the Egyptian
-  Code of Practice (ECP&nbsp;203-2020), interpolating the 675-case parametric grid of Kotb (2025),
-  Cairo University. Feasibility estimates only.</p>
-
-  <div class="card">
-    <div class="controls">
-      <div class="ctl"><label for="x">Span X, uniform tendons (m)</label>
-        <input id="x" type="number" value="9" step="0.1" min="4" max="13"><span class="rng">studied 6–10 m · extrapolates to 13</span></div>
-      <div class="ctl"><label for="y">Span Y, banded tendons (m)</label>
-        <input id="y" type="number" value="7" step="0.1" min="4" max="13"><span class="rng">studied 6–10 m · extrapolates to 13</span></div>
-      <div class="ctl"><label for="dl">Superimposed dead load (kN/m²)</label>
-        <input id="dl" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4 · extrapolates to 7</span></div>
-      <div class="ctl"><label for="ll">Live load (kN/m²)</label>
-        <input id="ll" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4 · extrapolates to 7</span></div>
-      <div class="ctl"><label for="fcu">Concrete cube strength f<sub>cu</sub> (MPa)</label>
-        <input id="fcu" type="number" value="40" step="1" min="20" max="60"><span class="rng">studied 30–40 MPa</span></div>
-    </div>
+  <div class="apphead">
+    <h1>PT Slab Design Aid</h1>
+    <button class="infobtn" id="infobtn" aria-expanded="false">ⓘ About &amp; scope</button>
   </div>
-
-  <div class="card" style="position:relative">
-    <div class="chart-head">
-      <div>
-        <div class="chart-title" id="ctitle">Steel rate vs. span Y</div>
-        <div class="legend" id="legend"></div>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button class="toggle" id="demobtn" aria-pressed="false">▶ Demo</button>
-        <button class="toggle" id="tbtn" aria-pressed="false">Table view</button>
-      </div>
-    </div>
-    <div class="democap" id="democap" hidden></div>
-    <div id="chartwrap"><svg id="chart" width="100%" height="360" role="img"
-         aria-label="Design aid curves: prestressing steel rate versus span in the Y direction for live loads of 2, 3 and 4 kN/m²"></svg></div>
-    <div id="tablewrap"></div>
-    <div class="tt" id="tt"></div>
-    <!-- outputs sit directly below the graph so values and curves are watched together -->
-    <div class="tiles">
-      <div class="tile"><div class="k">Prestressing steel rate</div>
-        <div class="v" id="rate">–</div><div class="u">kg/m²</div></div>
-      <div class="tile"><div class="k">Preliminary slab thickness</div>
-        <div class="v" id="thick">–</div><div class="u">mm</div></div>
-      <div class="tile"><div class="k">Steel per interior panel</div>
-        <div class="v" id="panel">–</div><div class="u">kg (X × Y bay)</div></div>
-    </div>
-    <div class="warns" id="warns"></div>
-  </div>
-
-  <p class="foot">
-    Scope: gravity loads only · uniform-X / banded-Y tendons · regular grids · spans 6–10 m ·
-    DL/LL 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa · designed to ECP 203-2020 in RAM Concept.
-    Inputs moderately beyond the studied ranges use physics-scaled extrapolation (load-balancing proxy; dashed curve, ±20% indicative) and are flagged. Always verify by detailed design.
-    Press <b>▶ Demo</b> for an animated walkthrough of the span, load and concrete-strength effects.<br>
+  <div id="info" hidden>
+    Prestressing-steel estimator for two-way post-tensioned flat slabs per the Egyptian Code of
+    Practice (ECP&nbsp;203-2020), interpolating the 675-case parametric grid of Kotb (2025), Cairo
+    University. Scope: gravity loads only · uniform-X / banded-Y tendons · regular grids ·
+    spans 6–10 m · DL/LL 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa. Inputs beyond
+    these use physics-scaled extrapolation (dashed curve, ±20% indicative) and are flagged.
+    Feasibility estimates only; always verify by detailed design.
     Source: Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs According to the
     Egyptian Code</i>, M.Sc. thesis, Cairo University ·
     <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
-    Python: <code>python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40</code>
-  </p>
+    <code>python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40</code>
+  </div>
+  <div class="dash">
+    <section class="card">
+      <div class="controls">
+        <div class="ctl"><label for="x">Span X, uniform tendons (m)</label>
+          <input id="x" type="number" value="9" step="0.1" min="4" max="13"><span class="rng">studied 6–10, to 13</span></div>
+        <div class="ctl"><label for="y">Span Y, banded tendons (m)</label>
+          <input id="y" type="number" value="7" step="0.1" min="4" max="13"><span class="rng">studied 6–10, to 13</span></div>
+        <div class="ctl"><label for="dl">Superimposed dead load (kN/m²)</label>
+          <input id="dl" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4, to 7</span></div>
+        <div class="ctl"><label for="ll">Live load (kN/m²)</label>
+          <input id="ll" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4, to 7</span></div>
+        <div class="ctl"><label for="fcu">Concrete cube strength f<sub>cu</sub> (MPa)</label>
+          <input id="fcu" type="number" value="40" step="1" min="20" max="60"><span class="rng">studied 30–40</span></div>
+      </div>
+    </section>
+    <section class="card chartcard" style="position:relative">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title" id="ctitle">Steel rate vs. span Y</div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="btns">
+          <button class="toggle" id="demobtn" aria-pressed="false">▶ Demo</button>
+          <button class="toggle" id="tbtn" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <div id="chartwrap"><svg id="chart" role="img"
+           aria-label="Design aid curves: prestressing steel rate versus span in the Y direction for live loads of 2, 3 and 4 kN/m2"></svg>
+        <div class="democap" id="democap" hidden></div></div>
+      <div id="tablewrap"></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Steel rate</div><div class="v" id="rate">–</div><div class="u">kg/m²</div></div>
+        <div class="tile"><div class="k">Thickness</div><div class="v" id="thick">–</div><div class="u">mm</div></div>
+        <div class="tile"><div class="k">Steel / panel</div><div class="v" id="panel">–</div><div class="u">kg</div></div>
+      </div>
+      <div class="warns" id="warns"></div>
+      <div class="tt" id="tt"></div>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -211,17 +213,17 @@ function update(){
   const w=$('warns');
   w.style.display=r.warns.length?'block':'none';
   w.textContent=r.warns.join(' ');
-  // integer, fixed-width slots so the title text never reflows as values animate
-  const ns=v=>`<span class="num">${Math.round(v)}</span>`;
-  $('ctitle').innerHTML=`Steel rate vs. span Y &nbsp;(X = ${ns(clamp(p.x,6,10))} m, `
-    +`DL = ${ns(clamp(p.dl,2,4))} kN/m², f<sub>cu</sub> = ${ns(clamp(p.fcu,30,40))} MPa)`;
+  // continuous 1-decimal values in fixed-width slots: updates live, never reflows
+  const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
+  $('ctitle').innerHTML=`Steel rate vs. span Y &nbsp; X ${ns(clamp(p.x,6,10))} · Y ${ns(clamp(p.y,6,13))} `
+    +`· DL ${ns(clamp(p.dl,2,4))} · f<sub>cu</sub> ${ns(clamp(p.fcu,30,40))}`;
   drawChart(p);
   drawTable(p);
 }
 
 const M={t:18,r:96,b:40,l:46};
 function chartGeom(){
-  const svg=$('chart'), W=svg.clientWidth||900, H=360;
+  const svg=$('chart'), W=svg.clientWidth||900, H=svg.clientHeight||320;
   return {svg,W,H,pw:W-M.l-M.r,ph:H-M.t-M.b};
 }
 // Right edge of the span axis: follows the query span CONTINUOUSLY (no integer
@@ -317,9 +319,11 @@ function drawTable(p){
 $('tbtn').onclick=()=>{
   const t=$('tablewrap'),c=$('chartwrap'),on=t.style.display!=='block';
   t.style.display=on?'block':'none'; c.style.display=on?'none':'block';
-  $('tbtn').textContent=on?'Chart view':'Table view';
+  $('tbtn').textContent=on?'Chart':'Table'; if(!on) requestAnimationFrame(()=>drawChart(readInputs()));
   $('tbtn').setAttribute('aria-pressed',on);
 };
+$('infobtn').onclick=()=>{ const i=$('info'), open=i.hidden; i.hidden=!open;
+  $('infobtn').setAttribute('aria-expanded',open); requestAnimationFrame(()=>drawChart(readInputs())); };
 inputs.forEach(el=>el.addEventListener('input',()=>{ if(!demo.running) update(); }));
 addEventListener('resize',()=>drawChart(readInputs()));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
