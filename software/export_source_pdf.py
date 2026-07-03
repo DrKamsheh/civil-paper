@@ -26,6 +26,7 @@ FILES = [
     ("software/ptaid/__main__.py", os.path.join(HERE, "ptaid", "__main__.py")),
     ("software/extract_data.py", os.path.join(HERE, "extract_data.py")),
     ("software/plot_curves.py", os.path.join(HERE, "plot_curves.py")),
+    ("software/build_web.py", os.path.join(HERE, "build_web.py")),
     ("software/tests/test_ptaid.py", os.path.join(HERE, "tests", "test_ptaid.py")),
     ("docs/index.html  (web calculator)", os.path.join(ROOT, "docs", "index.html")),
 ]

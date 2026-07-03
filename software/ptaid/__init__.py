@@ -121,6 +121,13 @@ _EXT_SPAN = (4.0, 13.0)     # m
 _EXT_LOAD = (0.0, 7.0)      # kN/m2
 _EXT_FCU = (20.0, 60.0)     # MPa
 
+# Engineering constants used to continue the grid's trends when extrapolating.
+# Mirrored in docs/index.html (T_MIN_MM, SPAN_DEPTH, COVER_MM, CONC_UNIT_WT).
+_T_MIN_MM = 140.0        # minimum practical slab thickness (mm)
+_SPAN_DEPTH = 43.0       # span-to-depth ratio for thickness continuation
+_COVER_MM = 60.0         # tendon cover / drape offset from the soffit (mm)
+_CONC_UNIT_WT = 25.0     # reinforced-concrete unit weight (kN/m3)
+
 
 def _mech_proxy(x, y, dead, live):
     """Load-balancing physics proxy for the total prestress demand.
@@ -137,10 +144,10 @@ def _mech_proxy(x, y, dead, live):
     the paper). Weighting them differently here would contradict that finding.
     """
     span_max = max(x, y)
-    t = max(140.0, span_max / 43.0 * 1000.0)      # slab thickness, mm
-    sw = 25.0 * t / 1000.0                        # self-weight, kN/m2
-    w_total = sw + dead + live                    # total service load, kN/m2
-    a = max(60.0, t - 60.0) / 1000.0              # tendon drape, m
+    t = max(_T_MIN_MM, span_max / _SPAN_DEPTH * 1000.0)   # slab thickness, mm
+    sw = _CONC_UNIT_WT * t / 1000.0                       # self-weight, kN/m2
+    w_total = sw + dead + live                            # total service load, kN/m2
+    a = max(_COVER_MM, t - _COVER_MM) / 1000.0            # tendon drape, m
     return w_total * (x * x + y * y) / (8.0 * a)
 
 
@@ -179,7 +186,7 @@ def estimate_extended(x, y, dead, live, fcu):
 
     # thickness continued from the span-to-depth trend where spans extrapolate
     span_max = max(x, y)
-    thick = max(base["thickness_mm"], round(span_max / 43.0 * 1000.0, 0))
+    thick = max(base["thickness_mm"], round(span_max / _SPAN_DEPTH * 1000.0, 0))
 
     warnings = [w.replace("value clamped — estimate unreliable",
                           "physics-scaled extrapolation applied")

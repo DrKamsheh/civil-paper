@@ -51,11 +51,32 @@ def main():
                 str(int(r[1])): {"t_mm": int(r[2]), "30": r[3], "35": r[4], "40": r[5]}
                 for r in block
             }
+    # Sanity guards so a layout/font change in a future PDF fails loudly here
+    # rather than silently emitting wrong numbers. Plausible ECP-203 PT rates for
+    # this parameter space sit well within 1.5–10.5 kg/m2; thicknesses 120–320 mm.
+    rates, thicks = [], []
+    for xv in dataset.values():
+        for c in xv.values():
+            for yv in c.values():
+                thicks.append(yv["t_mm"])
+                rates += [yv["30"], yv["35"], yv["40"]]
+    assert len(rates) == 675, f"expected 675 rates, got {len(rates)}"
+    assert all(1.5 <= r <= 10.5 for r in rates), \
+        f"steel rate outside plausible range [{min(rates)}, {max(rates)}] — check PDF parse"
+    assert all(120 <= t <= 320 for t in thicks), \
+        f"slab thickness outside plausible range [{min(thicks)}, {max(thicks)}] — check PDF parse"
+    # Higher strength lowers steel demand only weakly, so individual cases can
+    # invert; the *average* trend must still decrease with fcu (catches a swapped
+    # 30/35/40 column order without failing on the real data's minor inversions).
+    def _mean(k):
+        vs = [yv[k] for xv in dataset.values() for c in xv.values() for yv in c.values()]
+        return sum(vs) / len(vs)
+    assert _mean("30") > _mean("35") > _mean("40"), \
+        "mean steel rate not decreasing with fcu — check the 30/35/40 column order"
+
     with open(OUT, "w") as f:
         json.dump(dataset, f, indent=1)
-    n = sum(1 for xv in dataset.values() for c in xv.values() for yv in c.values()
-            for k in yv if k in ("30", "35", "40"))
-    print(f"wrote {OUT}: {n} steel-rate values (expected 675)")
+    print(f"wrote {OUT}: {len(rates)} steel-rate values (expected 675), all sanity checks passed")
 
 
 if __name__ == "__main__":

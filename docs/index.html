@@ -140,6 +140,9 @@ const DATA = {"6":{"D2L2":{"6":{"t_mm":140,"30":2.56,"35":2.47,"40":2.3},"7":{"t
 const XG=[6,7,8,9,10], YG=[6,7,8,9,10], LG=[2,3,4], FG=[30,35,40];
 const SERIES=[{ll:2,var:'--s1',name:'LL = 2 kN/m²'},{ll:3,var:'--s2',name:'LL = 3 kN/m²'},{ll:4,var:'--s3',name:'LL = 4 kN/m²'}];
 
+// Engineering constants for the extrapolation proxy (mirror ptaid/__init__.py).
+const T_MIN_MM=140, SPAN_DEPTH=43, COVER_MM=60, CONC_UNIT_WT=25;
+
 function gridRate(x,y,dl,ll,f){ return DATA[x]['D'+dl+'L'+ll][y][String(f)]; }
 function gridThick(x,y,dl,ll){ return DATA[x]['D'+dl+'L'+ll][y]['t_mm']; }
 function bracket(g,v){
@@ -162,10 +165,10 @@ function mechProxy(x,y,dl,ll){
   // load (self-weight + SDL + live); interchanging DL/LL leaves the grid rate
   // unchanged, so they must be weighted equally here too.
   const spanMax=Math.max(x,y);
-  const t=Math.max(140,spanMax/43*1000);        // slab thickness, mm
-  const sw=25*t/1000;                            // self-weight, kN/m²
-  const w=sw+dl+ll;                              // total service load
-  const a=Math.max(60,t-60)/1000;                // drape, m
+  const t=Math.max(T_MIN_MM, spanMax/SPAN_DEPTH*1000);  // slab thickness, mm
+  const sw=CONC_UNIT_WT*t/1000;                          // self-weight, kN/m²
+  const w=sw+dl+ll;                                      // total service load
+  const a=Math.max(COVER_MM, t-COVER_MM)/1000;           // drape, m
   return w*(x*x+y*y)/(8*a);
 }
 function estimate(x,y,dl,ll,f){
@@ -180,7 +183,7 @@ function estimate(x,y,dl,ll,f){
   let t=interp([XG,YG,LG,LG],gridThick,[xa,ya,da,la]);
   if(extrapolated){
     rate*=mechProxy(x,y,dl,ll)/mechProxy(xa,ya,da,la);
-    t=Math.max(t,Math.max(x,y)/43*1000);
+    t=Math.max(t,Math.max(x,y)/SPAN_DEPTH*1000);
     if(f>40||f<30)warns.push('fcu sensitivity is negligible in the studied grid; the fcu effect is held at the nearest grid value.');
   }
   return {rate,t,panel:rate*x*y,warns,extrapolated};

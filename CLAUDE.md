@@ -15,7 +15,12 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 - `software/` — ptaid estimator (675-case grid from thesis Tables 5.2–5.6 + 5-D interpolation);
   run `python3 -m pytest software/tests/` after touching it
 - `docs/index.html` — self-contained web calculator (same data/algorithm as ptaid, embedded);
-  deployed by `.github/workflows/pages.yml` to GitHub Pages on push to main
+  deployed by `.github/workflows/pages.yml` to GitHub Pages on push to main.
+  **GENERATED — do not hand-edit.** Edit `docs/index.template.html` (markup/JS) or
+  `ptaid/data.json` (the single source for the grid), then run `python3 software/build_web.py`.
+  The `test_web_grid_matches_data_json` test fails if `index.html` drifts from `data.json`.
+  Engineering constants for the extrapolation proxy are named in both `ptaid/__init__.py`
+  (`_T_MIN_MM`, `_SPAN_DEPTH`, `_COVER_MM`, `_CONC_UNIT_WT`) and the template (mirror them).
 
 ## Workflow rules
 

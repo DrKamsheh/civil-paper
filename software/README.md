@@ -56,6 +56,9 @@ detailed design.
 - `ptaid/data.json` — the 675-case grid (steel rates + slab thicknesses)
 - `ptaid/__init__.py` — `estimate()` (5-D multilinear interpolation)
 - `ptaid/__main__.py` — CLI
-- `extract_data.py` — regenerates `data.json` from the thesis PDF (provenance)
+- `extract_data.py` — regenerates `data.json` from the thesis PDF (provenance; sanity-checked)
 - `plot_curves.py` — re-plots the paper's design-aid curve figures from `data.json`
-- `tests/` — pytest suite
+- `build_web.py` — generates `../docs/index.html` from `index.template.html` + `data.json`
+  (single source of truth; run after editing either). `export_source_pdf.py` bundles the
+  source to a review PDF.
+- `tests/` — pytest suite (includes a guard that `docs/index.html` matches `data.json`)

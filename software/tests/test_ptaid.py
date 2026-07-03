@@ -112,3 +112,22 @@ def test_extended_continuity_at_grid_edge():
     inside = estimate_extended(8, 10.0, 3, 3, 35)["rate_kg_m2"]
     just_out = estimate_extended(8, 10.05, 3, 3, 35)["rate_kg_m2"]
     assert abs(just_out - inside) / inside < 0.02
+
+
+# ---------------- web/python single-source-of-truth guard ----------------
+import re as _re
+
+
+def _embedded_web_grid():
+    idx = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "index.html")
+    html = open(idx, encoding="utf-8").read()
+    m = _re.search(r"const DATA = (\{.*?\});", html, _re.S)
+    assert m, "could not find embedded DATA grid in docs/index.html"
+    return json.loads(m.group(1))
+
+
+def test_web_grid_matches_data_json():
+    # docs/index.html must be regenerated from data.json via software/build_web.py;
+    # this fails if the embedded copy drifts from the single source of truth.
+    assert _embedded_web_grid() == DATA, \
+        "docs/index.html is out of sync with ptaid/data.json — run software/build_web.py"
