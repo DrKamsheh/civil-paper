@@ -357,6 +357,13 @@ heading(None, "AUTHOR CONTRIBUTIONS")
 para("Conceptualization, methodology, software, formal analysis, investigation, writing—original draft: "
      "H.M.K.; supervision, review and editing: H.A.A.; writing—review and editing, validation: R.K. All authors "
      "have read and agreed to the published version of the manuscript.")
+heading(None, "DATA AVAILABILITY STATEMENT")
+para("The complete 675-case parametric dataset (prestressing-steel-rate and slab-thickness values), the ptaid "
+     "estimator source code, its automated test suite, and the dependency-free web calculator are openly available "
+     "at https://github.com/Kamsheh96/civil-paper, with the calculator hosted at "
+     "https://kamsheh96.github.io/civil-paper/. The dataset was extracted from Tables 5.2–5.6 and reproduces them "
+     "exactly; the web calculator is generated from that single dataset, guaranteeing consistency between the paper, "
+     "the software and the online tool.")
 heading(None, "CONFLICTS OF INTEREST")
 para("The authors declare no conflict of interest.")
 
@@ -367,8 +374,10 @@ para(
     "quantity per interior panel for any combination of spans, loads and concrete strength inside the studied ranges, "
     "using five-dimensional multilinear interpolation over the grid (spans X and Y, dead load, live load and fcu). "
     "Inputs moderately beyond the grid (spans to 13 m, loads to 7 kN/m²) are handled by scaling the nearest grid "
-    "value with a load-balancing physics proxy and are flagged as extrapolated with an indicative ±20% uncertainty; "
-    "far outside these limits the tool declines to estimate — mirroring the range-validity caution attached to "
+    "value with a load-balancing physics proxy and are flagged as extrapolated with an indicative ±20% uncertainty. "
+    "Beyond a span of about 11 m the tool additionally warns that deflection and punching shear are likely to govern "
+    "the design before service stresses, so the load-balancing estimate may understate the demand; far outside the "
+    "hard limits the tool declines to estimate — mirroring the range-validity caution attached to "
     "simulation-trained surrogates (Ors et al., 2024) and the code-constraint guarding recommended for data-driven "
     "quantity estimators (Fei et al., 2024). The implementation reproduces all 675 tabulated values exactly "
     "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. An automated "
