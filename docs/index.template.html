@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PT Slab Design Aid — ECP 203 Prestressing Steel Estimator</title>
+<title>PT Slab Design Aid: ECP 203 Prestressing Steel Estimator</title>
 <style>
   :root{
     --surface-1:#fcfcfb; --page:#f9f9f7;
@@ -56,10 +56,11 @@
           border-radius:6px;padding:4px 10px;cursor:pointer}
   .toggle.active{color:var(--surface-1);background:var(--s1);border-color:var(--s1)}
   /* fixed height so different-length captions never resize the box or shift the chart */
-  .democap{font-size:13px;line-height:1.4;color:var(--ink-2);background:var(--warn-bg);
-           border-radius:8px;padding:8px 12px;margin:4px 0 10px;height:4.4em;display:flex;
+  .democap{font-size:13px;line-height:1.45;color:var(--ink-2);background:var(--warn-bg);
+           border-radius:8px;padding:8px 12px;margin:4px 0 10px;height:4.6em;display:flex;
            align-items:center;overflow:hidden;transition:opacity .3s}
-  @media (max-width:520px){ .democap{height:6.2em} }
+  .democap>span{display:block;width:100%}   /* single flex child: text flows/wraps normally */
+  @media (max-width:520px){ .democap{height:8.2em} }
   .democap b{color:var(--ink-1)}
   table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
   th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--grid);
@@ -75,14 +76,14 @@
 <div class="wrap">
   <h1>PT Slab Design Aid</h1>
   <p class="sub">Prestressing steel estimator for two-way post-tensioned flat slabs per the Egyptian
-  Code of Practice (ECP&nbsp;203-2020) — interpolating the 675-case parametric grid of Kotb (2025),
+  Code of Practice (ECP&nbsp;203-2020), interpolating the 675-case parametric grid of Kotb (2025),
   Cairo University. Feasibility estimates only.</p>
 
   <div class="card">
     <div class="controls">
-      <div class="ctl"><label for="x">Span X — uniform tendons (m)</label>
+      <div class="ctl"><label for="x">Span X, uniform tendons (m)</label>
         <input id="x" type="number" value="9" step="0.1" min="4" max="13"><span class="rng">studied 6–10 m · extrapolates to 13</span></div>
-      <div class="ctl"><label for="y">Span Y — banded tendons (m)</label>
+      <div class="ctl"><label for="y">Span Y, banded tendons (m)</label>
         <input id="y" type="number" value="7" step="0.1" min="4" max="13"><span class="rng">studied 6–10 m · extrapolates to 13</span></div>
       <div class="ctl"><label for="dl">Superimposed dead load (kN/m²)</label>
         <input id="dl" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4 · extrapolates to 7</span></div>
@@ -176,7 +177,7 @@ function estimate(x,y,dl,ll,f){
   [['Span X',x,6,10,'m'],['Span Y',y,6,10,'m'],['Dead load',dl,2,4,'kN/m²'],
    ['Live load',ll,2,4,'kN/m²'],['fcu',f,30,40,'MPa']].forEach(([n,v,lo,hi,u])=>{
     if(!(v>=lo&&v<=hi)){extrapolated=true;
-      warns.push(`${n} = ${v} ${u} is outside the studied range ${lo}–${hi} ${u} — physics-scaled extrapolation applied (expect roughly ±20%).`);}
+      warns.push(`${n} = ${v} ${u} is outside the studied range ${lo} to ${hi} ${u}; physics-scaled extrapolation applied (expect roughly ±20%).`);}
   });
   const xa=clamp(x,6,10),ya=clamp(y,6,10),da=clamp(dl,2,4),la=clamp(ll,2,4),fa=clamp(f,30,40);
   let rate=interp([XG,YG,LG,LG,FG],gridRate,[xa,ya,da,la,fa]);
@@ -207,7 +208,7 @@ function update(){
   const w=$('warns');
   w.style.display=r.warns.length?'block':'none';
   w.textContent=r.warns.join(' ');
-  $('ctitle').textContent=`Steel rate vs. span Y — X = ${clamp(p.x,6,10)} m, DL = ${clamp(p.dl,2,4)} kN/m², fcu = ${clamp(p.fcu,30,40)} MPa`;
+  $('ctitle').textContent=`Steel rate vs. span Y  (X = ${clamp(p.x,6,10)} m, DL = ${clamp(p.dl,2,4)} kN/m², fcu = ${clamp(p.fcu,30,40)} MPa)`;
   drawChart(p);
   drawTable(p);
 }
@@ -329,10 +330,10 @@ const easeInOut=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const READ=3600, HOLD=2600;   // pause to read a new caption / to absorb the result
 // Captions kept short and similar in length so the fixed-height box never overflows.
 const CAP={
-  span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel — the rise flattens past about 8&nbsp;m as the slab thickens. Watch the marker climb.',
-  load:'<b>2 · Load lifts every curve.</b> More load, more steel — and dead and live load count equally, because only their <i>total</i> matters.',
-  fcu :'<b>3 · Concrete strength barely helps.</b> Going 30&nbsp;→&nbsp;40&nbsp;MPa shifts the curves only slightly; grade is a weak lever next to span and load.',
-  ext :'<b>4 · Beyond the grid, it extrapolates.</b> Past 10&nbsp;m the curve turns dashed — a physics-scaled estimate (±20%), not validated data.',
+  span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel; the rise flattens past about 8&nbsp;m as the slab thickens. Watch the marker climb.',
+  load:'<b>2 · Load lifts every curve.</b> More load means more steel. Dead and live load count equally, because only their <i>total</i> matters.',
+  fcu :'<b>3 · Concrete strength barely helps.</b> Going 30 to 40&nbsp;MPa shifts the curves only slightly; grade is a weak lever next to span and load.',
+  ext :'<b>4 · Beyond the grid, it extrapolates.</b> Past 10&nbsp;m the curve turns dashed: a physics-scaled estimate (±20%), not validated data.',
   reset:'<b>↻ Looping back to the start…</b>',
 };
 
@@ -346,7 +347,7 @@ function computeFrame(){
   return { xMax:13, yLo:Math.floor(mn*2)/2-0.5, yHi:Math.ceil(mx*2)/2+0.5 };
 }
 
-// The timeline: cap (fade in caption), pause (hold), tween (ease inputs from current→to).
+// The timeline: cap (fade in caption), pause (hold), tween (ease inputs from current to target).
 function buildTimeline(){
   return [
     {cap:CAP.span}, {pause:READ},
@@ -365,7 +366,8 @@ function buildTimeline(){
 }
 
 function fadeCap(html){
-  const cap=$('democap'); cap.hidden=false; cap.style.opacity=0; cap.innerHTML=html;
+  const cap=$('democap'); cap.hidden=false; cap.style.opacity=0;
+  cap.innerHTML='<span>'+html+'</span>';   // one flex child so text wraps as a block
   requestAnimationFrame(()=>{ cap.style.opacity=1; });
 }
 function tweenTo(targets, ms, done){
