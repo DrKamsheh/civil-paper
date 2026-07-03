@@ -19,10 +19,14 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 
 ## Workflow rules
 
+- **Trunk-based: work directly on `main`, no feature branches.** Commit and push straight
+  to `main` for every change (branch protection is off on this repo). Do NOT create working
+  branches or open PRs for routine work — `main` is the single source of truth, and pushing
+  to it auto-deploys the calculator via GitHub Pages. (Only branch if the user explicitly
+  asks for a PR review of something risky.)
 - **Never edit the .docx directly.** Edit `build_paper.py` (or `references.json`), then
-  `python3 paper/build_paper.py`. One change → rebuild → verify → commit → push.
+  `python3 paper/build_paper.py`. One change → rebuild → verify → commit → push to main.
 - **Always send the fresh .docx to the user** (SendUserFile) after every rebuild.
-- Keep the branch pushed; the PR is the record of progress.
 - LibreOffice in this container cannot convert docx→PDF (broken install). The final
   double-column layout, table bounds, and glyphs (², ×, −, en-dashes) must be proofed
   by the user in Word — remind them when layout-affecting changes are made.

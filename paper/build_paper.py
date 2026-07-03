@@ -377,7 +377,8 @@ para(
 para(
     "The tool is available as a Python package with a command-line interface "
     "(python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40) and as a dependency-free web calculator that plots "
-    "the interpolated curve family for the selected parameters, at https://kamsheh96.github.io/civil-paper/. "
+    "the interpolated curve family for the selected parameters and offers an animated demonstration of the span, "
+    "load and concrete-strength effects, at https://kamsheh96.github.io/civil-paper/. "
     "Source code and the extracted grid data: https://github.com/Kamsheh96/civil-paper (software/).")
 
 # ---------- References (APA 7, alphabetical, hanging indent) ----------

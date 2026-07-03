@@ -54,6 +54,10 @@
   .tt b{color:var(--ink-1);font-variant-numeric:tabular-nums}
   .toggle{font:12px system-ui;color:var(--ink-2);background:none;border:1px solid var(--axis);
           border-radius:6px;padding:4px 10px;cursor:pointer}
+  .toggle.active{color:var(--surface-1);background:var(--s1);border-color:var(--s1)}
+  .democap{font-size:13px;color:var(--ink-2);background:var(--warn-bg);border-radius:8px;
+           padding:8px 12px;margin:4px 0 10px;min-height:1.4em;transition:opacity .3s}
+  .democap b{color:var(--ink-1)}
   table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
   th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--grid);
         font-variant-numeric:tabular-nums;color:var(--ink-2)}
@@ -104,8 +108,12 @@
         <div class="chart-title" id="ctitle">Steel rate vs. span Y</div>
         <div class="legend" id="legend"></div>
       </div>
-      <button class="toggle" id="tbtn" aria-pressed="false">Table view</button>
+      <div style="display:flex;gap:8px">
+        <button class="toggle" id="demobtn" aria-pressed="false">▶ Demo</button>
+        <button class="toggle" id="tbtn" aria-pressed="false">Table view</button>
+      </div>
     </div>
+    <div class="democap" id="democap" hidden></div>
     <div id="chartwrap"><svg id="chart" width="100%" height="360" role="img"
          aria-label="Design aid curves: prestressing steel rate versus span in the Y direction for live loads of 2, 3 and 4 kN/m²"></svg></div>
     <div id="tablewrap"></div>
@@ -115,7 +123,8 @@
   <p class="foot">
     Scope: gravity loads only · uniform-X / banded-Y tendons · regular grids · spans 6–10 m ·
     DL/LL 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa · designed to ECP 203-2020 in RAM Concept.
-    Inputs moderately beyond the studied ranges use physics-scaled extrapolation (load-balancing proxy; dashed curve, ±20% indicative) and are flagged. Always verify by detailed design.<br>
+    Inputs moderately beyond the studied ranges use physics-scaled extrapolation (load-balancing proxy; dashed curve, ±20% indicative) and are flagged. Always verify by detailed design.
+    Press <b>▶ Demo</b> for an animated walkthrough of the span, load and concrete-strength effects.<br>
     Source: Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs According to the
     Egyptian Code</i>, M.Sc. thesis, Cairo University ·
     <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
@@ -291,9 +300,61 @@ $('tbtn').onclick=()=>{
   $('tbtn').textContent=on?'Chart view':'Table view';
   $('tbtn').setAttribute('aria-pressed',on);
 };
-inputs.forEach(el=>el.addEventListener('input',update));
+inputs.forEach(el=>el.addEventListener('input',()=>{ if(!demo.running) update(); }));
 addEventListener('resize',()=>drawChart(readInputs()));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
+
+// -------- Demo: auto-cycle the chart through scenes that explain each effect --------
+const demo = { running:false, raf:0, timer:0 };
+const setF=(id,v)=>{ $(id).value=(Math.round(v*10)/10); };
+const easeInOut=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+// Each scene tweens one input from->to over dur ms, with an explanatory caption.
+const SCENES=[
+  {cap:'<b>Span drives demand.</b> As the Y-direction span grows, the required steel rate rises — then flattens past about 8 m, where the slab steps up in thickness.',
+   set:{x:8,dl:2,ll:3,fcu:30,y:6}, field:'y', from:6, to:10, dur:3400},
+  {cap:'<b>Load lifts every curve — dead and live count equally.</b> Increasing the superimposed dead load raises the whole family; the same rise comes from live load, because only the <i>total</i> load matters.',
+   set:{x:8,ll:3,fcu:30,y:8,dl:2}, field:'dl', from:2, to:4, dur:3000},
+  {cap:'<b>Concrete strength barely helps.</b> Going from 30 to 40 MPa shifts the curves only slightly — grade is a weak lever compared with span and load.',
+   set:{x:8,dl:4,ll:3,y:8,fcu:30}, field:'fcu', from:30, to:40, dur:2600},
+  {cap:'<b>Beyond the studied grid, the tool extrapolates.</b> Past a 10 m span the curve turns dashed — a physics-scaled estimate (±20%), not validated data.',
+   set:{x:8,dl:3,ll:3,fcu:30,y:10}, field:'y', from:10, to:13, dur:3200},
+];
+
+function runScene(i){
+  if(!demo.running) return;
+  const s=SCENES[i];
+  Object.entries(s.set).forEach(([k,v])=>setF(k==='x'?'x':k==='fcu'?'fcu':k,v));
+  const cap=$('democap'); cap.hidden=false; cap.style.opacity=0; cap.innerHTML=s.cap;
+  requestAnimationFrame(()=>{ cap.style.opacity=1; });
+  const t0=performance.now();
+  const frame=now=>{
+    if(!demo.running) return;
+    const t=Math.min(1,(now-t0)/s.dur);
+    setF(s.field, s.from+(s.to-s.from)*easeInOut(t));
+    update();
+    if(t<1){ demo.raf=requestAnimationFrame(frame); }
+    else { demo.timer=setTimeout(()=>runScene((i+1)%SCENES.length), 1100); }
+  };
+  demo.raf=requestAnimationFrame(frame);
+}
+function stopDemo(restore){
+  demo.running=false; cancelAnimationFrame(demo.raf); clearTimeout(demo.timer);
+  $('demobtn').textContent='▶ Demo'; $('demobtn').classList.remove('active');
+  $('demobtn').setAttribute('aria-pressed',false);
+  const cap=$('democap'); cap.style.opacity=0; setTimeout(()=>{cap.hidden=true;},300);
+  if(restore){ setF('x',9);setF('y',7);setF('dl',4);setF('ll',4);setF('fcu',40); update(); }
+}
+$('demobtn').onclick=()=>{
+  if(demo.running){ stopDemo(true); return; }
+  demo.running=true;
+  $('demobtn').textContent='■ Stop'; $('demobtn').classList.add('active');
+  $('demobtn').setAttribute('aria-pressed',true);
+  // make sure we're in chart view
+  if($('tablewrap').style.display==='block') $('tbtn').onclick();
+  runScene(0);
+};
+
 update();
 </script>
 </body>
