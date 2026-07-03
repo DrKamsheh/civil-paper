@@ -66,11 +66,11 @@
   #chart{width:100%;height:100%;display:block}
   svg text{font:11px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink-muted)}
   svg .endlab{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
-  /* demo caption is a reserved bar ABOVE the chart (only present during the demo,
-     so it never overlaps the curves); fixed height so it doesn't resize per scene */
-  .democap{margin-top:8px;height:4.2em;display:flex;align-items:center;overflow:hidden;
+  /* demo caption: a bar ABOVE the chart (only during the demo, never overlaps the
+     curves); auto height that fits its text — the flex chart absorbs the size change */
+  .democap{margin-top:8px;min-height:2.4em;display:flex;align-items:center;
            font-size:12.5px;line-height:1.4;color:var(--ink-1);background:var(--warn-bg);
-           border:1px solid var(--ring);border-radius:8px;padding:6px 10px;transition:opacity .3s}
+           border:1px solid var(--ring);border-radius:8px;padding:7px 10px;transition:opacity .3s}
   .democap[hidden]{display:none}   /* keep the hidden attribute working despite display:flex */
   .democap>span{display:block;width:100%}
   .democap b{color:var(--ink-1)}
@@ -106,7 +106,7 @@
     .tile .k{font-size:10.5px}
     .tile .v{font-size:19px}
     .tile .u{font-size:10.5px}
-    .democap{height:5.4em;margin-top:6px}
+    .democap{margin-top:6px}
   }
 </style>
 </head>
@@ -379,10 +379,10 @@ const easeInOut=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const READ=3600, HOLD=2600;   // pause to read a new caption / to absorb the result
 // Captions kept short and similar in length so the fixed-height box never overflows.
 const CAP={
-  span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel; the rise flattens past about 8&nbsp;m as the slab thickens. Watch the marker climb.',
-  load:'<b>2 · Load lifts every curve.</b> More load means more steel. Dead and live load count equally, because only their <i>total</i> matters.',
-  fcu :'<b>3 · Concrete strength barely helps.</b> Going 30 to 40&nbsp;MPa shifts the curves only slightly; grade is a weak lever next to span and load.',
-  ext :'<b>4 · Beyond the grid, it extrapolates.</b> Past 10&nbsp;m the curve turns dashed: a physics-scaled estimate (±20%), not validated data.',
+  span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel; the rise flattens past about 8&nbsp;m.',
+  load:'<b>2 · Load lifts every curve.</b> Dead and live load count equally; only their <i>total</i> matters.',
+  fcu :'<b>3 · Concrete strength barely helps.</b> 30 to 40&nbsp;MPa shifts the curves only slightly.',
+  ext :'<b>4 · Beyond the grid, it extrapolates.</b> Past 10&nbsp;m the curve is dashed (±20%, not validated).',
   reset:'<b>↻ Looping back to the start…</b>',
 };
 
