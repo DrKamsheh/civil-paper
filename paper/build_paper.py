@@ -408,6 +408,16 @@ para("The complete 675-case parametric dataset (prestressing-steel-rate and slab
 heading(None, "CONFLICTS OF INTEREST")
 para("The authors declare no conflict of interest.")
 
+# ---------- References (APA 7, alphabetical, hanging indent) — before the appendices ----------
+heading(None, "REFERENCES")
+with open(os.path.join(HERE, "references.json")) as f:
+    refs = json.load(f)
+for entry in sorted(refs, key=lambda e: e["apa7"].lower()):
+    p = doc.add_paragraph()
+    r = p.add_run(entry["apa7"]); r.font.size = Pt(9)
+    pf = p.paragraph_format
+    pf.left_indent = Inches(0.25); pf.first_line_indent = Inches(-0.25); pf.space_after = Pt(4)
+
 heading(None, "APPENDIX A: SOFTWARE IMPLEMENTATION")
 para(
     "The 675-case parametric grid underlying the design aid curves has been implemented as ptaid, an open-source "
@@ -483,16 +493,6 @@ for i, xs in enumerate(["6", "7", "8", "9", "10"], start=1):
                 p.paragraph_format.space_after = Pt(0)
                 for r in p.runs: r.font.size = Pt(8)
     para("", space_after=8)
-
-# ---------- References (APA 7, alphabetical, hanging indent) ----------
-heading(None, "REFERENCES")
-with open(os.path.join(HERE, "references.json")) as f:
-    refs = json.load(f)
-for entry in sorted(refs, key=lambda e: e["apa7"].lower()):
-    p = doc.add_paragraph()
-    r = p.add_run(entry["apa7"]); r.font.size = Pt(9)
-    pf = p.paragraph_format
-    pf.left_indent = Inches(0.25); pf.first_line_indent = Inches(-0.25); pf.space_after = Pt(4)
 
 out = os.path.join(HERE, "CivilEng-PT-slab-design-aids-draft-v2-IEEE.docx")
 doc.save(out)
