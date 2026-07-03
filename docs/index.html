@@ -35,11 +35,16 @@
   .ctl input{width:110px;padding:7px 9px;font:inherit;color:var(--ink-1);
              background:var(--page);border:1px solid var(--axis);border-radius:6px}
   .ctl .rng{font-size:11px;color:var(--ink-muted)}
-  .tiles{display:flex;flex-wrap:wrap;gap:16px}
-  .tile{flex:1 1 180px}
+  .tiles{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;
+         border-top:1px solid var(--ring);padding-top:14px}
+  .tile{flex:1 1 150px}
   .tile .k{font-size:12px;color:var(--ink-2)}
-  .tile .v{font-size:30px;font-weight:650;letter-spacing:-.01em}
+  /* tabular figures + reserved width so a changing value never nudges its unit/label */
+  .tile .v{font-size:30px;font-weight:650;letter-spacing:-.01em;
+           font-variant-numeric:tabular-nums;min-width:3.5ch;display:inline-block}
   .tile .u{font-size:13px;color:var(--ink-muted);font-weight:400}
+  /* fixed-width numeric slot for inline numbers (e.g. the chart title) */
+  .num{display:inline-block;min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
   .warns{margin-top:10px;display:none;background:var(--warn-bg);color:var(--warn-ink);
          border-radius:8px;padding:8px 12px;font-size:13px}
   .chart-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
@@ -94,18 +99,6 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="tiles">
-      <div class="tile"><div class="k">Prestressing steel rate</div>
-        <div class="v" id="rate">–</div><div class="u">kg/m²</div></div>
-      <div class="tile"><div class="k">Preliminary slab thickness</div>
-        <div class="v" id="thick">–</div><div class="u">mm</div></div>
-      <div class="tile"><div class="k">Steel per interior panel</div>
-        <div class="v" id="panel">–</div><div class="u">kg (X × Y bay)</div></div>
-    </div>
-    <div class="warns" id="warns"></div>
-  </div>
-
   <div class="card" style="position:relative">
     <div class="chart-head">
       <div>
@@ -122,6 +115,16 @@
          aria-label="Design aid curves: prestressing steel rate versus span in the Y direction for live loads of 2, 3 and 4 kN/m²"></svg></div>
     <div id="tablewrap"></div>
     <div class="tt" id="tt"></div>
+    <!-- outputs sit directly below the graph so values and curves are watched together -->
+    <div class="tiles">
+      <div class="tile"><div class="k">Prestressing steel rate</div>
+        <div class="v" id="rate">–</div><div class="u">kg/m²</div></div>
+      <div class="tile"><div class="k">Preliminary slab thickness</div>
+        <div class="v" id="thick">–</div><div class="u">mm</div></div>
+      <div class="tile"><div class="k">Steel per interior panel</div>
+        <div class="v" id="panel">–</div><div class="u">kg (X × Y bay)</div></div>
+    </div>
+    <div class="warns" id="warns"></div>
   </div>
 
   <p class="foot">
@@ -208,7 +211,10 @@ function update(){
   const w=$('warns');
   w.style.display=r.warns.length?'block':'none';
   w.textContent=r.warns.join(' ');
-  $('ctitle').textContent=`Steel rate vs. span Y  (X = ${clamp(p.x,6,10)} m, DL = ${clamp(p.dl,2,4)} kN/m², fcu = ${clamp(p.fcu,30,40)} MPa)`;
+  // integer, fixed-width slots so the title text never reflows as values animate
+  const ns=v=>`<span class="num">${Math.round(v)}</span>`;
+  $('ctitle').innerHTML=`Steel rate vs. span Y &nbsp;(X = ${ns(clamp(p.x,6,10))} m, `
+    +`DL = ${ns(clamp(p.dl,2,4))} kN/m², f<sub>cu</sub> = ${ns(clamp(p.fcu,30,40))} MPa)`;
   drawChart(p);
   drawTable(p);
 }
