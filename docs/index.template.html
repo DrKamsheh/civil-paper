@@ -33,19 +33,29 @@
            border-radius:6px;padding:4px 9px;cursor:pointer;white-space:nowrap}
   #info{font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--surface-1);
         border:1px solid var(--ring);border-radius:8px;padding:10px 12px}
-  #info a{color:var(--s1)} #info code{font-size:11px}
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;
+         align-items:center;justify-content:center;padding:16px}
+  .modal[hidden]{display:none}
+  .modal-card{position:relative;background:var(--surface-1);border:1px solid var(--ring);
+              border-radius:12px;max-width:520px;width:100%;max-height:86dvh;overflow:auto;
+              padding:22px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  .modal-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border:none;
+           border-radius:50%;background:#e5484d;color:#fff;font-size:16px;line-height:1;cursor:pointer}
+  .modal-body{font-size:13px;line-height:1.6;color:var(--ink-2)}
+  .modal-body a{color:var(--s1)} .modal-body code{font-size:11px}
+  .modal-body p{margin:0 0 10px}
   .dash{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
   .card{background:var(--surface-1);border:1px solid var(--ring);border-radius:10px;padding:12px}
   /* inputs as a single responsive toolbar row (5 across on desktop, wraps on mobile) */
   .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  .ctl{display:flex;flex-direction:column;gap:3px;min-width:0}
-  .ctl label{font-size:11.5px;color:var(--ink-2)}
-  .ctl input{width:100%;padding:7px 9px;font:inherit;color:var(--ink-1);
+  .ctl{display:flex;align-items:center;gap:8px;min-width:0}
+  .ctl label{font-size:12px;color:var(--ink-2);flex:1;min-width:0}
+  .ctl input{width:76px;flex:none;padding:6px 8px;font:inherit;color:var(--ink-1);text-align:right;
              background:var(--page);border:1px solid var(--axis);border-radius:6px}
-  .ctl .rng{font-size:10.5px;color:var(--ink-muted)}
   .chartcard{display:flex;flex-direction:column;min-width:0;flex:1;min-height:0}
   .chart-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px}
   .chart-title{font-size:13px;font-weight:600}
+  .ctitle-sub{display:inline-block;margin-top:2px;font-weight:400;color:var(--ink-2)}
   .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--ink-2);margin-top:2px}
   .legend .chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   .btns{display:flex;gap:8px}
@@ -91,8 +101,7 @@
     .ctl{gap:2px}
     .ctl label{font-size:11px;line-height:1.25}
     .ctl input{padding:6px 8px}
-    .ctl .rng{display:none}                 /* scope lives in the About panel */
-    #chartwrap{min-height:120px;margin-top:6px}
+    #chartwrap{min-height:160px;margin-top:6px}
     .tiles{margin-top:8px;padding-top:8px;gap:10px}
     .tile .k{font-size:10.5px}
     .tile .v{font-size:19px}
@@ -107,31 +116,38 @@
     <h1>PT Slab Design Aid</h1>
     <button class="infobtn" id="infobtn" aria-expanded="false">ⓘ About &amp; scope</button>
   </div>
-  <div id="info" hidden>
-    Prestressing-steel estimator for two-way post-tensioned flat slabs per the Egyptian Code of
-    Practice (ECP&nbsp;203-2020), interpolating the 675-case parametric grid of Kotb (2025), Cairo
-    University. Scope: gravity loads only · uniform-X / banded-Y tendons · regular grids ·
-    spans 6–10 m · DL/LL 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa. Inputs beyond
-    these use physics-scaled extrapolation (dashed curve, ±20% indicative) and are flagged.
-    Feasibility estimates only; always verify by detailed design.
-    Source: Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs According to the
-    Egyptian Code</i>, M.Sc. thesis, Cairo University ·
-    <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
-    <code>python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40</code>
+  <div id="infoModal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-x" id="infoClose" aria-label="Close">✕</button>
+      <div class="modal-body">
+        <p><b>PT Slab Design Aid</b>: a prestressing-steel estimator for two-way post-tensioned flat
+        slabs per the Egyptian Code of Practice (ECP&nbsp;203-2020), interpolating the 675-case
+        parametric grid of Kotb (2025), Cairo University.</p>
+        <p><b>Scope:</b> gravity loads only · uniform tendons in X, banded in Y · regular column grids ·
+        spans 6–10 m · superimposed dead &amp; live load 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa. Inputs
+        beyond these ranges (spans to 13 m, loads to 7 kN/m²) use physics-scaled extrapolation
+        (shown dashed, ±20% indicative) and are flagged. Feasibility estimates only; always verify
+        by detailed design.</p>
+        <p><b>Source:</b> Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs
+        According to the Egyptian Code</i>, M.Sc. thesis, Cairo University ·
+        <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
+        <code>python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40</code></p>
+      </div>
+    </div>
   </div>
   <div class="dash">
     <section class="card">
       <div class="controls">
-        <div class="ctl"><label for="x">Span X (m) · uniform</label>
-          <input id="x" type="number" value="9" step="0.1" min="4" max="13"><span class="rng">studied 6–10, to 13</span></div>
-        <div class="ctl"><label for="y">Span Y (m) · banded</label>
-          <input id="y" type="number" value="7" step="0.1" min="4" max="13"><span class="rng">studied 6–10, to 13</span></div>
-        <div class="ctl"><label for="dl">Dead load (SDL, kN/m²)</label>
-          <input id="dl" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4, to 7</span></div>
-        <div class="ctl"><label for="ll">Live load (kN/m²)</label>
-          <input id="ll" type="number" value="4" step="0.1" min="0" max="7"><span class="rng">studied 2–4, to 7</span></div>
-        <div class="ctl"><label for="fcu">Cube strength f<sub>cu</sub> (MPa)</label>
-          <input id="fcu" type="number" value="40" step="1" min="20" max="60"><span class="rng">studied 30–40</span></div>
+        <div class="ctl"><label for="x">Span X (m)</label>
+          <input id="x" type="number" value="9" step="0.1" min="4" max="13"></div>
+        <div class="ctl"><label for="y">Span Y (m)</label>
+          <input id="y" type="number" value="7" step="0.1" min="4" max="13"></div>
+        <div class="ctl"><label for="dl">Dead (kN/m²)</label>
+          <input id="dl" type="number" value="4" step="0.1" min="0" max="7"></div>
+        <div class="ctl"><label for="ll">Live (kN/m²)</label>
+          <input id="ll" type="number" value="4" step="0.1" min="0" max="7"></div>
+        <div class="ctl"><label for="fcu">f<sub>cu</sub> (MPa)</label>
+          <input id="fcu" type="number" value="40" step="1" min="20" max="60"></div>
       </div>
     </section>
     <section class="card chartcard" style="position:relative">
@@ -234,8 +250,8 @@ function update(){
   w.textContent=r.warns.join(' ');
   // continuous 1-decimal values in fixed-width slots: updates live, never reflows
   const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
-  $('ctitle').innerHTML=`Steel rate vs. span Y &nbsp; X ${ns(clamp(p.x,6,10))} · Y ${ns(clamp(p.y,6,13))} `
-    +`· DL ${ns(clamp(p.dl,2,4))} · f<sub>cu</sub> ${ns(clamp(p.fcu,30,40))}`;
+  $('ctitle').innerHTML=`Steel rate vs. span Y<br><span class="ctitle-sub">`
+    +`X ${ns(clamp(p.x,6,10))} · Y ${ns(clamp(p.y,6,13))} · DL ${ns(clamp(p.dl,2,4))} · f<sub>cu</sub> ${ns(clamp(p.fcu,30,40))}</span>`;
   drawChart(p);
   drawTable(p);
 }
@@ -340,8 +356,12 @@ $('tbtn').onclick=()=>{
   $('tbtn').textContent=on?'Chart':'Table'; if(!on) requestAnimationFrame(()=>drawChart(readInputs()));
   $('tbtn').setAttribute('aria-pressed',on);
 };
-$('infobtn').onclick=()=>{ const i=$('info'), open=i.hidden; i.hidden=!open;
-  $('infobtn').setAttribute('aria-expanded',open); requestAnimationFrame(()=>drawChart(readInputs())); };
+const infoModal=$('infoModal');
+function setInfo(open){ infoModal.hidden=!open; $('infobtn').setAttribute('aria-expanded',open); }
+$('infobtn').onclick=()=>setInfo(true);
+$('infoClose').onclick=()=>setInfo(false);
+infoModal.onclick=e=>{ if(e.target===infoModal) setInfo(false); };   // click backdrop to close
+addEventListener('keydown',e=>{ if(e.key==='Escape') setInfo(false); });
 inputs.forEach(el=>el.addEventListener('input',()=>{ if(!demo.running) update(); }));
 addEventListener('resize',()=>drawChart(readInputs()));
 if(window.ResizeObserver){ new ResizeObserver(()=>{ if(!demo.running) drawChart(readInputs()); }).observe($('chartwrap')); }
