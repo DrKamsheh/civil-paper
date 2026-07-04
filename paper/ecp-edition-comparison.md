@@ -77,10 +77,10 @@ Bounding the ~12% difference in the 8–10 m overlap:
   detailing, manual limit application);
 - **≈ 0% — code edition.**
 
-*Note (method):* because RAM Concept has no ECP module, the parametric study was necessarily run
-under a base code (ACI 318 being standard Egyptian practice) with ECP 203 allowable stresses and
-deflection limits imposed manually. Confirming the base code and how the ECP limits were applied is
-a one-line question for the author and worth stating explicitly in the paper's methods.
+*Note (method, confirmed):* RAM Concept has no ECP module, so the parametric study was run with
+**ACI 318 as the base code** (confirmed by the author, H. Kotb) and ECP 203 allowable stresses and
+deflection limits imposed manually as the governing serviceability criteria — standard Egyptian
+practice. The paper's methods section states this explicitly (§2).
 
 ## Verification status
 

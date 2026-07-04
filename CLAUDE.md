@@ -164,6 +164,17 @@ Resolved (3 Jul 2026): Sadek (2022) scope mined from `sadek/Sadek_2022_thesis_co
 (2–5 kN/m²), fcu 30/35/40, ECP 203-2007/2017, same uniform-X/banded-Y layout. Intro now contrasts
 this against our 6–10 m / 9-load-case / ECP 203-2020 / RAM / 675-case grid (complementary, not a repeat).
 
+Resolved (4 Jul 2026): ECP-edition vs software analysis of the ~12% Sadek-vs-Kotb overlap gap
+(see `paper/ecp-edition-comparison.md`, codes under `/codes`). Editions 2007/2017/2018/2020 compared
+directly: prestressed service stresses (Table 5-1/5-2) identical 2017=2018=2020; only the 2017
+deflection *formula* differs (incremental α1/α2 vs single-α) — but MOOT because **RAM Concept has no
+ECP module** (codes: ACI 318, EC2, BS8110, AS3600, CSA, IS). Hatem CONFIRMED he ran RAM on **ACI 318**
+base with ECP 203-2020 stresses/deflection limits applied manually (standard Egyptian practice; steel
+governed by SERVICE, ultimate satisfied w/o extra steel). So code≈0; the ~12% = ~6% software (RAM vs
+ADAPT, both ACI-based) + ~6% modeller. Paper §2 now states the ACI-base/ECP-limits method explicitly.
+Merge calibration (~0.895 factor) = software+modeller offset, well-founded. Hatem's reruns → 11–12 m
+extension anchors only (no code rerun — not feasible in RAM, and immaterial). No Sadek contact.
+
 Resolved (1 Jul 2026): Ghoneim & El-Mihilmy cited as 2023 (Hatem holds the 2023 hard copy);
 Christov & Petrova kept as the Weimar-repository-verified IKM 2000 record (Hatem's original
 PDF is lost); Hatem confirmed as Sciforum submitter/live presenter, session

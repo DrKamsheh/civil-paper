@@ -326,7 +326,12 @@ para(
     "Slab systems may be analysed by yield-line theory (Ingerslev, 1923), the equivalent frame method, the finite "
     "strip method (Cheung, 1976; Christov & Petrova, 2000) or the finite element method. The finite element method is "
     "adopted here, as implemented in the RAM Concept package, which couples a plate finite-element solver with "
-    "code-based PT design checks and supports the full workflow from geometry definition to shop drawings. Tendon "
+    "code-based PT design checks and supports the full workflow from geometry definition to shop drawings. Consistent "
+    "with standard Egyptian practice — RAM Concept implements ACI 318 among other international codes but not ECP 203 — "
+    "the models were run with ACI 318 as the analysis and ultimate-strength basis, while the prestressing-steel "
+    "quantity was governed by the ECP 203-2020 serviceability provisions (allowable concrete and tendon stresses and "
+    "deflection limits) imposed on every model; the ultimate limit state was satisfied without adding prestressing "
+    "steel, so the reported steel rates are set by, and reported to, the ECP 203-2020 service checks. Tendon "
     "design parameters follow accepted practice: the balanced share of dead load is kept within the customary 60–80% "
     "range (Aalami & Jurgens, 2003), and average precompression and tendon profiles (parabolic, with drape set by cover requirements) are "
     "selected accordingly.")
