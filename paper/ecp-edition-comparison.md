@@ -70,12 +70,18 @@ The code edition is **ruled out** as a source of the Sadek-vs-Kotb difference, f
 
 Bounding the ~12% difference in the 8–10 m overlap:
 
-- **≈ 6% — analysis software** (RAM Concept vs ADAPT Builder — two ACI-based engines differing in
-  meshing, tendon modelling and defaults), consistent with the in-house RAM-vs-ADAPT verification
-  (thesis Table 3.5, ~5–6% average, RAM lower);
-- **≈ 6% — modelling assumptions** (load-balancing ratio, tendon drape / effective prestress,
-  detailing, manual limit application);
-- **≈ 0% — code edition.**
+- **≈ 6% — analysis software (measured).** RAM Concept vs ADAPT Builder, from the in-house
+  RAM-vs-ADAPT verification (thesis Table 3.5, mean ADAPT/RAM ≈ 1.06, RAM lower). This isolates
+  *pure software* because it is the same modeller running both packages; note the sample is small
+  and noisy (6 bays, cell ratios 0.98–1.19), so ~6% is indicative, not precise.
+- **≈ 6% — residual (inferred, cause unconfirmed).** The part of the ~12% not explained by the
+  measured software term, with the code term ruled out. Because Table 3.5 is *same-modeller* RAM-vs-
+  ADAPT while the Sadek gap is *Kotb's RAM vs Sadek's ADAPT*, this residual bundles the
+  *different-modeller* effect (and any software-usage differences) and cannot be itemised without
+  Sadek's design settings — which are not available (author not reachable). Plausible *candidate*
+  mechanisms only: load-balancing ratio, tendon drape / effective prestress, detailing, and how the
+  ECP stress limits were applied. It is **not** established which of these, or in what proportion.
+- **≈ 0% — code edition** (see reasons 1–2 above).
 
 *Note (method, confirmed):* RAM Concept has no ECP module, so the parametric study was run with
 **ACI 318 as the base code** (confirmed by the author, H. Kotb) and ECP 203 allowable stresses and
