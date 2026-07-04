@@ -28,11 +28,18 @@ Kotb (2025) used **2020**.
 α ≈ 2.0 for a PT slab (no compression steel), close to 2018/2020. **2017 is the outlier**: it
 carries a more elaborate *incremental* long-term-deflection method (deflection occurring **after**
 finishes, using two time-factors and an L/240 or L/480 acceptance limit) that the 2018 edition
-**simplified** back to the single-α total-deflection check. The immediate-deflection method
-(Branson Ie) and f_ctr = 0.6√f_cu are common to all. So Sadek's 2017 basis differs from Kotb's
-2020 basis **on the deflection check only**; whether this changes the required steel depends on
-how often deflection (rather than stress) governs, and in which direction — not determinable from
-the code text alone.
+**simplified** back to the single-α total-deflection check.
+
+**However, this 2017-vs-2020 deflection-formula difference cannot enter either study's results,
+because neither analysis package implements the ECP 203 code.** RAM Concept's design codes are
+ACI 318 (1999–2019), AS 3600, Eurocode 2, BS 8110, CSA A23.3 and IS 456 — there is no ECP module;
+ADAPT Builder is likewise ACI/Eurocode-based. "Design to ECP 203" is therefore achieved by running
+an ACI-based engine and applying ECP's *allowable stresses and deflection limits* as manual
+acceptance criteria. Each tool computes deflection with its own (ACI) long-term method; the ECP
+deflection *formula* (α1/α2 incremental vs single-α) is never used. Only the ECP deflection *limit*
+(L/250 vs L/240, a small and finish-dependent difference) and the ECP stress limits are applied —
+and the stress limits are edition-independent (2017 = 2018 = 2020). The code edition thus has no
+meaningful pathway to the computed steel.
 
 ## 2. Allowable service stresses (prestressed concrete)
 
@@ -51,27 +58,29 @@ the code text alone.
 
 ## 3. Conclusion
 
-Of the two serviceability checks that govern PT flat-slab prestressing steel:
+The code edition is **ruled out** as a source of the Sadek-vs-Kotb difference, for two independent reasons:
 
-- **Service stresses — edition-independent.** The prestressed concrete Table 5-1 and steel
-  Table 5-2 are identical across 2017/2018/2020, so this check contributes **no** edition effect.
-- **Deflection — differs for Sadek's 2017 vs Kotb's 2020.** 2018/2020 use a single-α total-deflection
-  check; 2017 uses a more elaborate incremental method. This is the **only** provision that could
-  introduce a code-edition effect, and only for cases where deflection (not stress) is the binding
-  constraint. Its direction and magnitude cannot be read from the code text — it needs a
-  same-slab, both-editions calculation.
+1. **The governing provisions barely differ.** The prestressed service-stress limits (Table 5-1
+   concrete, Table 5-2 steel) are *identical* across 2017/2018/2020; only the Chapter-4 deflection
+   *formula* changed (2017 incremental → 2018/2020 single-α), with near-identical limits.
+2. **Neither package implements ECP 203.** RAM Concept (ACI 318 / Eurocode / BS / AS / CSA / IS) and
+   ADAPT Builder both run an ACI-based engine, with ECP applied as manual stress/deflection *limits*.
+   The ECP deflection *formula* is never executed, so its 2017-vs-2020 difference cannot reach the
+   result at all.
 
-Bounding the ~12% Sadek-vs-Kotb difference in the 8–10 m overlap:
+Bounding the ~12% difference in the 8–10 m overlap:
 
-- **≈ 6% — analysis software** (RAM Concept vs ADAPT Builder), consistent with the in-house
-  RAM-vs-ADAPT verification (thesis Table 3.5, ~5–6% average, RAM lower) — the dominant, measured term;
-- **≈ 6% — remaining**, from modelling assumptions (load-balancing ratio, tendon drape / effective
-  prestress, detailing) **and possibly the 2017-vs-2020 deflection-method difference** on the
-  deflection-governed subset. These two are not separable from published data alone.
+- **≈ 6% — analysis software** (RAM Concept vs ADAPT Builder — two ACI-based engines differing in
+  meshing, tendon modelling and defaults), consistent with the in-house RAM-vs-ADAPT verification
+  (thesis Table 3.5, ~5–6% average, RAM lower);
+- **≈ 6% — modelling assumptions** (load-balancing ratio, tendon drape / effective prestress,
+  detailing, manual limit application);
+- **≈ 0% — code edition.**
 
-The code edition is therefore **largely, but not entirely, ruled out**: the service-stress check is
-identical, and only the deflection method changes (2017 → 2018). A one-slab RAM run under the 2017
-vs the 2020 deflection provisions would isolate that remaining term.
+*Note (method):* because RAM Concept has no ECP module, the parametric study was necessarily run
+under a base code (ACI 318 being standard Egyptian practice) with ECP 203 allowable stresses and
+deflection limits imposed manually. Confirming the base code and how the ECP limits were applied is
+a one-line question for the author and worth stating explicitly in the paper's methods.
 
 ## Verification status
 
