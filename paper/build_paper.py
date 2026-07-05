@@ -289,7 +289,11 @@ para(
     "complementary rather than a repeat: it targets the shorter and mid-range 6.0–10.0 m bays common in Egyptian "
     "residential and commercial floors, resolves dead and live load on a full 3 × 3 factorial (nine load cases, "
     "2.0–4.0 kN/m² each), recalibrates to the current ECP 203-2020 in RAM Concept, and releases the resulting "
-    "675-case grid through an open estimator.")
+    "675-case grid through an open estimator. The change of code edition is not itself a source of numerical "
+    "difference from that earlier work: the ECP 203 prestressed service-stress limits that govern the steel "
+    "quantity are unchanged across the 2017–2020 editions, and neither analysis package applies the code's "
+    "deflection formula directly, so differences reflect the analysis software and modelling assumptions rather "
+    "than the code edition.")
 para(
     "More recent work approaches the quantity question from two directions, neither of which yields a precomputed "
     "design aid. Per-project optimisation tools minimise tendon quantity or cost — Yousif and Saka (2021) embedded "
