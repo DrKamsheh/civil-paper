@@ -481,8 +481,9 @@ para(
     "steel. The prestressing quantity is therefore governed mainly by the service-level stress check on the unfactored "
     "total load (dead plus live), with only a small residual sensitivity to the dead/live split that reflects their "
     "different ultimate load factors. "
-    "Increasing concrete compressive strength reduced the steel demand, but with diminishing returns compared "
-    "with span and load adjustments; the 40 MPa family (Fig. 8, Appendix) is only modestly displaced from its 30 MPa "
+    "Increasing concrete compressive strength reduced the steel demand, but only modestly relative to span and load "
+    "adjustments and at a roughly constant rate per 5 MPa (no diminishing per-step return); the 40 MPa family "
+    "(Fig. 8, Appendix) is only modestly displaced from its 30 MPa "
     "counterpart in Fig. 5 (about 8% lower on average). For span aspect ratios Z = x/y below unity (Z < 1, i.e., Y is the longer span), "
     "the steel quantity is governed by the banded tendons along the Y-direction, whereas for Z above unity the uniform "
     "tendons in the X-direction govern, in "
@@ -552,8 +553,8 @@ for c in [
     "the prestressing steel requirement; dead and live load enter with nearly equal effect (a small systematic "
     "residual, at most 3.2%, slightly favours dead-heavy loading owing to their different load factors), so it is "
     "essentially their sum that must be estimated accurately.",
-    "Increasing concrete compressive strength reduces steel demand only marginally and with diminishing returns; it "
-    "is not an effective substitute for span and load optimisation.",
+    "Increasing concrete compressive strength reduces steel demand only marginally (about 8% across 30–40 MPa, at a "
+    "roughly constant rate per 5 MPa); it is a weak lever and not an effective substitute for span and load optimisation.",
     "For span aspect ratios below unity the banded Y-direction tendons govern the steel quantity, while for ratios "
     "above unity the uniform X-direction tendons govern, reflecting the tendon demand over interior columns.",
     "Load cases with interchanged dead and live loads yield nearly identical prestressing steel rates (within about "
