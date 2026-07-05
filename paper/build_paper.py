@@ -270,7 +270,10 @@ para(
     "Précontrainte, 1980; Post-Tensioning Institute, 2006), but no primary design aids are calibrated to the Egyptian "
     "Code of Practice ECP 203-2020 (Egyptian Code of Practice Committee 203, 2020). In Egyptian practice this gap "
     "forces designers into iterative finite-element cycles for every candidate geometry, which is time-consuming for "
-    "feasibility and cost studies.")
+    "feasibility and cost studies. This paper closes that gap directly: it develops the first design aids calibrated to "
+    "the current ECP 203-2020 for two-way PT flat slabs and pairs them with an openly released dataset and estimation "
+    "tool, so that efficient span lengths and the required prestressing steel can be read off at the feasibility stage "
+    "without project-specific modelling.")
 para(
     "Several studies have examined PT flat slabs numerically. Hufnagel and Kang (2012) assessed secondary (hyperstatic) "
     "effects in post-tensioned flat plates; Sancheti et al. (2014) predicted deflections of PT slabs at the conceptual "
@@ -317,6 +320,19 @@ para(
     "live load, and concrete compressive strength, enabling rapid span selection, steel quantity estimation and cost "
     "analysis. The numerical procedure is first validated against published scale-model test measurements before the "
     "parametric study is executed.")
+para("The specific contributions of this study are:")
+for c in [
+    "a numerical modelling procedure for two-way PT flat slabs to ECP 203-2020, validated against published "
+    "one-half-scale test measurements of a post-tensioned flat plate (Section 3);",
+    "a full-factorial parametric study of 675 design cases — spans of 6.0–10.0 m in both directions, nine dead/live "
+    "load combinations and three concrete compressive strengths (Section 4);",
+    "primary design aid curves, supported by a reproducible regression analysis, relating span, load and concrete "
+    "strength to the required prestressing steel rate and a preliminary slab thickness (Section 5); and",
+    "an openly released, machine-readable dataset of all 675 cases with an accompanying open-source estimator and a "
+    "dependency-free web calculator (Appendix A, Appendix B).",
+]:
+    p = doc.add_paragraph(c, style="List Bullet")
+    for r in p.runs: r.font.size = Pt(10)
 
 # ---------- 2. Design provisions ----------
 heading("2", "DESIGN PROVISIONS AND ANALYSIS APPROACH")
