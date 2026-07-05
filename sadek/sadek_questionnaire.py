@@ -97,17 +97,30 @@ class Form:
             self.c.setFillColor(INK)
             self.y -= 3
 
-    def _label(self, tag, text, w=CONTENT_W):
+    def _label(self, tag, text, w=CONTENT_W, hint=None):
         self.c.setFont(FONT_B, 9.3)
         self.c.setFillColor(INK)
         self.c.drawString(LM, self.y, tag)
         self.c.setFont(FONT, 9.3)
         lines = simpleSplit(text, FONT, 9.3, w - 26)
         self.c.drawString(LM + 26, self.y, lines[0])
+        last = lines[-1]
         self.y -= 12
         for ln in lines[1:]:
             self.c.drawString(LM + 26, self.y, ln)
             self.y -= 12
+        if hint:
+            # draw the hint in muted italic just after the last prompt line
+            lx = LM + 26 + self.c.stringWidth(last, FONT, 9.3) + 8
+            hy = self.y + 12
+            if lx + self.c.stringWidth(hint, FONT_I, 8.4) > PAGE_W - RM:
+                lx = LM + 26
+                self.y -= 11
+                hy = self.y + 12
+            self.c.setFont(FONT_I, 8.4)
+            self.c.setFillColor(MUTE)
+            self.c.drawString(lx, hy, hint)
+            self.c.setFillColor(INK)
 
     def text_field(self, tag, prompt, name, lines=1, unit=None):
         fh = 15 * lines
@@ -145,7 +158,7 @@ class Form:
     def radio(self, tag, prompt, name, options):
         # measure wrapping
         self._need(30)
-        self._label(tag, prompt)
+        self._label(tag, prompt, hint="(select one)")
         self.y -= 4
         size = 11
         x = LM + 26
@@ -163,6 +176,31 @@ class Form:
                           buttonStyle="circle", shape="circle", fieldFlags="radio",
                           borderWidth=0.7, borderColor=FIELD_BORDER, fillColor=FIELD_BG,
                           tooltip=f"{prompt} — {opt}", forceBorder=True)
+            self.c.setFillColor(INK)
+            self.c.drawString(x + size + 5, self.y - size + 3, opt)
+            x += need
+        self.y -= row_h + 6
+
+    def checkbox_group(self, tag, prompt, name, options):
+        """Multi-select: each option is an independent checkbox field."""
+        self._need(30)
+        self._label(tag, prompt, hint="(select all that apply)")
+        self.y -= 4
+        size = 11
+        x = LM + 26
+        row_h = 18
+        self.c.setFont(FONT, 9)
+        for i, opt in enumerate(options):
+            tw = self.c.stringWidth(opt, FONT, 9)
+            need = size + 5 + tw + 16
+            if x + need > PAGE_W - RM:
+                x = LM + 26
+                self.y -= row_h
+                self._need(row_h + 4)
+            self.af.checkbox(name=f"{name}_{i}", checked=False, x=x, y=self.y - size + 1,
+                             size=size, buttonStyle="check", shape="square",
+                             borderWidth=0.7, borderColor=FIELD_BORDER, fillColor=FIELD_BG,
+                             tooltip=f"{prompt} — {opt}", forceBorder=True)
             self.c.setFillColor(INK)
             self.c.drawString(x + size + 5, self.y - size + 3, opt)
             x += need
@@ -251,14 +289,14 @@ def build():
     f.section("G", "Overlap data and collaboration")
     f.radio("G1", "Can you share your per-case results at 8, 9 and 10 m (the overlap band)?",
             "g1_share", ["Yes — will send", "Yes — on request", "Prefer to discuss first", "No"])
-    f.radio("G2", "Preferred attribution in our paper", "g2_attrib",
-            ["Citation only", "Acknowledgement", "Discuss co-authorship"])
+    f.checkbox_group("G2", "Preferred attribution in our paper", "g2_attrib",
+                     ["Citation only", "Acknowledgement", "Discuss co-authorship"])
     f.text_field("G3", "In your view, the most likely reason ADAPT rates might differ from a "
-                       "RAM-Concept ACI-base model:", "g3_reason", lines=3)
+                       "RAM-Concept ACI-base model:", "g3_reason", lines=5)
     f.text_field("G4", "Any correction or erratum to your published tables you are aware of:",
-                 "g4_errata", lines=2)
+                 "g4_errata", lines=4)
     f.text_field("G6", "Anything else that would help us interpret or reproduce your results:",
-                 "g6_notes", lines=4)
+                 "g6_notes", lines=6)
     f.text_row("G7", "Contact",
                [("Best email", "g7_email"), ("Date", "g7_date")])
 
