@@ -213,7 +213,7 @@ authors.alignment = 1
 cells = authors.rows[0].cells
 for cell, (nm, aff, mail) in zip(cells, [
     ("Hatem Mohamed Kotb Abdu Elsayed", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "Hat3m96@gmail.com"),
-    ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "[email TBD]"),
+    ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "habdalla5@eng.cu.edu.eg"),
     ("Rashad Kamsheh", "Independent Researcher", "rashad.kamsheh@outlook.com"),
 ]):
     ps = cell.paragraphs[0]; ps.alignment = WD_ALIGN_PARAGRAPH.CENTER

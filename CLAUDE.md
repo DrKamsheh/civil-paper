@@ -138,7 +138,7 @@ visible number won't auto-update — do a final pass at submission. To extend, e
 
 ## Open items (authors)
 
-- Prof. Abdallah's email in the author block ([email TBD]).
+- ~~Prof. Abdallah's email in the author block~~ RESOLVED: habdalla5@eng.cu.edu.eg.
 - **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
   "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;
