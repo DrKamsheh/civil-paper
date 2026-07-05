@@ -32,9 +32,10 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 - **Never edit the .docx directly.** Edit `build_paper.py` (or `references.json`), then
   `python3 paper/build_paper.py`. One change → rebuild → verify → commit → push to main.
 - **Always send the fresh .docx to the user** (SendUserFile) after every rebuild.
-- LibreOffice in this container cannot convert docx→PDF (broken install). The final
-  double-column layout, table bounds, and glyphs (², ×, −, en-dashes) must be proofed
-  by the user in Word — remind them when layout-affecting changes are made.
+- LibreOffice in this container cannot convert docx→PDF (broken install), so the
+  double-column layout can't be previewed here. The user proofs final layout, table
+  bounds, and glyphs (², ×, −, en-dashes) in Word themselves — do NOT add "proof in
+  Word" reminders to replies (user directive, 5 Jul 2026); just send the fresh .docx.
 
 ## Hyperlinks in the paper (.docx)
 
