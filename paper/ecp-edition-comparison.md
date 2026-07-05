@@ -31,11 +31,16 @@ finishes, using two time-factors and an L/240 or L/480 acceptance limit) that th
 **simplified** back to the single-α total-deflection check.
 
 **However, this 2017-vs-2020 deflection-formula difference cannot enter either study's results,
-because neither analysis package implements the ECP 203 code.** RAM Concept's design codes are
-ACI 318 (1999–2019), AS 3600, Eurocode 2, BS 8110, CSA A23.3 and IS 456 — there is no ECP module;
-ADAPT Builder is likewise ACI/Eurocode-based. "Design to ECP 203" is therefore achieved by running
-an ACI-based engine and applying ECP's *allowable stresses and deflection limits* as manual
-acceptance criteria. Each tool computes deflection with its own (ACI) long-term method; the ECP
+because neither analysis package runs the ECP 203 code natively.** RAM Concept's design codes are
+ACI 318 (1999–2019), AS 3600, Eurocode 2, BS 8110, CSA A23.3 and IS 456 — there is no ECP module
+(confirmed by the author, H. Kotb, who ran ACI 318 as the base with ECP limits applied manually).
+ADAPT Builder is likewise ACI/Eurocode-based, and Sadek's own methodology confirms the same
+manual-overlay workflow rather than a native ECP module: §4.5.1 selects a *design code* (for its
+strength-reduction factors) from the software's built-in list, then §4.5.3 requires the designer to
+**calculate** the allowable compressive and tensile concrete stresses at transfer and service and
+input them — a step that would be automatic if an ECP module existed. "Design to ECP 203" is
+therefore achieved in both studies by running a built-in base code and applying ECP's *allowable
+stresses and deflection limits* as manually-computed acceptance criteria. Each tool computes deflection with its own (ACI) long-term method; the ECP
 deflection *formula* (α1/α2 incremental vs single-α) is never used. Only the ECP deflection *limit*
 (L/250 vs L/240, a small and finish-dependent difference) and the ECP stress limits are applied —
 and the stress limits are edition-independent (2017 = 2018 = 2020). The code edition thus has no
@@ -63,10 +68,11 @@ The code edition is **ruled out** as a source of the Sadek-vs-Kotb difference, f
 1. **The governing provisions barely differ.** The prestressed service-stress limits (Table 5-1
    concrete, Table 5-2 steel) are *identical* across 2017/2018/2020; only the Chapter-4 deflection
    *formula* changed (2017 incremental → 2018/2020 single-α), with near-identical limits.
-2. **Neither package implements ECP 203.** RAM Concept (ACI 318 / Eurocode / BS / AS / CSA / IS) and
-   ADAPT Builder both run an ACI-based engine, with ECP applied as manual stress/deflection *limits*.
-   The ECP deflection *formula* is never executed, so its 2017-vs-2020 difference cannot reach the
-   result at all.
+2. **Neither package runs ECP 203 natively.** RAM Concept (ACI 318 / Eurocode / BS / AS / CSA / IS,
+   confirmed ACI base by H. Kotb) and ADAPT Builder (ACI / Eurocode / AS 3600; Sadek §4.5.1/§4.5.3
+   describe selecting a built-in base code and *manually calculating* the allowable stresses) both
+   run a non-ECP engine, with ECP applied as manual stress/deflection *limits*. The ECP deflection
+   *formula* is never executed, so its 2017-vs-2020 difference cannot reach the result at all.
 
 Bounding the ~12% difference in the 8–10 m overlap:
 
@@ -94,6 +100,10 @@ practice. The paper's methods section states this explicitly (§2).
   2018 §4-3-1-1 (ξ factors, Fig 4-31, Eq 4-70) and §5-3-2; 2017 §4-3-1-1 (Eqs 4-76–4-80 incremental
   method, α1/α2, L/240, span/depth table, modifier 0.40+f_y/700), Table 5-1 and Table 5-2 (both =
   2020); 2007 §4-3-1-1-2 / Eq 4-62, Eq 4-61-b, Eqs 4-63, and the chapter outline (no PT chapter).
+- **From Sadek (2022) directly:** ADAPT does not run ECP natively — §4.5.1 selects a built-in
+  design code for its strength-reduction factors and §4.5.3 requires the designer to *calculate*
+  the allowable transfer/service stresses and input them (a manual overlay, not an ECP module).
+  Sadek does not name which base code he selected.
 - **Inferred (strong):** 2018 Table 5-1 numeric values = 2020 (identical structure, figures and
   equation numbering); Sadek's prestressed provisions followed the 2017 edition (the edition he cites
   that first contains the PT chapter).
