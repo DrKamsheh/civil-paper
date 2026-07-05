@@ -155,6 +155,20 @@ class Form:
             x += fw + gap
         self.y -= 34
 
+    def dropdown(self, tag, prompt, name, options):
+        """Single-select as a dropdown — inherently one value, so it works
+        identically in every PDF reader (no radio mutual-exclusion quirks)."""
+        self._need(34)
+        self._label(tag, prompt)
+        self.y -= 2
+        fh = 16
+        ph = "-- select --"   # placeholder default (reportlab needs a truthy value; ASCII only)
+        self.af.choice(name=name, value=ph, options=[ph] + list(options),
+                       x=LM + 26, y=self.y - fh + 2, width=CONTENT_W - 26, height=fh,
+                       borderWidth=0.6, borderColor=FIELD_BORDER, fillColor=FIELD_BG,
+                       fontSize=9.5, fieldFlags="combo", forceBorder=True, tooltip=prompt)
+        self.y -= fh + 8
+
     def radio(self, tag, prompt, name, options):
         # measure wrapping
         self._need(30)
@@ -229,20 +243,21 @@ def build():
 
     f.section("A", "Software and code basis")
     f.text_field("A1", "ADAPT-Builder version used (e.g. Builder 2015 / 2017)", "a1_version")
-    f.radio("A2", "Base design code selected inside ADAPT's design settings",
-            "a2_basecode", ["ACI 318", "Eurocode 2", "BS 8110", "AS 3600", "Other"])
-    f.text_field("A2b", "If ACI 318 or Other, state the exact edition/year", "a2_edition")
-    f.radio("A3", "ECP 203 edition whose allowable stresses you applied",
-            "a3_ecp", ["2007", "2017", "Both", "Other"])
-    f.radio("A4", "Did ultimate strength (ULS) ever require steel beyond the serviceability need?",
-            "a4_uls", ["No — service governed", "Yes, occasionally", "Yes, often"])
+    f.dropdown("A2", "Base design code selected inside ADAPT's design settings",
+               "a2_basecode", ["ACI 318", "Eurocode 2", "BS 8110", "AS 3600", "Other"])
+    f.text_field("A2b", "If ACI 318 or Other above, state the exact edition/year", "a2_edition")
+    f.dropdown("A3", "ECP 203 edition whose allowable stresses you applied",
+               "a3_ecp", ["2007", "2017", "Both", "Other"])
+    f.text_field("A3b", "If Other above, please specify", "a3_other")
+    f.dropdown("A4", "Did ultimate strength (ULS) ever require steel beyond the serviceability need?",
+               "a4_uls", ["No, service governed", "Yes, occasionally", "Yes, often"])
 
     f.section("B", "Materials and tendon properties")
     f.text_row("B1", "Concrete unit weight and strand strength",
                [("Unit weight (kN/m³)", "b1_unitwt"), ("Strand f_pu (MPa)", "b1_fpu")])
     f.text_row("B2", "Strand geometry and mild-steel grade",
                [("Strand area (mm²)", "b2_area"), ("Rebar f_y (MPa)", "b2_fy")])
-    f.radio("B3", "Tendon system", "b3_system", ["Bonded", "Unbonded"])
+    f.dropdown("B3", "Tendon system", "b3_system", ["Bonded", "Unbonded"])
     f.text_field("B4", "Jacking stress applied, as a fraction of f_pu (e.g. 0.80) or in MPa",
                  "b4_jacking")
 
@@ -254,8 +269,8 @@ def build():
                  "c2_cgs", unit="mm")
     f.text_row("C3", "Prestress losses assumed",
                [("Total long-term loss (%)", "c3_loss")])
-    f.radio("C4", "How were losses determined?", "c4_lossbasis",
-            ["Lump-sum %", "Detailed (friction, wobble, anchorage, creep, shrinkage, relaxation)"])
+    f.dropdown("C4", "How were losses determined?", "c4_lossbasis",
+               ["Lump-sum %", "Detailed (friction, wobble, anchorage, creep, shrinkage, relaxation)"])
 
     f.section("D", "Allowable stresses you entered",
               "ADAPT does not run ECP natively, so these limits are computed by the designer and typed in. "
@@ -274,21 +289,22 @@ def build():
     f.text_row("E2", "Slab thickness adopted at each overlap span",
                [("8 m (mm)", "e2_t8"), ("9 m (mm)", "e2_t9"), ("10 m (mm)", "e2_t10")])
     f.text_field("E3", "Span-to-depth ratio rule used to set thickness", "e3_spandepth")
-    f.radio("E4", "Drop panels or column capitals used?", "e4_drops",
-            ["None (flat plate)", "Drop panels", "Column capitals"])
+    f.dropdown("E4", "Drop panels or column capitals used?", "e4_drops",
+               ["None (flat plate)", "Drop panels", "Column capitals"])
 
     f.section("F", "Definition of the reported steel rate",
               "So a 'difference' is real physics, not a definitions mismatch with our kg/m².")
-    f.radio("F1", "Your reported rate (kg/m²) counts", "f1_counts",
-            ["Prestressing steel only", "PT + minimum mild steel", "Total reinforcement"])
-    f.radio("F2", "Area basis for the kg/m²", "f2_area",
-            ["Gross panel area (span × span)", "Other"])
-    f.radio("F3", "Does it include anchorage / dead-end / wastage allowance?", "f3_anchor",
-            ["Yes", "No", "Not sure"])
+    f.dropdown("F1", "Your reported rate (kg/m²) counts", "f1_counts",
+               ["Prestressing steel only", "PT + minimum mild steel", "Total reinforcement"])
+    f.dropdown("F2", "Area basis for the kg/m²", "f2_area",
+               ["Gross panel area (span x span)", "Other"])
+    f.text_field("F2b", "If Other above, please specify", "f2_other")
+    f.dropdown("F3", "Does it include anchorage / dead-end / wastage allowance?", "f3_anchor",
+               ["Yes", "No", "Not sure"])
 
     f.section("G", "Overlap data and collaboration")
-    f.radio("G1", "Can you share your per-case results at 8, 9 and 10 m (the overlap band)?",
-            "g1_share", ["Yes — will send", "Yes — on request", "Prefer to discuss first", "No"])
+    f.dropdown("G1", "Can you share your per-case results at 8, 9 and 10 m (the overlap band)?",
+               "g1_share", ["Yes, will send", "Yes, on request", "Prefer to discuss first", "No"])
     f.checkbox_group("G2", "Preferred attribution in our paper", "g2_attrib",
                      ["Citation only", "Acknowledgement", "Discuss co-authorship"])
     f.text_field("G3", "In your view, the most likely reason ADAPT rates might differ from a "
