@@ -284,15 +284,13 @@ def build():
     f.section("G", "Overlap data and collaboration")
     f.radio("G1", "Can you share your per-case results at 8, 9 and 10 m (the overlap band)?",
             ["Yes, will send", "Yes, on request", "Prefer to discuss first", "No"], "g1_share")
-    f.checkboxes("G2", "Preferred attribution in our paper",
-                 ["Citation only", "Acknowledgement", "Discuss co-authorship"], "g2_attrib")
-    f.field("G3", "In your view, the most likely reason ADAPT rates might differ from a "
+    f.field("G2", "In your view, the most likely reason ADAPT rates might differ from a "
                   "RAM-Concept ACI-base model:", "g3_reason", lines=5)
-    f.field("G4", "Any correction or erratum to your published tables you are aware of:",
+    f.field("G3", "Any correction or erratum to your published tables you are aware of:",
             "g4_errata", lines=4)
-    f.field("G5", "Anything else that would help us interpret or reproduce your results:",
+    f.field("G4", "Anything else that would help us interpret or reproduce your results:",
             "g5_notes", lines=6)
-    f.row("G6", "Contact", [("Best email", "g6_email"), ("Date", "g6_date")])
+    f.row("G5", "Contact", [("Best email", "g6_email"), ("Date", "g6_date")])
 
     f.save()
     _set_need_appearances(OUT)
