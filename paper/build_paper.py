@@ -485,9 +485,58 @@ para(
     "varied from 6.0 to 10.0 m under all nine load combinations. The curves allow a designer to read off, for a "
     "candidate bay size and loading, the expected prestressing steel quantity and thus to compare floor-system options "
     "and run cost analyses without building a finite-element model.")
+para(
+    "Intermediate cases are read by linear interpolation between adjacent curves, and the grid spacing is fine enough "
+    "for this to be reliable: in a leave-one-out check, every interior grid value was removed and re-predicted from "
+    "its two axis neighbours — a deliberately conservative test, since it interpolates across twice the actual grid "
+    "step. Re-predicting across the load axes recovered the held-out values with a median error of 0.9% (maximum "
+    "5.8%), and across the concrete-strength axis with a median of 0.7% (maximum 3.5%). Across the span axes the "
+    "median error is 3.0% with 95% of cases within 15% (worst 21%); the larger span-axis errors concentrate where a "
+    "curve changes direction near its minimum (Section 5.3), so interpolated values close to a visible kink should "
+    "be treated as feasibility-grade, while mid-segment interpolation is accurate to a few percent. Table 3 "
+    "summarises the domain within which the curves — and every derived product of this study — are valid.")
 figure(FIG("fig_curves_X6_fcu30.png"), 3.1, "Fig. 4. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 6.0 m; panels by superimposed dead load (SDL), curves by live load (LL). Plotted from the parametric results.")
 figure(FIG("fig_curves_X8_fcu30.png"), 3.1, "Fig. 5. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 8.0 m; panels by SDL, curves by LL.")
 figure(FIG("fig_curves_X10_fcu30.png"), 3.1, "Fig. 6. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 10.0 m; panels by SDL, curves by LL.")
+
+# Table 3 — applicability domain of the design aids
+caption("TABLE 3. Applicability domain of the design aids (outside it, a project-specific analysis is required).")
+t3 = [
+    ("Spans X and Y", "6.0–10.0 m each (regular column grid)"),
+    ("Superimposed dead load", "2.0–4.0 kN/m²"),
+    ("Live load", "2.0–4.0 kN/m²"),
+    ("Concrete strength fcu", "30–40 MPa"),
+    ("Loading", "gravity only (no seismic or wind effects)"),
+    ("Tendon arrangement", "uniform in X, banded in Y"),
+    ("Slab system", "flat plate, no drop panels or capitals; thickness per Table 2"),
+    ("Design basis", "ECP 203-2020 allowable stresses and deflection, service-governed"),
+]
+tab3 = doc.add_table(rows=1, cols=2)
+tab3.style = "Light Grid Accent 1"
+for c, txt in zip(tab3.rows[0].cells, ["Parameter", "Valid domain"]):
+    c.paragraphs[0].add_run(txt).bold = True
+for k, v in t3:
+    cells_ = tab3.add_row().cells
+    cells_[0].paragraphs[0].add_run(k)
+    cells_[1].paragraphs[0].add_run(v)
+COL_W3 = [1.35, 2.05]
+tab3.autofit = False
+tblPr3 = tab3._tbl.tblPr
+layout3 = OxmlElement("w:tblLayout"); layout3.set(qn("w:type"), "fixed"); tblPr3.append(layout3)
+mar3 = OxmlElement("w:tblCellMar")
+for side in ("left", "right"):
+    el = OxmlElement(f"w:{side}"); el.set(qn("w:w"), "40"); el.set(qn("w:type"), "dxa"); mar3.append(el)
+tblPr3.append(mar3)
+tblW3 = OxmlElement("w:tblW"); tblW3.set(qn("w:w"), str(int(sum(COL_W3) * 1440))); tblW3.set(qn("w:type"), "dxa")
+tblPr3.append(tblW3)
+for rw in tab3.rows:
+    for c, w in zip(rw.cells, COL_W3):
+        c.width = Inches(w)
+    for c in rw.cells:
+        for p in c.paragraphs:
+            for r in p.runs:
+                r.font.size = Pt(8)
+
 subheading("5.2", "Parameter effects")
 para(
     "Span in the banded (Y) direction and the total superimposed load emerged as the primary determinants of the "
@@ -499,7 +548,7 @@ para(
     "different ultimate load factors. "
     "Increasing concrete compressive strength reduced the steel demand, but only modestly relative to span and load "
     "adjustments and at a roughly constant rate per 5 MPa (no diminishing per-step return); the 40 MPa family "
-    "(Fig. 8, Appendix) is only modestly displaced from its 30 MPa "
+    "(Fig. 10, Appendix) is only modestly displaced from its 30 MPa "
     "counterpart in Fig. 5 (about 8% lower on average). For span aspect ratios Z = x/y below unity (Z < 1, i.e., Y is the longer span), "
     "the steel quantity is governed by the banded tendons along the Y-direction, whereas for Z above unity the uniform "
     "tendons in the X-direction govern, in "
@@ -511,11 +560,18 @@ para(
     "single orientation is universally optimal on steel quantity alone. Figure 7 shows the absolute banded-steel "
     "quantity increasing with the banded (Y) span for X = 9.0 m. Averaged over the studied cases, each additional "
     "1 kN/m² of superimposed load raised the post-tensioning steel rate by roughly 0.5–0.7 kg/m² (about 10–15% of the "
-    "rate), the sensitivity growing with the fixed span (Section 5.3).")
+    "rate), the sensitivity growing with the fixed span (Section 5.3). Figure 8 condenses these sensitivities into a "
+    "single whole-grid comparison: for each parameter, the change in the mean steel rate as that parameter sweeps its "
+    "full studied range while averaging over all other cases (an analysis-of-variance main effect, robust to the "
+    "non-monotonic span curves). The total superimposed load leads (2.67 kg/m² over its 4.0–8.0 kN/m² range), the two "
+    "spans follow (1.87 and 1.56 kg/m² over 6.0–10.0 m), the dead and live components are individually "
+    "interchangeable (1.33 and 1.34 kg/m²), and concrete strength trails far behind (0.39 kg/m² over 30–40 MPa).")
 figure(FIG("fig_5_22_banded_X9.png"), 3.1, "Fig. 7. Total banded prestressing steel (absolute mass, kg) in the "
     "Y-direction, fcu = 40 MPa, X = 9.0 m, Y varied. This orientation comparison is shown as total mass rather than "
     "the kg/m² rate of Figs 4–6 because it isolates the absolute steel used by the banded tendons alone; here 'D' "
     "denotes the superimposed dead load (SDL).")
+figure(FIG("fig_tornado.png"), 3.1, "Fig. 8. Whole-grid main effects: change in mean prestressing steel rate as each "
+    "parameter sweeps its studied range, averaged over all other cases (675 design cases).")
 subheading("5.3", "Statistical analysis")
 para(
     "To quantify the parametric trends, a set of statistics was computed directly from the 675-case grid: a multiple "
@@ -543,11 +599,35 @@ para(
     "at X = 10.0 m the thickness is constant at 230 mm, so there the aspect-ratio effect acts alone. A single linear "
     "span term cannot represent this behaviour, so although the multiple regression captures the aggregate variance "
     "(mainly through the load level and the broad upward span trend), the shape of each curve is reproduced only by "
-    "interpolation over the grid. Following recommended practice for reporting data-driven models in structural "
-    "engineering (Naser & Alavi, 2021), these statistics are presented as descriptive support for the parametric "
-    "trends; the delivered predictive artifact is the interpolated curve family exposed through the software tool "
-    "(Appendix), which reproduces the non-linear curves directly, and whose multi-metric validation against held-out "
-    "design cases is identified as future work.")
+    "interpolation over the grid.")
+para(
+    "Much of the non-monotonicity disappears, however, when the spans are re-expressed as the governing (longer) and "
+    "shorter span rather than the fixed X and Y directions, because the direction that governs switches at the square "
+    "bay (Section 5.2). In these variables a single screening equation captures the whole grid:")
+para(
+    "q = −6.75 + 0.538·Lmax + 0.0882·Lmax² + 1.056·Lmin + 0.168·Lmin² − 0.303·Lmax·Lmin "
+    "+ (0.496 + 0.0195·Lmax)·w − 0.0388·fcu",
+    italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=6)
+para(
+    "where q is the steel rate (kg/m²), Lmax and Lmin are the longer and shorter spans (m), w is the total "
+    "superimposed load, dead plus live (kN/m²), and fcu is the cube strength (MPa). Fitted to all 675 cases the "
+    "equation gives R² = 0.968 with every term significant (p < 0.01); it reproduces the grid with a median absolute "
+    "error of 2.6% and 95% of cases within 12% (worst 19.7%, at the strongly rectangular X = 6.0 m corners). Because "
+    "it depends only on the longer and shorter span, the equation is orientation-symmetric — consistent with the "
+    "minor (≈1.5%) orientation effect of Section 5.2 — and it is offered strictly as a screening aid: the curves, "
+    "tables and software remain the authoritative values. Figure 9 provides the same service graphically: exact "
+    "contours of the steel rate over the span plane at the reference case (SDL = LL = 3.0 kN/m², fcu = 35 MPa) with "
+    "the regression-derived load and strength corrections printed beneath; chart plus corrections reproduce the full "
+    "grid with a median error of 1.6% (95% of cases within 8.1%). Following recommended practice for reporting "
+    "data-driven models in structural engineering (Naser & Alavi, 2021), these statistics are presented as "
+    "descriptive support for the parametric trends; the delivered predictive artifact is the interpolated curve "
+    "family exposed through the software tool (Appendix), which reproduces the non-linear curves directly, whose "
+    "within-grid interpolation accuracy is quantified by the leave-one-out check of Section 5.1, and whose "
+    "multi-metric validation against independent project data remains future work.")
+figure(FIG("fig_design_chart.png"), 3.1, "Fig. 9. One-page graphical estimator: contours of the prestressing steel "
+    "rate over the span plane at the reference case (SDL = LL = 3.0 kN/m², fcu = 35 MPa; dots mark the computed grid), "
+    "with linear corrections for load and concrete strength. Chart plus corrections reproduce the full 675-case grid "
+    "with a median error of 1.6%.")
 subheading("5.4", "Worked application")
 para(
     "To illustrate the intended use of the curves, an existing hospital project that had already been fully designed "
@@ -579,6 +659,11 @@ for c in [
     "steel rate (about 1.5% on average across the rectangular bays), so it is not a primary lever for reducing "
     "prestressing quantity and is better decided on deflection and constructability grounds at the detailed-design "
     "stage.",
+    "Re-expressed in the governing (longer) and shorter span, the whole grid is captured by a single screening "
+    "equation (R² = 0.97, median error 2.6%) and an equivalent one-page design chart with load and strength "
+    "corrections (median error 1.6%); a leave-one-out check further verifies that interpolating between the tabulated "
+    "grid points is reliable (median error 1.5% overall, larger only near the curve minima). The curves, tables and "
+    "software remain the authoritative values.",
     "The proposed curves enable rapid span optimisation, steel quantity estimation and cost analysis for feasibility "
     "studies without recourse to full finite-element modelling.",
 ]:
@@ -646,7 +731,11 @@ para(
     "the interpolated curve family for the selected parameters and offers an animated demonstration of the span, "
     "load and concrete-strength effects, at https://kamsheh96.github.io/civil-paper/. "
     "Source code and the extracted grid data: https://github.com/Kamsheh96/civil-paper (software/).")
-figure(FIG("fig_curves_X8_fcu40.png"), 3.1, "Fig. 8. Prestressing steel rate vs. Y-direction span at fcu = 40 MPa, X = 8.0 m; directly comparable to Fig. 5 (fcu = 30 MPa) and confirming that raising the concrete grade lowers the steel rate only marginally.")
+_qr = doc.add_paragraph(); _qr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+_qr.add_run().add_picture(FIG("qr_calculator.png"), width=Inches(0.95))
+para("Scan to open the web calculator.", size=8, italic=True,
+     align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8)
+figure(FIG("fig_curves_X8_fcu40.png"), 3.1, "Fig. 10. Prestressing steel rate vs. Y-direction span at fcu = 40 MPa, X = 8.0 m; directly comparable to Fig. 5 (fcu = 30 MPa) and confirming that raising the concrete grade lowers the steel rate only marginally.")
 
 # ---------- Appendix B: complete parametric dataset (full page width) ----------
 # Generated directly from ptaid/data.json so the tabulated grid stays byte-identical

@@ -99,6 +99,98 @@ def plot_study_plan():
     return out
 
 
+def plot_tornado():
+    """Main-effect ranges (ANOVA-style): mean steel rate at each level of one
+    parameter, averaged over all other cases; the bar is the range of those
+    means across the parameter's studied span. Whole-grid, so it is robust to
+    the non-monotonic span curves (a one-factor sweep at a single reference
+    case would understate the span effect)."""
+    import statistics as st
+
+    cells = []
+    for x in (6, 7, 8, 9, 10):
+        for dl in LL:
+            for ll in LL:
+                for y in YS:
+                    for f in (30, 35, 40):
+                        cells.append((x, y, dl, ll, f,
+                                      DATA[str(x)][f"D{dl}L{ll}"][str(y)][str(f)]))
+
+    def rng(key, levels):
+        means = [st.mean([c[5] for c in cells if key(c) == lv]) for lv in levels]
+        return max(means) - min(means)
+
+    effects = [
+        ("Total load (SDL + LL)\n4 → 8 kN/m²", rng(lambda c: c[2] + c[3], range(4, 9))),
+        ("X-direction span\n6 → 10 m", rng(lambda c: c[0], (6, 7, 8, 9, 10))),
+        ("Y-direction span\n6 → 10 m", rng(lambda c: c[1], (6, 7, 8, 9, 10))),
+        ("Live load alone\n2 → 4 kN/m²", rng(lambda c: c[3], LL)),
+        ("Superimposed dead alone\n2 → 4 kN/m²", rng(lambda c: c[2], LL)),
+        ("Concrete strength f$_{cu}$\n30 → 40 MPa", rng(lambda c: c[4], (30, 35, 40))),
+    ]
+    effects.sort(key=lambda e: e[1])
+
+    fig, ax = plt.subplots(figsize=(3.3, 2.9))
+    labels = [e[0] for e in effects]
+    vals = [e[1] for e in effects]
+    bars = ax.barh(range(len(vals)), vals, height=0.62, color="0.55",
+                   edgecolor="black", linewidth=0.8)
+    for i, v in enumerate(vals):
+        ax.text(v + 0.05, i, f"{v:.2f}", va="center", fontsize=7.5)
+    ax.set_yticks(range(len(labels)))
+    ax.set_yticklabels(labels, fontsize=7)
+    ax.set_xlabel("Range of mean steel rate across the\nparameter's studied span (kg/m²)",
+                  fontsize=7.5)
+    ax.set_xlim(0, max(vals) * 1.18)
+    ax.tick_params(labelsize=7)
+    ax.grid(True, axis="x", color="0.85", linewidth=0.5)
+    ax.set_axisbelow(True)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    fig.tight_layout(pad=0.4)
+    out = os.path.join(OUTDIR, "fig_tornado.png")
+    fig.savefig(out, dpi=220)
+    plt.close(fig)
+    return out
+
+
+def plot_design_chart():
+    """One-page graphical estimator: contours of the steel rate over the (X, Y)
+    span plane at the reference case (SDL = LL = 3 kN/m², fcu = 35 MPa), i.e.
+    the exact grid values, with the regression-derived load and strength
+    corrections printed beneath. Chart + corrections reproduce the full
+    675-case grid with a median error of 1.6% (95% within 8.1%)."""
+    import numpy as np
+
+    xs = np.array([6, 7, 8, 9, 10], dtype=float)
+    Z = np.array([[DATA[str(int(x))]["D3L3"][str(int(y))]["35"] for x in xs]
+                  for y in xs])  # rows = Y, cols = X
+
+    fig, ax = plt.subplots(figsize=(3.3, 3.55))
+    levels = np.arange(3.0, 7.6, 0.5)
+    cf = ax.contourf(xs, xs, Z, levels=levels, cmap="Greys", vmin=Z.min() - 1.2,
+                     alpha=0.85, extend="neither")
+    cs = ax.contour(xs, xs, Z, levels=levels, colors="black", linewidths=0.7)
+    ax.clabel(cs, inline=True, fontsize=6.5, fmt="%.1f", inline_spacing=3)
+    ax.plot(*np.meshgrid(xs, xs), marker=".", color="black", markersize=2.5,
+            linestyle="none")
+    ax.set_xlabel("Span in the X-direction (m)", fontsize=8)
+    ax.set_ylabel("Span in the Y-direction (m)", fontsize=8)
+    ax.tick_params(labelsize=7)
+    ax.set_title("Steel rate (kg/m²) at SDL = LL = 3 kN/m², f$_{cu}$ = 35 MPa",
+                 fontsize=7.5)
+    ax.set_aspect("equal")
+    fig.text(0.5, 0.075,
+             "Corrections:  +1 kN/m² total load: +(0.50 + 0.02·L$_{max}$) kg/m²"
+             "\n+5 MPa f$_{cu}$: −0.19 kg/m²   (L$_{max}$ = longer span, m)",
+             ha="center", fontsize=7, linespacing=1.5)
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
+    out = os.path.join(OUTDIR, "fig_design_chart.png")
+    fig.savefig(out, dpi=220)
+    plt.close(fig)
+    return out
+
+
 if __name__ == "__main__":
     for x in (6, 8, 10):
         print("wrote", plot_family(x))
@@ -106,3 +198,5 @@ if __name__ == "__main__":
     # to sit beside the 30 MPa Fig. 5 and show the marginal effect of concrete grade
     print("wrote", plot_family(8, fcu=40))
     print("wrote", plot_study_plan())
+    print("wrote", plot_tornado())
+    print("wrote", plot_design_chart())

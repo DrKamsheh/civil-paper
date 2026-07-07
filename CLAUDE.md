@@ -145,11 +145,24 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;
   the underlying absolute-kg data behind Fig 7 (banded
   steel) if we want to re-plot it natively in kg/m² for metric consistency with Figs 4–6.
-- Curve figures (Figs 4–6, and Fig 8 the 40 MPa strength-comparison) plus the study-plan
+- Curve figures (Figs 4–6, and Fig 10 the 40 MPa strength-comparison) plus the study-plan
   schematic (Fig 3) are now **re-plotted natively** from `software/plot_curves.py` (reads
   `ptaid/data.json`), not thesis PDF crops — this resolved the lost-Excel-originals problem,
   fixed the "SPAN AT Y-DIRECTIO" typo, and fixed Fig 3's "kn/m²"/"Mpa" unit-casing typos and
   "Dead"→"SDL" mislabel a reviewer flagged. Figs 1, 2, 7 remain crops.
+- Derived-stats additions (Jul 2026, all reproduced by `software/analysis_extras.py` from
+  data.json — rerun it after any grid change and reconcile the quoted numbers): §5.1
+  leave-one-out interpolation check (loads 0.9%/5.8%, fcu 0.7%/3.5%, spans median 3.0%,
+  p95 15%, worst 21% — conservative 2-step test); Fig 8 tornado = whole-grid ANOVA-style
+  main-effect ranges (W 2.67 > X 1.87 > Y 1.56 > L 1.34 ≈ D 1.33 ≫ fcu 0.39 kg/m²);
+  §5.3 governing-span screening equation (Lmax/Lmin form, R² 0.968, median 2.6%, p95 12%,
+  max 19.7% at X=6 corners; orientation-symmetric — fine, orientation effect is ~1.5%);
+  Fig 9 design chart = exact D3L3/35 contours + corrections (+0.496+0.0195·Lmax per kN/m²,
+  −0.194 per 5 MPa) → median 1.6%, p95 8.1%. Equation/chart are *screening aids* — curves,
+  tables and software stay authoritative; do not present them as replacements. Table 3 =
+  applicability-domain box (§5.1). QR code (paper/figures/qr_calculator.png, segno) links
+  the calculator in Appendix A. Appendix strength-comparison figure renumbered Fig 8→10
+  (tornado=8, design chart=9).
 - Table 2 (slab thickness vs. governing/longer span, 140–230 mm for 6–10 m) is generated in
   `build_paper.py` from the same span/depth logic reflected in `data.json`.
 - Appendix B (Tables B1–B5, full page width via a 1-column continuous section) tabulates the
