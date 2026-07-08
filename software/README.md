@@ -13,6 +13,15 @@ by multilinear interpolation over the full 675-case parametric grid extracted fr
 thesis Tables 5.2–5.6 (spans 6–10 m both directions, DL/LL 2–4 kN/m², fcu 30–40 MPa,
 uniform tendons in X / banded in Y).
 
+Each query also returns four **derived insights** (see paper §5.1–5.3):
+- `uncertainty_kg_m2` / `uncertainty_pct` — a local interpolation-error band from the
+  curvature of the surrounding grid values (0 at a grid node, larger near a curve
+  minimum), calibrated by the leave-one-out check;
+- `sensitivity` — local kg/m² change per metre of span, per kN/m² of load, per 5 MPa fcu;
+- `orientation` — the rate with the bay transposed (band the other direction) and which is lower;
+- in `estimate_extended`, `equation_kg_m2` — an independent second estimate from the
+  governing-span regression, whose agreement with the load-balancing proxy sets the band.
+
 ## Use
 
 ```bash

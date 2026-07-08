@@ -133,6 +133,60 @@ def test_web_grid_matches_data_json():
         "docs/index.html is out of sync with ptaid/data.json — run software/build_web.py"
 
 
+# ---------------- new derived-insight features ----------------
+
+def test_uncertainty_band_zero_at_grid_node():
+    r = estimate(8, 8, 3, 3, 35)
+    assert r["uncertainty_kg_m2"] == 0.0
+    assert r["uncertainty_pct"] == 0.0
+
+
+def test_uncertainty_band_grows_off_node_and_near_kink():
+    mid = estimate(8, 8.5, 3, 3, 35)["uncertainty_kg_m2"]
+    kink = estimate(10, 6.5, 4, 4, 30)["uncertainty_kg_m2"]
+    assert mid > 0
+    assert kink > mid  # curvature is largest near the V-shaped curve minima
+
+
+def test_kink_warning_keeps_inside_grid_true():
+    # a query near a curve bend is still inside the grid — the warning is advisory
+    r = estimate(10, 6.5, 4, 4, 30)
+    assert r["inside_grid"]
+    assert any("near a bend" in w for w in r["warnings"])
+
+
+def test_sensitivity_matches_paper_magnitudes():
+    s = estimate(9, 7, 4, 4, 40)["sensitivity"]
+    assert set(s) == {"span_x_per_m", "span_y_per_m", "load_per_kn", "fcu_per_5mpa"}
+    # paper: ~0.5-0.7 kg/m2 per kN/m2 of load; fcu weak and negative
+    assert 0.3 < s["load_per_kn"] < 0.9
+    assert -0.4 < s["fcu_per_5mpa"] < 0.0
+
+
+def test_orientation_transpose_is_symmetric():
+    r = estimate(9, 7, 4, 4, 40)
+    o = r["orientation"]
+    # transposing 9x7 must equal estimating 7x9 directly
+    assert o["transpose_kg_m2"] == pytest.approx(estimate(7, 9, 4, 4, 40)["rate_kg_m2"], abs=5e-4)
+    # square bay: no orientation effect
+    assert estimate(8, 8, 3, 3, 35)["orientation"]["diff_pct"] == 0.0
+
+
+def test_extended_ensemble_reports_second_estimate():
+    r = estimate_extended(8, 12, 3, 3, 35)
+    assert "equation_kg_m2" in r and r["equation_kg_m2"] > 0
+    assert r["uncertainty_pct"] >= 12.0
+    # central estimate is still the (continuous) proxy, unchanged by the equation
+    assert r["mode"] == "extrapolated"
+
+
+def test_extended_divergence_widens_band_and_warns():
+    # a strongly rectangular extrapolation: proxy and equation disagree loudly
+    r = estimate_extended(13, 4, 2, 2, 40)
+    assert r["uncertainty_pct"] > 20.0
+    assert any("disagree" in w for w in r["warnings"])
+
+
 def test_large_span_flags_deflection_governing():
     # spans past ~11 m: warn that deflection/punching likely govern
     assert any("deflection" in w for w in estimate_extended(9, 12, 3, 3, 35)["warnings"])

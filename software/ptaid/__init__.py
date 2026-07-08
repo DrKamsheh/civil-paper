@@ -68,6 +68,92 @@ def _interp(axes: list[list[float]], values_fn: Callable, point: tuple) -> float
     return a * (1 - w) + b * w
 
 
+_GRIDS = [_X_GRID, _Y_GRID, _L_GRID, _L_GRID, _F_GRID]
+
+
+def _rate_at(point: tuple) -> float:
+    """Interpolated rate at an arbitrary point (axes clamped to the grid)."""
+    return _interp(_GRIDS, _grid_rate, tuple(point))
+
+
+def _interp_error_band(point: list[float]) -> tuple[float, float]:
+    """Local linear-interpolation error estimate at an in-grid query.
+
+    Along each axis the query is interpolated on, the linear-interpolation error
+    is w(1-w)/2 · |f''·h²|, with the curvature term |f''·h²| estimated by the
+    local second difference of the grid values (the same quantity the paper's
+    leave-one-out check measures, there across twice this step). The per-axis
+    contributions are summed — the leading multilinear-interpolation error term
+    is the sum of the 1-D errors — giving a total band in kg/m². Zero at a grid
+    node. Returns (total_band, span_axis_band) so callers can flag proximity to
+    a curve bend, where the span curvature (and hence the band) is largest.
+    """
+    total = 0.0
+    span_band = 0.0
+    for k, grid in enumerate(_GRIDS):
+        lo, hi, w = _bracket(grid, point[k])
+        if lo == hi:
+            continue
+
+        def g(node, k=k):
+            p = list(point)
+            p[k] = node
+            return _rate_at(p)
+
+        def d2(i, g=g, grid=grid):
+            if i - 1 < 0 or i + 1 >= len(grid):
+                return None
+            return g(grid[i - 1]) - 2 * g(grid[i]) + g(grid[i + 1])
+
+        curvs = [abs(c) for c in (d2(lo), d2(hi)) if c is not None]
+        curv = sum(curvs) / len(curvs) if curvs else 0.0
+        err = w * (1.0 - w) / 2.0 * curv
+        total += err
+        if k in (0, 1):
+            span_band += err
+    return total, span_band
+
+
+def _slope(point: list[float], k: int, h: float) -> float:
+    """Local finite-difference slope of the rate along axis k (grid-clamped)."""
+    grid = _GRIDS[k]
+    a = max(grid[0], point[k] - h)
+    b = min(grid[-1], point[k] + h)
+    if b <= a:
+        return 0.0
+    pa, pb = list(point), list(point)
+    pa[k], pb[k] = a, b
+    return (_rate_at(pb) - _rate_at(pa)) / (b - a)
+
+
+def _sensitivity(point: list[float]) -> dict:
+    """Local 'what moves my number' readout at the query point (kg/m² per unit)."""
+    return {
+        "span_x_per_m": round(_slope(point, 0, 0.5), 2),
+        "span_y_per_m": round(_slope(point, 1, 0.5), 2),
+        "load_per_kn": round(0.5 * (_slope(point, 2, 0.5) + _slope(point, 3, 0.5)), 2),
+        "fcu_per_5mpa": round(_slope(point, 4, 2.5) * 5.0, 2),
+    }
+
+
+def _orientation(point: list[float], rate: float) -> dict:
+    """Compare the entered bay with its transpose (band the other direction).
+
+    Tendons are banded in Y throughout the study, so swapping the X and Y spans
+    is exactly the physical choice of which direction to band. Free to evaluate
+    from the same grid; reports the rate the other way round and which is lower.
+    """
+    x, y, dead, live, fcu = point
+    other = _rate_at((y, x, dead, live, fcu))
+    diff = (other - rate) / rate * 100.0 if rate else 0.0
+    lower = "as-entered" if rate <= other else "transposed (band the shorter span in Y)"
+    return {
+        "transpose_kg_m2": round(other, 3),
+        "diff_pct": round(diff, 1),
+        "lower": lower,
+    }
+
+
 def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     """Estimate the prestressing steel rate for a two-way PT flat slab.
 
@@ -83,11 +169,15 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     Returns
     -------
     dict with keys:
-        rate_kg_m2       — estimated prestressing steel rate (kg/m²)
-        thickness_mm     — interpolated preliminary slab thickness (mm)
-        total_kg         — rate × panel area x·y (kg per interior panel)
-        inside_grid      — True if every input lies within the studied ranges
-        warnings         — list of range warnings (inputs are clamped to the grid)
+        rate_kg_m2         — estimated prestressing steel rate (kg/m²)
+        thickness_mm       — interpolated preliminary slab thickness (mm)
+        total_kg           — rate × panel area x·y (kg per interior panel)
+        inside_grid        — True if every input lies within the studied ranges
+        warnings           — list of range warnings (inputs are clamped to the grid)
+        uncertainty_kg_m2  — local interpolation-error band (± kg/m²); 0 at a grid node
+        uncertainty_pct    — the same band as a percentage of the rate
+        sensitivity        — local kg/m² change per unit of each parameter
+        orientation        — rate with the bay transposed (band the other direction)
     """
     warnings: list[str] = []
     for name, v, grid in [("x", x, _X_GRID), ("y", y, _Y_GRID),
@@ -98,18 +188,30 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
                 f"{name}={v} outside studied range [{grid[0]}, {grid[-1]}] — clamped; "
                 "estimate is unreliable outside the parametric grid")
 
+    point = [x, y, dead, live, fcu]
     rate = _interp([_X_GRID, _Y_GRID, _L_GRID, _L_GRID, _F_GRID],
                    _grid_rate, (x, y, dead, live, fcu))
     thick = _interp([_X_GRID, _Y_GRID, _L_GRID, _L_GRID],
                     _grid_thickness, (x, y, dead, live))
     x_clamp = min(max(x, _X_GRID[0]), _X_GRID[-1])
     y_clamp = min(max(y, _Y_GRID[0]), _Y_GRID[-1])
+
+    band, span_band = _interp_error_band(point)
+    if rate and span_band / rate > 0.03:
+        warnings.append(
+            "the query sits near a bend in the rate–span curve (its minimum), where "
+            "interpolation between grid points is least accurate — treat as feasibility-grade")
+
     return {
         "rate_kg_m2": round(rate, 3),
         "thickness_mm": round(thick, 0),
         "total_kg": round(rate * x_clamp * y_clamp, 1),
-        "inside_grid": not warnings,
+        "inside_grid": not warnings or all("near a bend" in w for w in warnings),
         "warnings": warnings,
+        "uncertainty_kg_m2": round(band, 3),
+        "uncertainty_pct": round(band / rate * 100.0, 1) if rate else 0.0,
+        "sensitivity": _sensitivity(point),
+        "orientation": _orientation(point, rate),
     }
 
 # ---------------------------------------------------------------------------
@@ -133,6 +235,27 @@ _T_MIN_MM = 140.0        # minimum practical slab thickness (mm)
 _SPAN_DEPTH = 43.0       # span-to-depth ratio for thickness continuation
 _COVER_MM = 60.0         # tendon cover / drape offset from the soffit (mm)
 _CONC_UNIT_WT = 25.0     # reinforced-concrete unit weight (kN/m3)
+
+
+# Governing-span screening equation (paper Section 5.3), fitted to all 675 cases
+# (R^2 = 0.968). Independent of the load-balancing proxy — a polynomial trend in
+# the longer/shorter span rather than a moment-balance argument — so the two
+# disagree in different ways outside the grid. Their spread is used as an
+# out-of-grid uncertainty signal, NOT to shift the central estimate (the proxy
+# stays continuous with the interpolated interior at the grid boundary).
+_EQ = {
+    "const": -6.7534, "Lmax": 0.5376, "Lmax2": 0.0882, "Lmin": 1.0564,
+    "Lmin2": 0.1677, "LmaxLmin": -0.3028, "w": 0.4959, "wLmax": 0.0195,
+    "fcu": -0.0387,
+}
+
+
+def _screening_eq(x: float, y: float, dead: float, live: float, fcu: float) -> float:
+    """Steel rate from the governing-span regression (kg/m²); see paper Eq. in §5.3."""
+    lmax, lmin, w, e = max(x, y), min(x, y), dead + live, _EQ
+    return (e["const"] + e["Lmax"] * lmax + e["Lmax2"] * lmax ** 2
+            + e["Lmin"] * lmin + e["Lmin2"] * lmin ** 2 + e["LmaxLmin"] * lmax * lmin
+            + e["w"] * w + e["wLmax"] * w * lmax + e["fcu"] * fcu)
 
 
 def _mech_proxy(x: float, y: float, dead: float, live: float) -> float:
@@ -210,13 +333,31 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
             "punching shear typically govern before service stresses at this scale, "
             "so this load-balancing estimate may understate the required steel — "
             "treat as strongly indicative and confirm by detailed analysis")
+
+    # Ensemble check: a second, independent estimate from the governing-span
+    # equation. When the two methods agree the band tightens below the flat
+    # ±20%; when they diverge, the spread itself becomes the reported band.
+    eq = _screening_eq(x, y, dead, live, fcu)
+    spread = abs(rate - eq)
+    rel = spread / rate if rate else 0.0
+    unc_pct = min(0.35, max(0.12, rel))
+    if rel > 0.15:
+        warnings.append(
+            f"the two independent estimators disagree by about {rel * 100:.0f}% "
+            f"(load-balancing proxy {rate:.2f} vs governing-span equation {eq:.2f} kg/m²); "
+            "the spread is reported as the uncertainty — confirm by project-specific analysis")
     return {
         "rate_kg_m2": round(rate, 3),
         "thickness_mm": thick,
         "total_kg": round(rate * x * y, 1),
         "inside_grid": False,
         "mode": "extrapolated",
-        "uncertainty": "expect roughly +/-20%; bias direction unvalidated outside the grid "
-                       "(beyond ~11 m span, deflection/punching may govern and this may understate)",
+        "equation_kg_m2": round(eq, 3),
+        "uncertainty_kg_m2": round(unc_pct * rate, 3),
+        "uncertainty_pct": round(unc_pct * 100.0, 1),
+        "uncertainty": (f"expect roughly ±{unc_pct * 100:.0f}% (from agreement of the "
+                        "load-balancing proxy and the governing-span equation); bias "
+                        "direction unvalidated outside the grid, and beyond ~11 m span "
+                        "deflection/punching may govern and this may understate"),
         "warnings": warnings,
     }

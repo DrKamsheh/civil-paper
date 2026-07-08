@@ -22,11 +22,24 @@ def main():
         r = estimate_extended(args.x, args.y, args.dead, args.live, args.fcu)
     else:
         r = estimate(args.x, args.y, args.dead, args.live, args.fcu)
-    print(f"Prestressing steel rate : {r['rate_kg_m2']:.2f} kg/m2")
+    band = r.get("uncertainty_kg_m2")
+    band_txt = f"  (+/- {band:.2f}, ~{r['uncertainty_pct']:.0f}%)" if band else ""
+    print(f"Prestressing steel rate : {r['rate_kg_m2']:.2f} kg/m2{band_txt}")
     print(f"Preliminary thickness   : {r['thickness_mm']:.0f} mm")
     print(f"Steel per interior panel: {r['total_kg']:.0f} kg  ({args.x:g} m x {args.y:g} m)")
+    if r.get("orientation"):
+        o = r["orientation"]
+        print(f"Orientation             : {o['transpose_kg_m2']:.2f} kg/m2 transposed "
+              f"({o['diff_pct']:+.1f}%); lower = {o['lower']}")
+    if r.get("sensitivity"):
+        s = r["sensitivity"]
+        print(f"Local sensitivity       : {s['span_x_per_m']:+.2f}/m X-span, "
+              f"{s['span_y_per_m']:+.2f}/m Y-span, {s['load_per_kn']:+.2f} per kN/m2 load, "
+              f"{s['fcu_per_5mpa']:+.2f} per 5 MPa fcu")
     if r.get("mode") == "extrapolated":
         print(f"Mode                    : EXTRAPOLATED — {r['uncertainty']}")
+        print(f"Second estimate (eqn)   : {r['equation_kg_m2']:.2f} kg/m2 "
+              "(governing-span regression)")
     for w in r["warnings"]:
         print(f"WARNING: {w}")
     print("Note: feasibility estimate per ECP 203-2020 parametric grid "

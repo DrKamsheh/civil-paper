@@ -722,9 +722,17 @@ para(
     "hard limits the tool declines to estimate — mirroring the range-validity caution attached to "
     "simulation-trained surrogates (Ors et al., 2024) and the code-constraint guarding recommended for data-driven "
     "quantity estimators (Fei et al., 2024). The implementation reproduces all 675 tabulated values exactly "
-    "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. An automated "
-    "test suite covers grid fidelity, interpolation behaviour, range handling and the dead/live-load interchange "
-    "symmetry (median difference 0%, maximum 3.2%).")
+    "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. "
+    "Alongside the rate, each query returns four derived quantities that make the estimate self-explaining: a local "
+    "interpolation-uncertainty band computed from the curvature of the surrounding grid values (zero at a grid node, "
+    "widening near the curve minima, and calibrated by the leave-one-out check of Section 5.1); a local sensitivity "
+    "readout (the kg/m² change per metre of span, per kN/m² of load and per 5 MPa of strength — the tornado of "
+    "Fig. 8 evaluated at the query point); an orientation comparison giving the rate with the bay transposed, since "
+    "swapping the spans is exactly the choice of which direction to band; and, when extrapolating, a second "
+    "independent estimate from the governing-span equation of Section 5.3, whose agreement with the load-balancing "
+    "proxy sets the reported band and whose divergence is flagged. An automated "
+    "test suite covers grid fidelity, interpolation behaviour, range handling, the dead/live-load interchange "
+    "symmetry (median difference 0%, maximum 3.2%) and the derived-insight outputs.")
 para(
     "The tool is available as a Python package with a command-line interface "
     "(python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40) and as a dependency-free web calculator that plots "

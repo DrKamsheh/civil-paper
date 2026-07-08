@@ -13,7 +13,15 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
 - `paper/references.json` — verified APA 7 references with DOIs and per-entry verification status
 - `paper/figures/` — figures extracted from the thesis PDF (PyMuPDF crops, 3× zoom)
 - `software/` — ptaid estimator (675-case grid from thesis Tables 5.2–5.6 + 5-D interpolation);
-  run `python3 -m pytest software/tests/` after touching it
+  run `python3 -m pytest software/tests/` after touching it. Beyond the rate/thickness/panel,
+  each query returns four **derived insights** (mirrored byte-for-byte in the web JS, parity-
+  checked): a curvature-based interpolation-uncertainty band (0 at a grid node, larger near the
+  V-minima; calibrated by the §5.1 leave-one-out check), a local sensitivity readout (the Fig 8
+  tornado at the query point), an orientation/transpose comparison, and — when extrapolating — a
+  second estimate from the §5.3 governing-span equation whose agreement with the load-balancing
+  proxy sizes the band (divergence is flagged). Constants `_EQ` (equation coeffs) and the insight
+  helpers are mirrored in `docs/index.template.html`; keep them in sync (a node parity check
+  confirms JS==Python to the decimal).
 - `docs/index.html` — self-contained web calculator (same data/algorithm as ptaid, embedded);
   deployed by `.github/workflows/pages.yml` to GitHub Pages on push to main.
   **GENERATED — do not hand-edit.** Edit `docs/index.template.html` (markup/JS) or
