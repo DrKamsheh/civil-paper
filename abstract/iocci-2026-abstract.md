@@ -14,10 +14,12 @@
 
 ## Authors & Affiliations
 
-Hatem Mohamed Kotb Abdu Elsayed¹, Hany Ahmed Ali Abdallah¹
+Hatem Mohamed Kotb Abdu Elsayed¹, Rashad Kamsheh²
 ¹ Faculty of Engineering, Cairo University, Giza, Egypt
+² Independent Researcher
 
-*(Confirm author list and order with Prof. Abdallah before submitting.)*
+*(Byline matches the paper. Hany Abdallah parked 8 Jul 2026 pending a contribution — re-add
+if that changes before the 13 Jul submission. Confirm presenter/order with Hatem.)*
 
 ## Abstract (draft v2 — creative rewrite, 275 words, 8 Jul 2026)
 
@@ -50,11 +52,8 @@ Post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressin
 ### Submission checklist
 - [x] Thesis pushed to repo; abstract drafted from it
 - [x] Word count 200–300, all four sections present (v2: 275 words incl. section labels)
-- [ ] **Author list needs reconciliation before submission.** Hany Abdallah was PARKED from the
-      *paper* byline on 8 Jul 2026 (contribution still non-existent) — the paper now reads
-      **H.M.K. + R.K.** This abstract still lists **Hatem + Hany** and omits R.K. Decide the
-      Sciforum byline: to match the parked paper it should be **Hatem + Rashad** (not Hany). This
-      is Hatem's submission call — confirm before 13 Jul.
+- [x] Author list reconciled with the paper (8 Jul 2026): **Hatem + Rashad**; Hany parked pending
+      a contribution. Confirm presenter/order with Hatem before the 13 Jul submission.
 - [x] Session topic selected: Structural and Earthquake Engineering (Hatem confirmed, 1 Jul 2026)
 - [x] Presenter confirmed: Hatem — submits on Sciforum and presents live 12–13 Nov (1 Jul 2026)
 - [ ] Supervisor (Prof. Hany Abdallah) approval of draft + author list
