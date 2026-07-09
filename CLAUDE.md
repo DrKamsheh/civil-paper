@@ -178,6 +178,10 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;
   the underlying absolute-kg data behind Fig 7 (banded
   steel) if we want to re-plot it natively in kg/m² for metric consistency with Figs 4–6.
+  **ULS margins (reviewer-requested):** export the per-model flexural (and punching) ultimate-
+  strength utilization ratios from RAM — especially the worst case at the long-span/high-load
+  corners — to back the "service governs, ULS satisfied without adding steel" claim with a
+  minimum margin. Not derivable from data.json (service steel rates only); needs the RAM models.
 - Curve figures (Figs 4–6, and Fig 10 the 40 MPa strength-comparison) plus the study-plan
   schematic (Fig 3) are now **re-plotted natively** from `software/plot_curves.py` (reads
   `ptaid/data.json`), not thesis PDF crops — this resolved the lost-Excel-originals problem,

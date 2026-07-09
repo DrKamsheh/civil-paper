@@ -356,8 +356,11 @@ para(
     "quantity was governed by the ECP 203-2020 allowable-stress limits (concrete stresses at transfer and service, "
     "and permissible tendon stresses) imposed on every model, with deflection checked against the code serviceability "
     "limit. Post-tensioning is treated identically by the two codes; they differ only in these permissible-stress "
-    "values, which were set to ECP 203-2020 throughout. The ultimate limit state was satisfied without adding "
-    "prestressing steel, so the reported steel rates are set by, and reported to, the ECP 203-2020 service checks. "
+    "values, which were set to ECP 203-2020 throughout. In every model the flexural ultimate limit state was checked "
+    "and found satisfied by the service-governed prestressing without adding steel, so the reported steel rates are "
+    "set by, and reported to, the ECP 203-2020 service checks; the per-model ultimate-strength utilization margins "
+    "were not exported for the released dataset, and tabulating them — particularly at the long-span, high-load "
+    "corners — is identified as a useful addition for a future revision. "
     "Tendon "
     "design parameters follow accepted practice: the balanced share of dead load is kept within the customary 60–80% "
     "range (Aalami & Jurgens, 2003), and average precompression and tendon profiles (parabolic, with drape set by cover requirements) are "
@@ -385,6 +388,16 @@ para(
     "quantity (individual bays ranging from 84% to 102%), confirming that the design outputs are not specific to a "
     "single analysis package. The calibrated modelling procedure was then carried unchanged into the parametric "
     "study.")
+para(
+    "The two checks validate different things, and the split is deliberate. The Hemakom comparison validates the "
+    "numerical analysis — the finite-element prediction of the physical response (deflection) of a post-tensioned "
+    "flat plate — which is a matter of mechanics and is independent of the code that sized the test slab; a PT plate "
+    "deflects the same way whether its allowable stresses were set by ACI 318 or ECP 203. What the ECP 203-2020 "
+    "provisions govern is not the computed response but the acceptance limits (allowable concrete and tendon stresses "
+    "and the deflection limit) applied to it, and these were imposed identically on every parametric model and "
+    "cross-checked, via the same-modeller RAM-versus-ADAPT comparison, against an independent implementation of that "
+    "manual-limits workflow. No public full-scale ECP-designed PT flat-plate test dataset is available for a direct "
+    "physical check of the code-limited design, which is noted as a limitation.")
 figure(FIG("fig_3_7_model_plan.png"), 3.3, "Fig. 1. Plan geometry of the validated model (verification slab after Hemakom, 1975).")
 figure(FIG("fig_3_11_meshing.png"), 3.3, "Fig. 2. Finite-element floor meshing of the verification model in RAM Concept.")
 
