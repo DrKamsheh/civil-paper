@@ -215,6 +215,24 @@ def test_orientation_transpose_is_symmetric():
     assert estimate(8, 8, 3, 3, 35)["orientation"]["diff_pct"] == 0.0
 
 
+def test_orientation_recommendation_is_regime_graded():
+    # strongly rectangular 6x10: large one-directional effect -> band the longer span
+    rect = estimate(6, 10, 4, 4, 30)["orientation"]
+    assert rect["significant"] and rect["aspect_ratio"] == pytest.approx(1.67, abs=0.01)
+    assert "longer" in rect["recommendation"]
+    # square/mild bays: not flagged significant
+    assert not estimate(8, 8, 3, 3, 35)["orientation"]["significant"]
+    assert not estimate(9, 7, 4, 4, 40)["orientation"]["significant"]
+
+
+def test_extended_flags_orientation_blind_spot_for_rectangular_bays():
+    # both the proxy and the equation are orientation-symmetric, so a rectangular
+    # extrapolation must warn that it cannot resolve which direction to band
+    assert any("rectangular" in w for w in estimate_extended(6, 12, 4, 4, 30)["warnings"])
+    # a square extrapolation must not raise that warning
+    assert not any("rectangular" in w for w in estimate_extended(11, 11, 3, 3, 35)["warnings"])
+
+
 def test_extended_ensemble_reports_second_estimate():
     r = estimate_extended(8, 12, 3, 3, 35)
     assert "equation_kg_m2" in r and r["equation_kg_m2"] > 0

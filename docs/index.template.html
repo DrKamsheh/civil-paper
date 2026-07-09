@@ -300,6 +300,8 @@ function estimate(x,y,dl,ll,f){
     t=Math.max(t,Math.max(x,y)/SPAN_DEPTH*1000);
     if(f>40||f<30)warns.push('f_cu is held at the nearest grid value (its effect is negligible).');
     if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Beyond ~${DEFLECTION_SPAN} m, deflection and punching shear may govern and this can understate the steel — indicative only.`);
+    const mn=Math.min(x,y);
+    if(mn>0 && Math.max(x,y)/mn>=1.4)warns.push(`Strongly rectangular bay (aspect ${(Math.max(x,y)/mn).toFixed(1)}): this extrapolation is orientation-symmetric and cannot tell you which direction to band — inside the grid that choice reaches ~30%. Check both orientations and prefer banding the longer span.`);
   }
   return {rate,t,panel:rate*x*y,warns,extrapolated};
 }
@@ -393,9 +395,13 @@ function update(){
       warns.push('Near a bend in the rate–span curve (its minimum) — interpolation between grid points is least accurate here; treat as feasibility-grade.');
     if(b.total>0) bandTxt=' · ±'+b.total.toFixed(2);
     const s=sensitivity(pt), o=orientation(pt,r.rate);
-    const lower=o.diff<-0.05?' <span class="ins-lo">← lower</span>':'';
+    const d=Math.abs(o.diff), longer=(r.rate<=o.other?p.y:p.x)>=Math.max(p.x,p.y)-1e-9;
+    let rec;   // graded, regime-aware orientation advice (mirrors ptaid _orientation)
+    if(d<1.5) rec='orientation immaterial';
+    else if(d<6) rec=`minor (${d.toFixed(0)}%) — decide on deflection/constructability`;
+    else rec=`<span class="ins-lo">significant (${d.toFixed(0)}%) — band the ${longer?'longer':'shorter'} span</span>`;
     const swap=Math.abs(p.x-p.y)>0.049?' <button class="swapbtn" id="swapbtn" title="Swap the spans (band the other direction)">⇄ swap</button>':'';
-    ins=`<span>Transpose (band X): <b>${o.other.toFixed(2)}</b> kg/m² (${o.diff>=0?'+':''}${o.diff.toFixed(1)}%)${lower}${swap}</span>`
+    ins=`<span>Transpose (band X): <b>${o.other.toFixed(2)}</b> kg/m² (${o.diff>=0?'+':''}${o.diff.toFixed(1)}%) · ${rec}${swap}</span>`
        +`<span>Local: <b>${sgn(s.sy)}</b>/m Y · <b>${sgn(s.load)}</b> per kN/m² load · <b>${sgn(s.fcu)}</b> per 5 MPa f<sub>cu</sub></span>`;
   } else {
     const eq=screeningEq(p.x,p.y,p.dl,p.ll,p.fcu);

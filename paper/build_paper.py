@@ -740,10 +740,14 @@ para(
     "interpolation-uncertainty band computed from the curvature of the surrounding grid values (zero at a grid node, "
     "widening near the curve minima, and calibrated by the leave-one-out check of Section 5.1); a local sensitivity "
     "readout (the kg/m² change per metre of span, per kN/m² of load and per 5 MPa of strength — the tornado of "
-    "Fig. 8 evaluated at the query point); an orientation comparison giving the rate with the bay transposed, since "
-    "swapping the spans is exactly the choice of which direction to band; and, when extrapolating, a second "
+    "Fig. 8 evaluated at the query point); an orientation comparison giving the rate with the bay transposed — "
+    "swapping the spans is exactly the choice of which direction to band — graded by the actual difference into an "
+    "immaterial, minor or significant recommendation, so a designer is told to band the longer span only where it "
+    "matters (Section 5.2); and, when extrapolating, a second "
     "independent estimate from the governing-span equation of Section 5.3, whose agreement with the load-balancing "
-    "proxy sets the reported band and whose divergence is flagged. An automated "
+    "proxy sets the reported band and whose divergence is flagged. Because both that equation and the load-balancing "
+    "proxy are orientation-symmetric, the tool additionally warns that a strongly rectangular extrapolated bay cannot "
+    "be resolved by orientation and should be checked both ways. An automated "
     "test suite covers grid fidelity, interpolation behaviour, range handling, the dead/live-load interchange "
     "symmetry (median difference 0%, maximum 3.2%) and the derived-insight outputs.")
 para(

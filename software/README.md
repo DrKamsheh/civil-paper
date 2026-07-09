@@ -18,7 +18,9 @@ Each query also returns four **derived insights** (see paper §5.1–5.3):
   curvature of the surrounding grid values (0 at a grid node, larger near a curve
   minimum), calibrated by the leave-one-out check;
 - `sensitivity` — local kg/m² change per metre of span, per kN/m² of load, per 5 MPa fcu;
-- `orientation` — the rate with the bay transposed (band the other direction) and which is lower;
+- `orientation` — the rate with the bay transposed (band the other direction), the aspect ratio,
+  and a regime-graded recommendation (immaterial / minor / *significant — band the longer span*),
+  per the aspect-ratio-dependent finding of paper §5.2;
 - in `estimate_extended`, `equation_kg_m2` — an independent second estimate from the
   governing-span regression, whose agreement with the load-balancing proxy sets the band.
 

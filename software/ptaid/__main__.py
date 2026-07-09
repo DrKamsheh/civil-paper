@@ -30,7 +30,7 @@ def main():
     if r.get("orientation"):
         o = r["orientation"]
         print(f"Orientation             : {o['transpose_kg_m2']:.2f} kg/m2 transposed "
-              f"({o['diff_pct']:+.1f}%); lower = {o['lower']}")
+              f"({o['diff_pct']:+.1f}%, aspect {o['aspect_ratio']}); {o['recommendation']}")
     if r.get("sensitivity"):
         s = r["sensitivity"]
         print(f"Local sensitivity       : {s['span_x_per_m']:+.2f}/m X-span, "

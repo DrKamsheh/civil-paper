@@ -21,9 +21,13 @@ See `conferences-summer-2026.md`.
   each query returns four **derived insights** (mirrored byte-for-byte in the web JS, parity-
   checked): a curvature-based interpolation-uncertainty band (0 at a grid node, larger near the
   V-minima; calibrated by the §5.1 leave-one-out check), a local sensitivity readout (the Fig 8
-  tornado at the query point), an orientation/transpose comparison, and — when extrapolating — a
-  second estimate from the §5.3 governing-span equation whose agreement with the load-balancing
-  proxy sizes the band (divergence is flagged). Constants `_EQ` (equation coeffs) and the insight
+  tornado at the query point), an orientation/transpose comparison — regime-graded
+  (immaterial/minor/significant→band the longer span) per the §5.2 aspect-ratio finding — and —
+  when extrapolating — a second estimate from the §5.3 governing-span equation whose agreement
+  with the load-balancing proxy sizes the band (divergence is flagged). Because BOTH the proxy
+  (x²+y²) and the equation (Lmax/Lmin) are orientation-symmetric, extended mode also warns that a
+  strongly rectangular (aspect ≥ 1.4) extrapolation can't resolve which direction to band.
+  Constants `_EQ` (equation coeffs) and the insight
   helpers are mirrored in `docs/index.template.html` between the `PARITY-CORE-START/END` markers;
   keep them in sync — the automated `test_js_python_numeric_parity` runs that JS block in node and
   asserts it matches Python to the decimal, so any one-sided change to the proxy/equation/constants

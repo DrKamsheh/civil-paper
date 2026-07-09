@@ -141,16 +141,34 @@ def _orientation(point: list[float], rate: float) -> dict:
 
     Tendons are banded in Y throughout the study, so swapping the X and Y spans
     is exactly the physical choice of which direction to band. Free to evaluate
-    from the same grid; reports the rate the other way round and which is lower.
+    from the same grid; reports the rate the other way round, which is lower, and
+    a graded recommendation. Per the parametric finding (paper Section 5.2) the
+    effect is regime-dependent: minor and non-systematic for near-square bays, but
+    large and one-directional for strongly rectangular bays — so the advice is
+    graded by the *actual* transpose difference at the query point.
     """
     x, y, dead, live, fcu = point
     other = _rate_at((y, x, dead, live, fcu))
     diff = (other - rate) / rate * 100.0 if rate else 0.0
-    lower = "as-entered" if rate <= other else "transposed (band the shorter span in Y)"
+    aspect = max(x, y) / min(x, y) if min(x, y) else 1.0
+    d = abs(diff)
+    lower_entered = rate <= other
+    # the banded (Y) span in the lower orientation: y as entered, x transposed
+    banded_longer = (y if lower_entered else x) >= max(x, y) - 1e-9
+    if d < 1.5:
+        note = "orientation immaterial here"
+    elif d < 6.0:
+        note = f"minor ({d:.0f}%) — decide on deflection/constructability"
+    else:
+        note = (f"significant ({d:.0f}%) — band the "
+                f"{'longer' if banded_longer else 'shorter'} span")
     return {
         "transpose_kg_m2": round(other, 3),
         "diff_pct": round(diff, 1),
-        "lower": lower,
+        "aspect_ratio": round(aspect, 2),
+        "lower": "as-entered" if lower_entered else "transposed",
+        "recommendation": note,
+        "significant": d >= 6.0,
     }
 
 
@@ -333,6 +351,19 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
             "punching shear typically govern before service stresses at this scale, "
             "so this load-balancing estimate may understate the required steel — "
             "treat as strongly indicative and confirm by detailed analysis")
+
+    # Orientation blind spot: both the load-balancing proxy (x^2+y^2) and the
+    # governing-span equation are orientation-symmetric, so out here the estimate
+    # is the same either way you band the tendons. Inside the grid the two
+    # orientations can differ by up to ~30% at the most rectangular bays (Section
+    # 5.2), so flag this for strongly rectangular extrapolations.
+    span_min = min(x, y)
+    if span_min > 0 and span_max / span_min >= 1.4:
+        warnings.append(
+            f"strongly rectangular bay (aspect ratio {span_max / span_min:.1f}): the "
+            "extrapolation is orientation-symmetric and does not capture which "
+            "direction to band — inside the grid that choice reaches ~30% at the "
+            "extreme, so evaluate both orientations and prefer banding the longer span")
 
     # Ensemble check: a second, independent estimate from the governing-span
     # equation. When the two methods agree the band tightens below the flat
