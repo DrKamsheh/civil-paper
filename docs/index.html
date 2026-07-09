@@ -125,6 +125,11 @@
     h1{font-size:15px;min-width:0}
     .infobtn{font-size:10px;padding:3px 6px}
     .card{padding:9px}
+    /* controls to the bottom (thumb zone): chart + result on top, sliders reachable */
+    .chartcard{order:1}
+    .controlscard{order:2;margin-top:2px}
+    .controlscard .controls{gap:8px 10px}   /* a touch more room now that it's the thumb bar */
+    .ctl input[type=range]{height:16px}      /* taller track for easier thumb dragging */
     .controls{gap:5px 10px}
     /* narrower number box on mobile (~half) so the slider gets the extra width */
     .ctl{row-gap:1px;grid-template-columns:1fr 34px}
