@@ -124,8 +124,49 @@ def design_chart():
           f"p95={np.percentile(e, 95):.2f}%  max={e.max():.2f}%")
 
 
+def orientation_by_gap():
+    """Orientation (transpose) effect vs span gap (Section 5.2 refined claims)."""
+    print("\n=== 5. Orientation effect by span gap (band-long = longer span in Y) ===")
+    for gap in (1, 2, 3, 4):
+        diffs, longwins, n = [], 0, 0
+        for a in SPANS:
+            b = a + gap
+            if b > 10:
+                continue
+            for dl in LOADS:
+                for ll in LOADS:
+                    for f in FCUS:
+                        bl = rate(a, dl, ll, b, f)   # band the longer span
+                        bs = rate(b, dl, ll, a, f)   # band the shorter span
+                        diffs.append(abs(bs - bl) / min(bs, bl) * 100)
+                        longwins += bl < bs
+                        n += 1
+        print(f"  gap {gap} m: n={n:3}  band-long lower {longwins}/{n}  "
+              f"mean|diff|={st.mean(diffs):.1f}%  max={max(diffs):.1f}%")
+    sub = [abs(rate(b, dl, ll, a, f) - rate(a, dl, ll, b, f))
+           / min(rate(b, dl, ll, a, f), rate(a, dl, ll, b, f)) * 100
+           for a in SPANS for b in SPANS if a < b and b - a <= 3
+           for dl in LOADS for ll in LOADS for f in FCUS]
+    print(f"  gaps 1-3 pooled: mean={st.mean(sub):.1f}%  median={st.median(sub):.1f}%")
+
+
+def fcu_steps():
+    """Per-cell fcu steps (Section 5.3 spread behind the 0.15-0.23 coefficients)."""
+    print("\n=== 6. Per-cell fcu 5 MPa steps ===")
+    steps = []
+    for x in SPANS:
+        for dl in LOADS:
+            for ll in LOADS:
+                for y in SPANS:
+                    a, b, c = (rate(x, dl, ll, y, f) for f in FCUS)
+                    steps += [a - b, b - c]
+    print(f"  n={len(steps)}  min={min(steps):.2f}  mean={st.mean(steps):.3f}  max={max(steps):.2f}")
+
+
 if __name__ == "__main__":
     loo()
     main_effects()
     equation()
     design_chart()
+    orientation_by_gap()
+    fcu_steps()

@@ -107,13 +107,16 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    fabricated and DID NOT reproduce from the grid — CORRECTED (Jul 2026) by recomputing from
    data.json: full multiple regression (rate ~ span+SDL+LL+fcu) gives **R² 0.85–0.94** (not the
    thesis's 0.406–0.645); span coeff 0.16→0.69 kg/m²/m (X=6→9); fcu is **statistically SIGNIFICANT**
-   (p<0.0001, not "insignificant") but small in effect size (0.15–0.23 kg/m² per 5 MPa, ~7.9% over
+   (p<0.0001, not "insignificant") but small in effect size (0.15–0.23 kg/m² per 5 MPa as
+   family-averaged regression coefficients — individual grid steps span 0.04–0.51, largest at
+   the X=10 anomaly — ~7.9% over
    30→40); SDL≈LL coefficients (confirms near-symmetry); span-only r 0.33–0.73. Load effect ≈0.5–0.7
    kg/m² per kN/m² (~10–15%), not the thesis's "5–11.5%". Never present one family's numbers as global.
    Curve SHAPE: the rate–span design curves are **non-linear and non-monotonic (U/V-shaped, min ~Y=7 m)**
    in every X-family — do NOT call them "close to linear" (that was an over-correction, now fixed). At
    X=10 all 9 curves dip (6.74→5.70→…→9.22 for D4L4/30) at constant 230 mm thickness → aspect-ratio
-   effect, not thickness. Transposed-load rows are identical at X=8,9 (genuine near-symmetry, service
+   effect, not thickness. Transposed-load rows are identical at X=8,9 and — to the printed 2-dp
+   precision — X=10 (five underlying X=10 values differ by ≤0.1%; genuine near-symmetry, service
    governs — NOT a table-duplication bug; verified against the Excel). Reference list: every entry must
    be cited inline (removed orphaned ACI 318-19; do NOT cite ACI 318-19 for span/depth — nonprestressed). Load: dead and live enter **symmetrically**
    (interchanging DL/LL leaves the rate unchanged — service check responds to the *total*
@@ -134,11 +137,16 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    Sheet3 differ in ~12 cells); our data.json faithfully matches the published thesis tables.
    Table 1 average ratio = 84.7% (true mean of the 21 tabulated ratios; a reviewer's "85.66%"
    does not reconcile — do not "round up").
-   Tendon-orientation claim RESOLVED: the thesis is self-contradictory — p115 (Conclusions) says
-   banding the LONG span gives a lower rate, but p55 (point 7) credits banding the SHORT span
-   (deflection/constructability), and the actual grid shows the effect is minor and non-systematic
-   (banded-short lower in 132/256 rectangular cases, mean diff ~1.5%). Paper now states orientation
-   is a minor, non-primary lever — do NOT reinstate "banding the long direction lowers the rate."
+   Tendon-orientation claim REFINED (Jul 2026, reviewer-prompted gap analysis): the effect is
+   aspect-ratio-dependent, NOT one global number. Gaps 1–3 m (ratio ≤ 1.5): non-systematic
+   (band-long lower in 36%/53%/28% of cases), mean |diff| 2.7%, median ~0 — the old "minor,
+   non-systematic" story holds THERE. Gap 4 m (6×10 only, ratio 1.67): band-LONG lower in 27/27
+   cases, mean 24%, max 32.8% (5.16 vs 6.74 at D4L4/30) — large and one-directional, driven by
+   the X=10/Y=6 aspect-ratio anomaly (same kink as the curve dip and the max fcu step 0.51).
+   Paper §5.2/conclusions now state both regimes; the blanket thesis claim (p115 "band long is
+   lower" as a GENERAL rule) is still wrong (p55 credits band-short) — do NOT reinstate it
+   globally, and do NOT flatten back to "minor ~1.5%" either. The screening equation's worst
+   19.7% errors are exactly these 6×10 corners (orientation-symmetric eq splits the difference).
    Flag to Hatem for his thesis record. Same bay in two orientations = transpose X and Y (tendons
    are banded in Y throughout).
 3. **Gloss jargon on first use** for adjacent-field readers: banded vs uniform tendons,
@@ -177,7 +185,8 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   p95 15%, worst 21% — conservative 2-step test); Fig 8 tornado = whole-grid ANOVA-style
   main-effect ranges (W 2.67 > X 1.87 > Y 1.56 > L 1.34 ≈ D 1.33 ≫ fcu 0.39 kg/m²);
   §5.3 governing-span screening equation (Lmax/Lmin form, R² 0.968, median 2.6%, p95 12%,
-  max 19.7% at X=6 corners; orientation-symmetric — fine, orientation effect is ~1.5%);
+  max 19.7% at the 6×10 corners — exactly where the orientation asymmetry is largest, see the
+  refined orientation note above);
   Fig 9 design chart = exact D3L3/35 contours + corrections (+0.496+0.0195·Lmax per kN/m²,
   −0.194 per 5 MPa) → median 1.6%, p95 8.1%. Equation/chart are *screening aids* — curves,
   tables and software stay authoritative; do not present them as replacements. Table 3 =
