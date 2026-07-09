@@ -2,8 +2,12 @@
 
 Research paper derived from Hatem Kotb's M.Sc. thesis (Cairo University, 2025):
 *Design Aids for Post-Tensioned Concrete Slabs According to the Egyptian Code*.
-Target venue: **IOCCI 2026** (MDPI *CivilEng* online conference) — abstract due 13 Jul 2026;
-goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
+Target venue: **IOCCI 2026** (MDPI online conference). **Publication track = the FREE
+Engineering Proceedings paper** (4–8 pp, Scopus-indexed CiteScore ≈1.8, no APC, peer-reviewed,
+due 25 Dec 2026) — chosen over the paid *CivilEng* journal (IF 2.8/Q2, CHF ~1,120 after the 20%
+discount) on 9 Jul 2026: a Scopus-indexed, citable, zero-cost output that fits a thesis-derived
+design-aid paper. Abstract due 13 Jul 2026 (200–300 words, unchanged by this choice).
+See `conferences-summer-2026.md`.
 
 ## Layout
 
@@ -186,9 +190,15 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   complete 675-case grid — one table per X-span, cells are the fcu = 30/35/40 MPa triplet —
   generated in `build_paper.py` directly from `ptaid/data.json` so the paper is self-contained
   and byte-identical to the software. The Data Availability Statement references these tables.
-- Final format: this IEEE double-column draft is for review; *CivilEng* submission
-  requires reflow onto the MDPI template (and the proceedings option uses
-  `IOCCI2026_proceeding_paper-template.dot`).
+- **Final format (proceedings track):** the current IEEE double-column draft (~6,200 words +
+  full Appendix B grid) is the comprehensive working/review version. The DELIVERABLE is a
+  **4–8 page Engineering Proceedings paper** on `IOCCI2026_proceeding_paper-template.dot`, due
+  **25 Dec 2026** (post-conference). This requires a substantial CONDENSE pass: keep the core
+  narrative + a few key figures (curves, tornado or design chart, validation), drop/trim the full
+  675-case Appendix B table (point to the open dataset/DOI instead), and tighten the statistics.
+  The abstract must be cited on the paper's first page. Do this after the conference; the IEEE
+  draft stays the source of truth to distil from. (Avoid duplicate-publication: if a fuller
+  journal version is ever pursued, it must add material beyond this proceedings paper.)
 
 Resolved (3 Jul 2026): Sadek (2022) scope mined from `sadek/Sadek_2022_thesis_compressed-1.pdf`
 (§5.2 schedule) — 375 ADAPT Builder models: spans 8–12 m (5×5), 5 selected DL/LL combos
