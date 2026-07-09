@@ -155,8 +155,8 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   (dropped the "supervision, review and editing: H.A.A." clause). His details are kept in a
   commented block in `build_paper.py` for trivial re-add once he actually contributes (insert as
   the 2nd author, bump cols to 3, restore the H.A.A. contributions clause). The IOCCI abstract
-  byline was reconciled to match (Hatem + Rashad); confirm presenter/order with Hatem before
-  the 13 Jul submission.
+  byline was reconciled to match (Hatem + Rashad); author order confirmed Hatem (lead) over
+  Rashad, presenter Hatem (8 Jul 2026).
 - **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
   "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;
