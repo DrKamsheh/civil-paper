@@ -29,6 +29,7 @@
         display:flex;flex-direction:column;gap:10px}
   .apphead{display:flex;justify-content:space-between;align-items:center;gap:10px}
   h1{font-size:18px;margin:0}
+  .headbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .infobtn{font-size:12px;color:var(--ink-2);background:none;border:1px solid var(--axis);
            border-radius:6px;padding:4px 9px;cursor:pointer;white-space:nowrap}
   #info{font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--surface-1);
@@ -141,7 +142,10 @@
 <div class="wrap">
   <div class="apphead">
     <h1>PT Slab Design Aid</h1>
-    <button class="infobtn" id="infobtn" aria-expanded="false">ⓘ About &amp; scope</button>
+    <div class="headbtns">
+      <button class="infobtn" id="howbtn" aria-expanded="false">? How to use</button>
+      <button class="infobtn" id="infobtn" aria-expanded="false">ⓘ About &amp; scope</button>
+    </div>
   </div>
   <div id="infoModal" class="modal" hidden>
     <div class="modal-card">
@@ -161,6 +165,33 @@
         According to the Egyptian Code</i>, M.Sc. thesis, Cairo University ·
         <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
         <code>python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40</code></p>
+      </div>
+    </div>
+  </div>
+  <div id="howModal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-x" id="howClose" aria-label="Close">✕</button>
+      <div class="modal-body">
+        <p><b>How to use</b></p>
+        <p><b>1. Set your slab.</b> Type a value or drag the slider for each of the five inputs —
+        the two spans, superimposed dead and live load, and concrete strength. Everything updates
+        live as you go.</p>
+        <p><b>2. Read the result.</b> The three tiles give the prestressing-steel rate (kg/m²), a
+        preliminary slab thickness (mm) and the steel per interior panel (kg). The <b>±</b> next to
+        the rate is the interpolation uncertainty — it is zero on a tabulated point and grows near a
+        bend in the curve.</p>
+        <p><b>3. Use the insights strip</b> (above the chart): <i>Transpose</i> shows the rate if you
+        banded the other direction — tap <b>⇄ swap</b> to apply it; <i>Local</i> shows how much the
+        rate moves per metre of span, per kN/m² of load and per 5 MPa of strength.</p>
+        <p><b>4. Explore the chart.</b> Hover or drag across it to read every curve at that span.
+        Each curve is a live-load level; the panels/labels track your current dead load and f<sub>cu</sub>.</p>
+        <p><b>5. Buttons.</b> <b>▶ Demo</b> plays a short guided tour; <b>Table</b> lists the numbers;
+        <b>↺</b> resets to the worked example. The address bar keeps your inputs, so you can bookmark
+        or share a specific query.</p>
+        <p><b>Out of range?</b> Values beyond the studied grid (spans 6–10 m, loads 2–4 kN/m²,
+        f<sub>cu</sub> 30–40 MPa) are extrapolated and flagged; the chart shades that region and marks
+        the ~11 m span where deflection and punching shear typically start to govern. Treat those as
+        indicative and confirm by detailed design.</p>
       </div>
     </div>
   </div>
@@ -531,12 +562,17 @@ $('tbtn').onclick=()=>{
   $('tbtn').textContent=on?'Chart':'Table'; if(!on) requestAnimationFrame(()=>drawChart(readInputs()));
   $('tbtn').setAttribute('aria-pressed',on);
 };
-const infoModal=$('infoModal');
-function setInfo(open){ infoModal.hidden=!open; $('infobtn').setAttribute('aria-expanded',open); }
-$('infobtn').onclick=()=>setInfo(true);
-$('infoClose').onclick=()=>setInfo(false);
-infoModal.onclick=e=>{ if(e.target===infoModal) setInfo(false); };   // click backdrop to close
-addEventListener('keydown',e=>{ if(e.key==='Escape') setInfo(false); });
+function wireModal(modalId, openId, closeId){
+  const modal=$(modalId);
+  const set=open=>{ modal.hidden=!open; $(openId).setAttribute('aria-expanded',open); };
+  $(openId).onclick=()=>set(true);
+  $(closeId).onclick=()=>set(false);
+  modal.onclick=e=>{ if(e.target===modal) set(false); };   // click backdrop to close
+  return set;
+}
+const setInfo=wireModal('infoModal','infobtn','infoClose');
+const setHow=wireModal('howModal','howbtn','howClose');
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ setInfo(false); setHow(false); } });
 inputs.forEach(el=>el.addEventListener('input',()=>{ if(!demo.running) update(); }));
 addEventListener('resize',()=>drawChart(readInputs()));
 if(window.ResizeObserver){ new ResizeObserver(()=>{ if(!demo.running) drawChart(readInputs()); }).observe($('chartwrap')); }

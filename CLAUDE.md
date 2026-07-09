@@ -150,6 +150,13 @@ visible number won't auto-update — do a final pass at submission. To extend, e
 ## Open items (authors)
 
 - ~~Prof. Abdallah's email in the author block~~ RESOLVED: habdalla5@eng.cu.edu.eg.
+- **Hany Abdallah PARKED as an author** (8 Jul 2026, user directive — contribution still
+  non-existent). Removed from the paper byline (now H.M.K. + R.K.) and the Author Contributions
+  (dropped the "supervision, review and editing: H.A.A." clause). His details are kept in a
+  commented block in `build_paper.py` for trivial re-add once he actually contributes (insert as
+  the 2nd author, bump cols to 3, restore the H.A.A. contributions clause). NOTE: the IOCCI
+  abstract (`abstract/iocci-2026-abstract.md`) still lists him — its byline is Hatem's submission
+  call and is flagged there; reconcile before the 13 Jul submission.
 - **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
   "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;

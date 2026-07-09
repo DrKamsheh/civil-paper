@@ -50,8 +50,11 @@ Post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressin
 ### Submission checklist
 - [x] Thesis pushed to repo; abstract drafted from it
 - [x] Word count 200–300, all four sections present (v2: 275 words incl. section labels)
-- [ ] Author list vs paper: abstract lists two authors, the paper carries three (adds R.K. for
-      software/validation) — confirm with Hatem whether the Sciforum abstract should match
+- [ ] **Author list needs reconciliation before submission.** Hany Abdallah was PARKED from the
+      *paper* byline on 8 Jul 2026 (contribution still non-existent) — the paper now reads
+      **H.M.K. + R.K.** This abstract still lists **Hatem + Hany** and omits R.K. Decide the
+      Sciforum byline: to match the parked paper it should be **Hatem + Rashad** (not Hany). This
+      is Hatem's submission call — confirm before 13 Jul.
 - [x] Session topic selected: Structural and Earthquake Engineering (Hatem confirmed, 1 Jul 2026)
 - [x] Presenter confirmed: Hatem — submits on Sciforum and presents live 12–13 Nov (1 Jul 2026)
 - [ ] Supervisor (Prof. Hany Abdallah) approval of draft + author list

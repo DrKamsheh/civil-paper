@@ -208,14 +208,18 @@ def add_bookmarks_and_links(doc):
 para("Design Aid Curves for Two-Way Post-Tensioned Flat Slabs According to the Egyptian Code of Practice (ECP 203)",
      size=20, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=12)
 
-authors = doc.add_table(rows=1, cols=3)
+# PARKED author (re-add when a real contribution exists — insert back as the 2nd
+# entry and bump cols to 3, and restore the H.A.A. clause in Author Contributions):
+#   ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of "
+#    "Engineering, Cairo University\nGiza, Egypt", "habdalla5@eng.cu.edu.eg"),
+AUTHORS = [
+    ("Hatem Mohamed Kotb Abdu Elsayed", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "Hat3m96@gmail.com"),
+    ("Rashad Kamsheh", "Independent Researcher", "rashad.kamsheh@outlook.com"),
+]
+authors = doc.add_table(rows=1, cols=len(AUTHORS))
 authors.alignment = 1
 cells = authors.rows[0].cells
-for cell, (nm, aff, mail) in zip(cells, [
-    ("Hatem Mohamed Kotb Abdu Elsayed", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "Hat3m96@gmail.com"),
-    ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "habdalla5@eng.cu.edu.eg"),
-    ("Rashad Kamsheh", "Independent Researcher", "rashad.kamsheh@outlook.com"),
-]):
+for cell, (nm, aff, mail) in zip(cells, AUTHORS):
     ps = cell.paragraphs[0]; ps.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = ps.add_run(nm); r.font.size = Pt(11)
     for line in aff.split("\n") + [mail]:
@@ -685,7 +689,7 @@ para(
 # ---------- Back matter ----------
 heading(None, "AUTHOR CONTRIBUTIONS")
 para("Conceptualization, methodology, software, formal analysis, investigation, writing—original draft: "
-     "H.M.K.; supervision, review and editing: H.A.A.; writing—review and editing, validation: R.K. All authors "
+     "H.M.K.; writing—review and editing, validation: R.K. All authors "
      "have read and agreed to the published version of the manuscript.")
 heading(None, "DATA AVAILABILITY STATEMENT")
 para("The complete 675-case parametric dataset (prestressing-steel-rate and slab-thickness values), the ptaid "
