@@ -19,15 +19,20 @@ Hatem Mohamed Kotb Abdu Elsayed¹, Hany Ahmed Ali Abdallah¹
 
 *(Confirm author list and order with Prof. Abdallah before submitting.)*
 
-## Abstract (draft — 251 words)
+## Abstract (draft v2 — creative rewrite, 275 words, 8 Jul 2026)
 
-**Introduction.** Two-way post-tensioned (PT) flat slabs are among the most widely used floor systems in modern construction, yet preliminary sizing and estimation of prestressing steel typically require iterative finite-element modelling. No primary design aids calibrated to the Egyptian Code of Practice (ECP 203-2020) are currently available to support rapid feasibility and cost studies. This study develops design aid curves that allow designers to select efficient span lengths and estimate the required prestressing steel rate directly.
+*(v2 also fixes five claims that had drifted from the corrected paper: "live load dominant" → total
+superimposed load with dead ≈ live; "identical" interchange → nearly identical; "diminishing
+returns" → small ≈8% effect; orientation "consistently lowered" → removed (minor, non-systematic);
+"calibrated against simplified numerical models" → validated against the one-half-scale test.)*
 
-**Methods.** A parametric study was performed using RAM Concept, first calibrated against simplified numerical models of PT flat plates with bonded and unbonded tendons. Spans in both directions were varied from 6.0 m to 10.0 m in 1.0 m increments; nine dead/live load combinations (2.0–4.0 kN/m² each) and three concrete compressive strengths (30, 35 and 40 MPa) were analysed. Tendons were distributed uniformly in one direction and banded in the other, with design checks per ECP 203 allowable stresses and prestress losses.
+**Introduction.** Every feasibility study of a post-tensioned (PT) floor asks the same two questions: how far can the slab span, and how much prestressing steel will it need? Answering them still requires a full finite-element model for every candidate geometry, and no primary design aids calibrated to the Egyptian Code of Practice (ECP 203-2020) exist. This study condenses 675 code-compliant designs into curves, a screening equation and a free calculator that answer both questions in seconds.
 
-**Results.** The resulting curves relate span, loading and concrete strength to the required prestressing steel rate. The banded-direction span and the live load were the dominant parameters; increasing concrete strength reduced steel demand with diminishing returns. Load cases with interchanged dead and live loads produced identical steel rates, and placing banded tendons along the long direction with uniform tendons along the short direction consistently lowered the prestressing rate.
+**Methods.** A full-factorial parametric grid of two-way PT flat slabs was analysed in RAM Concept, first validated against published deflection measurements of a one-half-scale PT flat-plate test and cross-checked against an independent analysis package. Spans varied from 6.0 to 10.0 m in both directions in 1.0 m steps, with nine superimposed dead/live load combinations (2.0–4.0 kN/m² each) and three concrete strengths (30, 35 and 40 MPa); tendons were uniform in one direction and banded in the other, with the ECP 203-2020 allowable stresses and deflection limits governing the design.
 
-**Conclusions.** The proposed design aid curves enable rapid span optimisation, prestressing steel estimation and cost analysis for two-way PT flat slabs without full finite-element modelling, supporting ECP 203-based feasibility studies.
+**Results.** The total superimposed load, with dead and live load entering at nearly equal weight, and the spans govern the steel rate, while raising the concrete grade from 30 to 40 MPa trims it by only about 8%. The rate–span curves are non-monotonic, dipping near 7.0 m before rising steeply; re-expressed in the governing (longer) and shorter span, the entire grid collapses onto a single screening equation (R² = 0.97, median error 2.6%).
+
+**Conclusions.** The curves, tabulated grid, screening equation and an open-source estimator with a web calculator let designers select efficient spans, estimate prestressing steel and compare floor options at the feasibility stage without building a single finite-element model.
 
 ## Keywords
 
@@ -44,7 +49,9 @@ Post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressin
 
 ### Submission checklist
 - [x] Thesis pushed to repo; abstract drafted from it
-- [x] Word count 200–300, all four sections present (251 words)
+- [x] Word count 200–300, all four sections present (v2: 275 words incl. section labels)
+- [ ] Author list vs paper: abstract lists two authors, the paper carries three (adds R.K. for
+      software/validation) — confirm with Hatem whether the Sciforum abstract should match
 - [x] Session topic selected: Structural and Earthquake Engineering (Hatem confirmed, 1 Jul 2026)
 - [x] Presenter confirmed: Hatem — submits on Sciforum and presents live 12–13 Nov (1 Jul 2026)
 - [ ] Supervisor (Prof. Hany Abdallah) approval of draft + author list
