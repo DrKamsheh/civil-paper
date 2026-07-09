@@ -559,7 +559,7 @@ para(
     "both cases reflecting the higher tendon demand over the interior columns. Because tendons were banded in the "
     "Y-direction throughout, a rectangular bay can be compared in its two orientations — banding the longer versus "
     "the shorter span — by transposing X and Y. Across most of the grid this choice is minor and non-systematic: for "
-    "span aspect ratios up to 1.5 the two orientations differ by 2.7% on average (median under 1%), and neither "
+    "span aspect ratios up to 1.5 the two orientations differ by 2.7% on average (median 1.5%), and neither "
     "orientation is consistently lower, so no single rule is universally optimal there. At the most rectangular "
     "geometry studied, however, the effect is large and one-directional: in every 6.0 m × 10.0 m case (all nine load "
     "combinations and three strengths) banding the longer span gave the lower rate, by 24% on average and up to 33% "
