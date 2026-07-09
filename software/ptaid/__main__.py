@@ -43,7 +43,8 @@ def main():
     for w in r["warnings"]:
         print(f"WARNING: {w}")
     print("Note: feasibility estimate per ECP 203-2020 parametric grid "
-          "(gravity only, uniform-X/banded-Y tendons). Verify by detailed design.")
+          "(gravity only, uniform-X/banded-Y tendons). Rate is service-governed; ultimate "
+          "strength/punching are not checked here. Verify by detailed design.")
 
 
 if __name__ == "__main__":
