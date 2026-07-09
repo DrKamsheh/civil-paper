@@ -133,6 +133,49 @@ def test_web_grid_matches_data_json():
         "docs/index.html is out of sync with ptaid/data.json — run software/build_web.py"
 
 
+def test_js_python_numeric_parity():
+    """The web tool reimplements the algorithm in JS (kept dependency-free). Run its
+    DOM-free numeric core in node and assert it matches the Python package to the
+    decimal — so a future change to the proxy, equation or constants that is applied
+    to only one language is caught here instead of drifting silently."""
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not available to check JS/Python parity")
+    idx = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "index.html")
+    html = open(idx, encoding="utf-8").read()
+    m_data = _re.search(r"const DATA = (\{.*?\});", html, _re.S)
+    m_core = _re.search(r"//\s*===PARITY-CORE-START.*?\n(.*?)//\s*===PARITY-CORE-END",
+                        html, _re.S)
+    assert m_data and m_core, "could not extract DATA/core from index.html"
+
+    pts = [[8, 8, 3, 3, 35], [8, 8.5, 3, 3, 35], [10, 6.5, 4, 4, 30], [9, 7, 4, 4, 40],
+           [6.5, 9.3, 2.5, 3.5, 32], [8, 12, 3, 3, 35], [13, 4, 2, 2, 40], [7, 11, 3, 4, 38]]
+    driver = (
+        "const DATA=" + m_data.group(1) + ";\n" + m_core.group(1) +
+        "const PTS=" + json.dumps(pts) + ";\n"
+        "console.log(JSON.stringify(PTS.map(([x,y,dl,ll,f])=>{const p=[x,y,dl,ll,f];"
+        "const b=interpBand(p);return {rate:estimate(x,y,dl,ll,f).rate, band:b.total,"
+        "sy:slope(p,1,0.5), load:0.5*(slope(p,2,0.5)+slope(p,3,0.5)), fcu:slope(p,4,2.5)*5,"
+        "transpose:rateAt([y,x,dl,ll,f]), eq:screeningEq(x,y,dl,ll,f)};})));")
+    out = subprocess.run([node, "-e", driver], capture_output=True, text=True, check=True)
+    js = json.loads(out.stdout)
+
+    from ptaid import (_interp_error_band, _slope, _rate_at, _screening_eq,  # noqa: E402
+                       estimate_extended)
+    for p, j in zip(pts, js):
+        x, y, dl, ll, f = p
+        band, _ = _interp_error_band(p)
+        assert j["rate"] == pytest.approx(estimate_extended(*p)["rate_kg_m2"], abs=2e-3)
+        assert j["band"] == pytest.approx(band, abs=1e-6)
+        assert j["sy"] == pytest.approx(_slope(p, 1, 0.5), abs=1e-6)
+        assert j["load"] == pytest.approx(0.5 * (_slope(p, 2, 0.5) + _slope(p, 3, 0.5)), abs=1e-6)
+        assert j["fcu"] == pytest.approx(_slope(p, 4, 2.5) * 5, abs=1e-6)
+        assert j["transpose"] == pytest.approx(_rate_at([y, x, dl, ll, f]), abs=1e-6)
+        assert j["eq"] == pytest.approx(_screening_eq(*p), abs=1e-6)
+
+
 # ---------------- new derived-insight features ----------------
 
 def test_uncertainty_band_zero_at_grid_node():

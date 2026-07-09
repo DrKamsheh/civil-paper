@@ -92,6 +92,9 @@
   .warns{margin-top:8px;display:none;background:var(--warn-bg);color:var(--warn-ink);
          border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.4;
          max-height:30vh;overflow-y:auto;overscroll-behavior:contain}
+  /* stronger cue for the serious warnings (deflection/punching may govern, estimators
+     disagree) vs ordinary range-clamping — a red edge, theme-independent */
+  .warns.danger{border-left:4px solid #e5484d;padding-left:9px}
   #tablewrap{display:none;overflow:auto;margin-top:8px;flex:1;min-height:0}
   table{border-collapse:collapse;width:100%;font-size:12.5px}
   th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid);
@@ -194,6 +197,9 @@
 
 <script>
 const DATA = __PTAID_DATA__;
+// ===PARITY-CORE-START — DOM-free numeric core, kept in lockstep with ptaid/__init__.py.
+// tests/test_ptaid.py extracts everything to PARITY-CORE-END and runs it in node,
+// asserting it matches the Python package to the decimal (guards against drift).
 const XG=[6,7,8,9,10], YG=[6,7,8,9,10], LG=[2,3,4], FG=[30,35,40];
 const SERIES=[{ll:2,var:'--s1',name:'LL = 2 kN/m²'},{ll:3,var:'--s2',name:'LL = 3 kN/m²'},{ll:4,var:'--s3',name:'LL = 4 kN/m²'}];
 
@@ -285,6 +291,7 @@ function screeningEq(x,y,dl,ll,f){
   return EQ.c+EQ.Lmax*Lx+EQ.Lmax2*Lx*Lx+EQ.Lmin*Ln+EQ.Lmin2*Ln*Ln+EQ.LmaxLmin*Lx*Ln+EQ.w*w+EQ.wLmax*w*Lx+EQ.fcu*f;
 }
 const sgn=v=>(v>=0?'+':'')+v.toFixed(2);
+// ===PARITY-CORE-END
 
 const $=id=>document.getElementById(id);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -326,6 +333,8 @@ function update(){
   const w=$('warns');
   w.style.display=warns.length?'block':'none';
   w.textContent=warns.join(' ');
+  // flag the serious warnings (physical boundary breached / estimators diverge)
+  w.classList.toggle('danger', warns.some(m=>/deflection|understate|disagree|govern/.test(m)));
   // continuous 1-decimal values in fixed-width slots: updates live, never reflows
   const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
   $('ctitle').innerHTML=`Steel rate vs. span Y<br><span class="ctitle-sub">`
@@ -359,6 +368,20 @@ function drawChart(p){
   else { lo=Math.floor(Math.min(...all)*2)/2-0.5; hi=Math.ceil(Math.max(...all)*2)/2+0.5; }
   const YMAX=chartYMax(p); const sx=y=>M.l+(y-6)/(YMAX-6)*pw, sy=v=>M.t+(hi-v)/(hi-lo)*ph;
   let g='';
+  // boundary shading (drawn first, so curves paint on top): the region past the
+  // 10 m grid edge is tinted 'extrapolated', and past ~11 m a red line marks where
+  // deflection/punching typically start to govern (the load-balancing estimate may
+  // then understate the steel) — a visual echo of the text warnings.
+  if(YMAX>10){
+    const x10=sx(10), xe=M.l+pw, bw=xe-x10;
+    g+=`<rect x="${x10.toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${ph}" fill="${css('--s3')}" fill-opacity="0.10"/>`;
+    if(bw>52) g+=`<text x="${(x10+bw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">extrapolated</text>`;
+    if(YMAX>=11){
+      const x11=sx(11);
+      g+=`<line x1="${x11.toFixed(1)}" y1="${M.t}" x2="${x11.toFixed(1)}" y2="${M.t+ph}" stroke="#e5484d" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      g+=`<text transform="translate(${(x11-5).toFixed(1)} ${(M.t+ph/2).toFixed(1)}) rotate(-90)" text-anchor="middle" fill="#e5484d" font-size="9">deflection may govern ≥ 11 m</text>`;
+    }
+  }
   // gridlines + y ticks
   for(let v=Math.ceil(lo);v<=hi;v+=1){
     g+=`<line x1="${M.l}" y1="${sy(v)}" x2="${M.l+pw}" y2="${sy(v)}" stroke="${css('--grid')}" stroke-width="1"/>`;

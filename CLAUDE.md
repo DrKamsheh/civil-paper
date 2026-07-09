@@ -20,8 +20,10 @@ goal is the invited full paper in *CivilEng*. See `conferences-summer-2026.md`.
   tornado at the query point), an orientation/transpose comparison, and — when extrapolating — a
   second estimate from the §5.3 governing-span equation whose agreement with the load-balancing
   proxy sizes the band (divergence is flagged). Constants `_EQ` (equation coeffs) and the insight
-  helpers are mirrored in `docs/index.template.html`; keep them in sync (a node parity check
-  confirms JS==Python to the decimal).
+  helpers are mirrored in `docs/index.template.html` between the `PARITY-CORE-START/END` markers;
+  keep them in sync — the automated `test_js_python_numeric_parity` runs that JS block in node and
+  asserts it matches Python to the decimal, so any one-sided change to the proxy/equation/constants
+  fails CI. The chart shades the extrapolation region (>10 m) and marks the ~11 m deflection line.
 - `docs/index.html` — self-contained web calculator (same data/algorithm as ptaid, embedded);
   deployed by `.github/workflows/pages.yml` to GitHub Pages on push to main.
   **GENERATED — do not hand-edit.** Edit `docs/index.template.html` (markup/JS) or
