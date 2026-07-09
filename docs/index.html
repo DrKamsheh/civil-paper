@@ -29,9 +29,9 @@
         display:flex;flex-direction:column;gap:10px}
   .apphead{display:flex;justify-content:space-between;align-items:center;gap:10px}
   h1{font-size:18px;margin:0}
-  .headbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-  .infobtn{font-size:12px;color:var(--ink-2);background:none;border:1px solid var(--axis);
-           border-radius:6px;padding:4px 9px;cursor:pointer;white-space:nowrap}
+  .headbtns{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;flex:none}
+  .infobtn{font-size:11px;color:var(--ink-2);background:none;border:1px solid var(--axis);
+           border-radius:6px;padding:3px 7px;cursor:pointer;white-space:nowrap}
   #info{font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--surface-1);
         border:1px solid var(--ring);border-radius:8px;padding:10px 12px}
   .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;
@@ -121,7 +121,9 @@
   /* Mobile: condense vertically so the whole tool fits with minimal scrolling */
   @media (max-width:520px){
     .wrap{padding:8px;gap:7px}
-    h1{font-size:16px}
+    .apphead{gap:6px}
+    h1{font-size:15px;min-width:0}
+    .infobtn{font-size:10px;padding:3px 6px}
     .card{padding:9px}
     .controls{gap:5px 10px}
     /* narrower number box on mobile (~half) so the slider gets the extra width */
