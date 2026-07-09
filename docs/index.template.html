@@ -595,6 +595,7 @@ const demo = { running:false, raf:0, timer:0, frame:null };
 const setF=(id,v)=>{ $(id).value=(Math.round(v*100)/100); };
 const easeInOut=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
+const DEMO_SPEED=1.6;         // >1 slows the whole demo uniformly (tweens + pauses)
 const READ=3600, HOLD=2600;   // pause to read a new caption / to absorb the result
 // Captions kept short and similar in length so the fixed-height box never overflows.
 const CAP={
@@ -656,8 +657,8 @@ function runTimeline(tl, i){
   if(i>=tl.length){ runTimeline(buildTimeline(), 0); return; }   // loop
   const step=tl[i], next=()=>runTimeline(tl, i+1);
   if(step.cap){ fadeCap(step.cap); next(); }
-  else if(step.pause){ demo.timer=setTimeout(next, step.pause); }
-  else if(step.tween){ tweenTo(step.tween, step.ms, next); }
+  else if(step.pause){ demo.timer=setTimeout(next, step.pause*DEMO_SPEED); }
+  else if(step.tween){ tweenTo(step.tween, step.ms*DEMO_SPEED, next); }
 }
 function stopDemo(restore){
   demo.running=false; demo.frame=null; cancelAnimationFrame(demo.raf); clearTimeout(demo.timer);
