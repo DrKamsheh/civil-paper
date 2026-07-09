@@ -315,8 +315,11 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 const IDS=['x','y','dl','ll','fcu'];
 const inputs=IDS.map($);
 
+// fall back to the default only for an empty/invalid field — NOT for a real 0
+// (a load slider at 0 must read as 0 so it flags as outside the 2–4 grid, like 0.1)
+const num=(id,def)=>{ const v=parseFloat($(id).value); return isNaN(v)?def:v; };
 function readInputs(){
-  return {x:+$('x').value||6, y:+$('y').value||6, dl:+$('dl').value||2, ll:+$('ll').value||2, fcu:+$('fcu').value||30};
+  return {x:num('x',6), y:num('y',6), dl:num('dl',2), ll:num('ll',2), fcu:num('fcu',30)};
 }
 
 // sliders: each range input drives its number twin and vice versa
