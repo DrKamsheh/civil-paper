@@ -10,7 +10,7 @@
 
 ## Title
 
-**Design Aid Curves for Two-Way Post-Tensioned Flat Slabs According to the Egyptian Code of Practice (ECP 203)**
+**Design Aid Curves for Two-Way Post-Tensioned Flat Slabs (ECP 203)**
 
 ## Authors & Affiliations
 

@@ -205,7 +205,7 @@ def add_bookmarks_and_links(doc):
     return bookmarks
 
 # ---------- Title block (single column) ----------
-para("Design Aid Curves for Two-Way Post-Tensioned Flat Slabs According to the Egyptian Code of Practice (ECP 203)",
+para("Design Aid Curves for Two-Way Post-Tensioned Flat Slabs (ECP 203)",
      size=20, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=12)
 
 AUTHORS = [
