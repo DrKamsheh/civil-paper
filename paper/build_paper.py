@@ -249,7 +249,7 @@ r = pa.add_run(
     "modelling."); r.italic = True; r.font.size = Pt(9)
 pk = para("", space_after=10)
 r = pk.add_run("Keywords— "); r.bold = True; r.italic = True; r.font.size = Pt(9)
-r = pk.add_run("post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressing steel rate; parametric study; RAM Concept")
+r = pk.add_run("post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressing steel rate; RAM Concept")
 r.italic = True; r.font.size = Pt(9)
 
 # ---------- 1. Introduction ----------

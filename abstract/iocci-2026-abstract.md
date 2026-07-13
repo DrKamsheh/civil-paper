@@ -38,7 +38,7 @@ returns" → small ≈8% effect; orientation "consistently lowered" → removed 
 
 ## Keywords
 
-Post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressing steel rate; parametric study
+Post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressing steel rate; RAM Concept
 
 ---
 
