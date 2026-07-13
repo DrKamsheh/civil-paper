@@ -116,10 +116,14 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    the X=10 anomaly — ~7.9% over
    30→40); SDL≈LL coefficients (confirms near-symmetry); span-only r 0.33–0.73. Load effect ≈0.5–0.7
    kg/m² per kN/m² (~10–15%), not the thesis's "5–11.5%". Never present one family's numbers as global.
-   Curve SHAPE: the rate–span design curves are **non-linear and non-monotonic (U/V-shaped, min ~Y=7 m)**
-   in every X-family — do NOT call them "close to linear" (that was an over-correction, now fixed). At
-   X=10 all 9 curves dip (6.74→5.70→…→9.22 for D4L4/30) at constant 230 mm thickness → aspect-ratio
-   effect, not thickness. Transposed-load rows are identical at X=8,9 and — to the printed 2-dp
+   Curve SHAPE (CORRECTED 13 Jul 2026 — do NOT say "dips near Y=7 in every family"): 220/225 curves
+   are **non-linear and non-monotonic**, but in TWO regimes — do NOT call them "close to linear"
+   (over-correction) NOR "all dip at Y=7" (also wrong). Extreme families (X=6, X=10) have a true
+   interior DIP with min at Y=7 (Y=6 elevated by the aspect-ratio anomaly; e.g. X=10 D4L4/30
+   6.74→5.70→…→9.22 at constant 230 mm → aspect-ratio effect, not thickness). Mid families (X=7,8,9)
+   instead RISE from Y=6 and HUMP/roll over near Y=8–9 (78/225 have an interior max, only 54 an
+   interior min; overall min-Y is 6 more often than 7). Paper §5.3 + abstract state this two-regime
+   shape; abstract avoids pinning a dip location. Transposed-load rows are identical at X=8,9 and — to the printed 2-dp
    precision — X=10 (five underlying X=10 values differ by ≤0.1%; genuine near-symmetry, service
    governs — NOT a table-duplication bug; verified against the Excel). Reference list: every entry must
    be cited inline (removed orphaned ACI 318-19; do NOT cite ACI 318-19 for span/depth — nonprestressed). Load: dead and live enter **symmetrically**
@@ -166,13 +170,10 @@ visible number won't auto-update — do a final pass at submission. To extend, e
 ## Open items (authors)
 
 - ~~Prof. Abdallah's email in the author block~~ RESOLVED: habdalla5@eng.cu.edu.eg.
-- **Hany Abdallah PARKED as an author** (8 Jul 2026, user directive — contribution still
-  non-existent). Removed from the paper byline (now H.M.K. + R.K.) and the Author Contributions
-  (dropped the "supervision, review and editing: H.A.A." clause). His details are kept in a
-  commented block in `build_paper.py` for trivial re-add once he actually contributes (insert as
-  the 2nd author, bump cols to 3, restore the H.A.A. contributions clause). The IOCCI abstract
-  byline was reconciled to match (Hatem + Rashad); author order confirmed Hatem (lead) over
-  Rashad, presenter Hatem (8 Jul 2026).
+- **Hany Abdallah author status:** parked 8 Jul 2026, then RE-ADDED 13 Jul 2026 (author decision,
+  before the abstract submission). Byline is now H.M.K. + H.A.A. + R.K. (Hany 2nd), and the
+  "supervision, review and editing: H.A.A." clause is restored in Author Contributions. Paper and
+  IOCCI abstract match. Order: Hatem (lead), Hany, Rashad; presenter Hatem.
 - **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
   "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;

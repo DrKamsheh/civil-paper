@@ -14,13 +14,12 @@
 
 ## Authors & Affiliations
 
-Hatem Mohamed Kotb Abdu Elsayed¹, Rashad Kamsheh²
+Hatem Mohamed Kotb Abdu Elsayed¹, Hany Ahmed Ali Abdallah¹, Rashad Kamsheh²
 ¹ Faculty of Engineering, Cairo University, Giza, Egypt
 ² Independent Researcher
 
-*(Byline matches the paper. Order confirmed: Hatem (lead) then Rashad. Hany Abdallah parked
-8 Jul 2026 pending a contribution — re-add if that changes before the 13 Jul submission.
-Presenter: Hatem.)*
+*(Byline matches the paper. Order: Hatem (lead), Hany Abdallah, Rashad. Presenter: Hatem.
+Hany re-added to the author list 13 Jul 2026 per author decision.)*
 
 ## Abstract (draft v2 — creative rewrite, 275 words, 8 Jul 2026)
 
@@ -33,7 +32,7 @@ returns" → small ≈8% effect; orientation "consistently lowered" → removed 
 
 **Methods.** A full-factorial parametric grid of two-way PT flat slabs was analysed in RAM Concept, first validated against published deflection measurements of a one-half-scale PT flat-plate test and cross-checked against an independent analysis package. Spans varied from 6.0 to 10.0 m in both directions in 1.0 m steps, with nine superimposed dead/live load combinations (2.0–4.0 kN/m² each) and three concrete strengths (30, 35 and 40 MPa); tendons were uniform in one direction and banded in the other, with the ECP 203-2020 allowable stresses and deflection limits governing the design.
 
-**Results.** The total superimposed load, with dead and live load entering at nearly equal weight, and the spans govern the steel rate, while raising the concrete grade from 30 to 40 MPa trims it by only about 8%. The rate–span curves are non-monotonic, dipping near 7.0 m before rising steeply; re-expressed in the governing (longer) and shorter span, the entire grid collapses onto a single screening equation (R² = 0.97, median error 2.6%).
+**Results.** The total superimposed load, with dead and live load entering at nearly equal weight, and the spans govern the steel rate, while raising the concrete grade from 30 to 40 MPa trims it by only about 8%. The rate–span curves are non-linear and non-monotonic, turning over within the studied span range rather than following a straight line; re-expressed in the governing (longer) and shorter span, however, the entire grid collapses onto a single screening equation (R² = 0.97, median error 2.6%).
 
 **Conclusions.** The curves, tabulated grid, screening equation and an open-source estimator with a web calculator let designers select efficient spans, estimate prestressing steel and compare floor options at the feasibility stage without building a single finite-element model.
 
@@ -53,8 +52,8 @@ Post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressin
 ### Submission checklist
 - [x] Thesis pushed to repo; abstract drafted from it
 - [x] Word count 200–300, all four sections present (v2: 275 words incl. section labels)
-- [x] Author list reconciled with the paper (8 Jul 2026): **Hatem (lead) + Rashad**; order
-      confirmed Hatem over Rashad; Hany parked pending a contribution. Presenter: Hatem.
+- [x] Author list (13 Jul 2026): **Hatem (lead), Hany Abdallah, Rashad**; matches the paper.
+      Presenter: Hatem. (Hany parked 8 Jul, re-added 13 Jul per author decision.)
 - [x] Session topic selected: Structural and Earthquake Engineering (Hatem confirmed, 1 Jul 2026)
 - [x] Presenter confirmed: Hatem — submits on Sciforum and presents live 12–13 Nov (1 Jul 2026)
 - [ ] Supervisor (Prof. Hany Abdallah) approval of draft + author list

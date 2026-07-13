@@ -208,12 +208,9 @@ def add_bookmarks_and_links(doc):
 para("Design Aid Curves for Two-Way Post-Tensioned Flat Slabs According to the Egyptian Code of Practice (ECP 203)",
      size=20, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=12)
 
-# PARKED author (re-add when a real contribution exists — insert back as the 2nd
-# entry and bump cols to 3, and restore the H.A.A. clause in Author Contributions):
-#   ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of "
-#    "Engineering, Cairo University\nGiza, Egypt", "habdalla5@eng.cu.edu.eg"),
 AUTHORS = [
     ("Hatem Mohamed Kotb Abdu Elsayed", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "Hat3m96@gmail.com"),
+    ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "habdalla5@eng.cu.edu.eg"),
     ("Rashad Kamsheh", "Independent Researcher", "rashad.kamsheh@outlook.com"),
 ]
 authors = doc.add_table(rows=1, cols=len(AUTHORS))
@@ -613,10 +610,13 @@ para(
     "effect-size terms this is far below the span and load effects, so concrete grade remains a weak lever for "
     "prestressing quantity even though it is not statistically negligible. On span alone the rate–span correlation is "
     "only moderate (r = 0.33–0.73), partly because the co-dominant load level is omitted from a span-only reading, but "
-    "also because the individual rate–span curves are markedly non-linear. In every X-family the curves are "
-    "non-monotonic, passing through a minimum near Y = 7.0 m before rising steeply — a U- or V-shape rather than a "
-    "straight line (for example, at X = 10.0 m and 30 MPa the 4.0/4.0 kN/m² rate falls from 6.74 kg/m² at Y = 6.0 m to "
-    "5.70 kg/m² at Y = 7.0 m, then climbs to 9.22 kg/m² at Y = 10.0 m). This shape arises from the changing span "
+    "also because the individual rate–span curves are markedly non-linear: 220 of the 225 curves are non-monotonic, "
+    "turning direction within the studied span range rather than following a straight line. Two shape regimes appear. "
+    "At the extreme aspect ratios — the X = 6.0 m and X = 10.0 m families — the curve dips to a minimum near Y = 7.0 m "
+    "and then rises steeply, the Y = 6.0 m value being elevated by the aspect-ratio anomaly of Section 5.2 (for "
+    "example, at X = 10.0 m and 30 MPa the 4.0/4.0 kN/m² rate is 6.74 kg/m² at Y = 6.0 m, falls to 5.70 at Y = 7.0 m, "
+    "then climbs to 9.22 at Y = 10.0 m). In the intermediate families (X = 7.0–9.0 m) the rate instead rises from the "
+    "shorter span and rolls over near Y = 8.0–9.0 m. Both regimes arise from the changing span "
     "aspect ratio and the associated shift in which tendon direction governs (Section 5.2), compounded at intermediate "
     "spans by the slab-thickness step-ups, where a deeper slab momentarily balances more load for the same prestress; "
     "at X = 10.0 m the thickness is constant at 230 mm, so there the aspect-ratio effect acts alone. A single linear "
@@ -711,7 +711,7 @@ para(
 # ---------- Back matter ----------
 heading(None, "AUTHOR CONTRIBUTIONS")
 para("Conceptualization, methodology, software, formal analysis, investigation, writing—original draft: "
-     "H.M.K.; writing—review and editing, validation: R.K. All authors "
+     "H.M.K.; supervision, review and editing: H.A.A.; writing—review and editing, validation: R.K. All authors "
      "have read and agreed to the published version of the manuscript.")
 heading(None, "DATA AVAILABILITY STATEMENT")
 para("The complete 675-case parametric dataset (prestressing-steel-rate and slab-thickness values), the ptaid "
