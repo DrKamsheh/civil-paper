@@ -173,7 +173,7 @@ visible number won't auto-update — do a final pass at submission. To extend, e
 - **Hany Abdallah author status:** parked 8 Jul 2026, then RE-ADDED 13 Jul 2026 (author decision,
   before the abstract submission). Byline is now H.M.K. + H.A.A. + R.K. (Hany 2nd), and the
   "supervision, review and editing: H.A.A." clause is restored in Author Contributions. Paper and
-  IOCCI abstract match. Order: Hatem (lead), Hany, Rashad; presenter Hatem.
+  IOCCI abstract match. Order: Hatem (lead), Rashad, Hany; presenter Hatem.
 - **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
   "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;

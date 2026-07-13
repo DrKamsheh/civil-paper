@@ -210,8 +210,8 @@ para("Design Aid Curves for Two-Way Post-Tensioned Flat Slabs According to the E
 
 AUTHORS = [
     ("Hatem Mohamed Kotb Abdu Elsayed", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "Hat3m96@gmail.com"),
-    ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "habdalla5@eng.cu.edu.eg"),
     ("Rashad Kamsheh", "Independent Researcher", "rashad.kamsheh@outlook.com"),
+    ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "habdalla5@eng.cu.edu.eg"),
 ]
 authors = doc.add_table(rows=1, cols=len(AUTHORS))
 authors.alignment = 1
@@ -711,7 +711,7 @@ para(
 # ---------- Back matter ----------
 heading(None, "AUTHOR CONTRIBUTIONS")
 para("Conceptualization, methodology, software, formal analysis, investigation, writing—original draft: "
-     "H.M.K.; supervision, review and editing: H.A.A.; writing—review and editing, validation: R.K. All authors "
+     "H.M.K.; writing—review and editing, validation: R.K.; supervision, review and editing: H.A.A. All authors "
      "have read and agreed to the published version of the manuscript.")
 heading(None, "DATA AVAILABILITY STATEMENT")
 para("The complete 675-case parametric dataset (prestressing-steel-rate and slab-thickness values), the ptaid "
