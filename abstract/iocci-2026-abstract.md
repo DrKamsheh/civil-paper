@@ -57,5 +57,8 @@ Post-tensioned flat slabs; design aid curves; Egyptian Code ECP 203; prestressin
 - [x] Session topic selected: Structural and Earthquake Engineering (Hatem confirmed, 1 Jul 2026)
 - [x] Presenter confirmed: Hatem — submits on Sciforum and presents live 12–13 Nov (1 Jul 2026)
 - [ ] Supervisor (Prof. Hany Abdallah) approval of draft + author list
-- [ ] Sciforum account created (institutional email preferred over gmail)
-- [ ] Submitted before 13 July 2026 — save confirmation here
+- [x] Sciforum account created
+- [x] **SUBMITTED 13 July 2026** ✅ (title: "Design Aid Curves for Two-Way Post-Tensioned Flat
+      Slabs (ECP 203)"; authors Hatem/Rashad/Hany; presenter & corresponding author Hatem;
+      session S3; 289 words). Acceptance notification expected 14 Aug 2026. Save the Sciforum
+      confirmation email / submission ID here: __________
