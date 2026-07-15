@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 software/_source_bundle.html
 paper/paper-preview.html
+# Python packaging artifacts (pip install ./software)
+software/build/
+software/*.egg-info/
+software/dist/
+.venv/
+venv/
