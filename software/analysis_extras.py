@@ -163,6 +163,33 @@ def fcu_steps():
     print(f"  n={len(steps)}  min={min(steps):.2f}  mean={st.mean(steps):.3f}  max={max(steps):.2f}")
 
 
+def curve_monotonicity():
+    """Non-monotonic rate-Y-span curve count (Section 5.3 '130 of the 135')."""
+    print("\n=== 7. Rate-Y-span curve monotonicity ===")
+
+    def non_mono(vals):
+        inc = all(vals[i] <= vals[i + 1] for i in range(len(vals) - 1))
+        dec = all(vals[i] >= vals[i + 1] for i in range(len(vals) - 1))
+        return not (inc or dec)
+
+    n = bad = 0
+    for x in SPANS:
+        for dl in LOADS:
+            for ll in LOADS:
+                for f in FCUS:
+                    n += 1
+                    bad += non_mono([rate(x, dl, ll, y, f) for y in SPANS])
+    print(f"  Y-direction curves (X-family x load case x fcu): {bad}/{n} non-monotonic")
+    n = bad = 0
+    for y in SPANS:
+        for dl in LOADS:
+            for ll in LOADS:
+                for f in FCUS:
+                    n += 1
+                    bad += non_mono([rate(x, dl, ll, y, f) for x in SPANS])
+    print(f"  X-direction curves (Y-family x load case x fcu): {bad}/{n} non-monotonic")
+
+
 if __name__ == "__main__":
     loo()
     main_effects()
@@ -170,3 +197,4 @@ if __name__ == "__main__":
     design_chart()
     orientation_by_gap()
     fcu_steps()
+    curve_monotonicity()

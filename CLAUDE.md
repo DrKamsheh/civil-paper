@@ -94,8 +94,15 @@ visible number won't auto-update — do a final pass at submission. To extend, e
 - When citing a work for a claim, the work must support *that specific claim*
   (topic overlap is not enough). Known traps already caught here: ACI 318-19 span/depth
   tables are for nonprestressed slabs; Padhiar 2017 compares PT-with-drop vs PT-without-drop
-  (not RC vs PT); the Hemakom verification slab is one-half-scale, nine panels
-  (per Burns & Hemakom 1977) — the thesis itself misstates this.
+  (not RC vs PT); the Hemakom verification slab (CORRECTED 15 Jul 2026, reviewer-caught): it is
+  the dissertation's **one-third-scale** distributed-tendon (70/30) Slab I published in Burns &
+  Hemakom **1977** — nominal 2.75 in (thesis Fig 3.2 drawing) vs 2.9 in as-built (1977 journal
+  account), 2.5-ft overhangs, 70-psf load stage. The **1985** Burns & Hemakom paper
+  (DOI 10.1061/(ASCE)0733-9445(1985)111:9(1899), now in references.json) is the COMPANION
+  one-half-scale BANDED slab (50 psf service) — a different specimen; do not conflate. The repo's
+  earlier note here ("one-half-scale per Burns & Hemakom 1977") was itself wrong: the thesis's
+  "one-third scale" was right and its thickness is the nominal value. Paper §3 now cites both
+  papers and distinguishes the specimens.
 
 ## Revision checklist (apply on every substantive edit)
 
@@ -116,14 +123,16 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    the X=10 anomaly — ~7.9% over
    30→40); SDL≈LL coefficients (confirms near-symmetry); span-only r 0.33–0.73. Load effect ≈0.5–0.7
    kg/m² per kN/m² (~10–15%), not the thesis's "5–11.5%". Never present one family's numbers as global.
-   Curve SHAPE (CORRECTED 13 Jul 2026 — do NOT say "dips near Y=7 in every family"): 220/225 curves
+   Curve SHAPE (CORRECTED 13 Jul 2026; COUNT re-corrected 15 Jul 2026 — a reviewer caught that
+   "220/225" reproduced from nothing): **130/135** rate–Y-span curves (5 X-families × 9 load cases
+   × 3 fcu — the only defensible denominator; reproduce via `analysis_extras.py curve_monotonicity`)
    are **non-linear and non-monotonic**, but in TWO regimes — do NOT call them "close to linear"
    (over-correction) NOR "all dip at Y=7" (also wrong). Extreme families (X=6, X=10) have a true
    interior DIP with min at Y=7 (Y=6 elevated by the aspect-ratio anomaly; e.g. X=10 D4L4/30
    6.74→5.70→…→9.22 at constant 230 mm → aspect-ratio effect, not thickness). Mid families (X=7,8,9)
-   instead RISE from Y=6 and HUMP/roll over near Y=8–9 (78/225 have an interior max, only 54 an
-   interior min; overall min-Y is 6 more often than 7). Paper §5.3 + abstract state this two-regime
-   shape; abstract avoids pinning a dip location. Transposed-load rows are identical at X=8,9 and — to the printed 2-dp
+   instead RISE from Y=6 and HUMP/roll over near Y=8–9 (of the 135 curves: 76 have an interior max,
+   66 an interior min; argmin is Y=6 for 81 curves vs Y=7 for 54). Paper §5.3 + abstract state this
+   two-regime shape; abstract avoids pinning a dip location. Transposed-load rows are identical at X=8,9 and — to the printed 2-dp
    precision — X=10 (five underlying X=10 values differ by ≤0.1%; genuine near-symmetry, service
    governs — NOT a table-duplication bug; verified against the Excel). Reference list: every entry must
    be cited inline (removed orphaned ACI 318-19; do NOT cite ACI 318-19 for span/depth — nonprestressed). Load: dead and live enter **symmetrically**
@@ -148,7 +157,10 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    Tendon-orientation claim REFINED (Jul 2026, reviewer-prompted gap analysis): the effect is
    aspect-ratio-dependent, NOT one global number. Gaps 1–3 m (ratio ≤ 1.5): non-systematic
    (band-long lower in 36%/53%/28% of cases), mean |diff| 2.7%, median ~0 — the old "minor,
-   non-systematic" story holds THERE. Gap 4 m (6×10 only, ratio 1.67): band-LONG lower in 27/27
+   non-systematic" story holds THERE on average, BUT (added 15 Jul 2026, reviewer-caught) the tail
+   is wide: 6×9 D2L2/40 differs 27% (2.98 band-long vs 2.35 band-short — band-SHORT lower, i.e.
+   opposite sign to the 6×10 anomaly). "Non-systematic" = sign unpredictable, NOT always small;
+   paper §5.2 now says so explicitly. Gap 4 m (6×10 only, ratio 1.67): band-LONG lower in 27/27
    cases, mean 24%, max 32.8% (5.16 vs 6.74 at D4L4/30) — large and one-directional, driven by
    the X=10/Y=6 aspect-ratio anomaly (same kink as the curve dip and the max fcu step 0.51).
    Paper §5.2/conclusions now state both regimes; the blanket thesis claim (p115 "band long is
@@ -174,7 +186,25 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   before the abstract submission). Byline is now H.M.K. + H.A.A. + R.K. (Hany 2nd), and the
   "supervision, review and editing: H.A.A." clause is restored in Author Contributions. Paper and
   IOCCI abstract match. Order: Hatem (lead), Rashad, Hany; presenter Hatem.
-- **Ask Hatem next round:** RAM Concept version to state (thesis mixes "V8", "Version 2015",
+- **Peer-review response (15 Jul 2026, external major-revision feedback):** fixed same day —
+  Hemakom specimen mis-citation (§3 + references.json, see known-traps), validation stats
+  quantified (19% mean overprediction, max 40%, MAE 0.015 in — "slightly conservative" removed),
+  deflection-validation ≠ quantity-validation stated in §3, curve count 220/225→130/135,
+  §5.2 orientation 27% tail added, "banded span dominant" → both spans (Fig 8 has X 1.87 > Y 1.56),
+  "first ECP aids" reframed to span/load-grid/tooling novelty, ACI≈ECP equivalence scoped,
+  p-values framed as descriptive, Eq. (1) numbered with coefficient units, "optimum rate" defined,
+  flat-plate gloss, stale "programming interface" future-work removed, LICENSE (MIT) +
+  software/pyproject.toml + requirements.txt + tests.yml CI added, thesis PDF redacted (phones,
+  home address, DOB on p4 — NOTE: unredacted version remains in git history; full scrub needs a
+  history rewrite, user decision). NOT done (author decisions / needs Hatem): design-basis table
+  (RAM inputs: tendon type/area/jacking/losses/drape/cover/band width, optimization procedure,
+  mesh/BCs — reviewer point 2), gating the calculator's extended extrapolation mode (reviewer
+  point 6; currently kept with uncertainty bands), removing the copyrighted /codes PDFs from the
+  public repo, IEEE-format points (moot — venue is MDPI), release DOI (Zenodo) for the dataset.
+- **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
+  scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
+  the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);
+  RAM Concept version to state (thesis mixes "V8", "Version 2015",
   "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;
   the underlying absolute-kg data behind Fig 7 (banded

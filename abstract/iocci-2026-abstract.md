@@ -28,6 +28,12 @@ superimposed load with dead ≈ live; "identical" interchange → nearly identic
 returns" → small ≈8% effect; orientation "consistently lowered" → removed (minor, non-systematic);
 "calibrated against simplified numerical models" → validated against the one-half-scale test.)*
 
+> **POST-SUBMISSION CORRECTION (15 Jul 2026, do NOT carry into the proceedings paper):** the
+> submitted Methods sentence says "one-half-scale PT flat-plate test" — the verification specimen
+> is actually the **one-third-scale** distributed-tendon slab of Hemakom (1975) / Burns & Hemakom
+> (1977); "one-half-scale" was a repo-side error (see CLAUDE.md known-traps). The proceedings
+> paper says one-third-scale; if Sciforum allows abstract edits before publication, fix it there too.
+
 **Introduction.** Every feasibility study of a post-tensioned (PT) floor asks the same two questions: how far can the slab span, and how much prestressing steel will it need? Answering them still requires a full finite-element model for every candidate geometry, and no primary design aids calibrated to the Egyptian Code of Practice (ECP 203-2020) exist. This study condenses 675 code-compliant designs into curves, a screening equation and a free calculator that answer both questions in seconds.
 
 **Methods.** A full-factorial parametric grid of two-way PT flat slabs was analysed in RAM Concept, first validated against published deflection measurements of a one-half-scale PT flat-plate test and cross-checked against an independent analysis package. Spans varied from 6.0 to 10.0 m in both directions in 1.0 m steps, with nine superimposed dead/live load combinations (2.0–4.0 kN/m² each) and three concrete strengths (30, 35 and 40 MPa); tendons were uniform in one direction and banded in the other, with the ECP 203-2020 allowable stresses and deflection limits governing the design.

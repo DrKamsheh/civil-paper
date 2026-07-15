@@ -120,6 +120,11 @@
   "verified": true
  },
  {
+  "apa7": "Burns, N. H., & Hemakom, R. (1985). Test of post-tensioned flat plate with banded tendons. Journal of Structural Engineering, 111(9), 1899–1915. https://doi.org/10.1061/(ASCE)0733-9445(1985)111:9(1899)",
+  "doi": "10.1061/(ASCE)0733-9445(1985)111:9(1899)",
+  "verified": "Crossref-verified 15 Jul 2026: DOI resolves to 'Test of Post-Tensioned Flat Plate with Banded Tendons', J. Struct. Eng. 111(9), Sept 1985. This is the COMPANION one-half-scale BANDED-tendon slab (50 psf service), NOT the distributed-tendon Slab I modelled in Section 3."
+ },
+ {
   "apa7": "Aalami, B. O., & Jurgens, J. D. (2003). Guidelines for the design of post-tensioned floors. Concrete International, 25(3), 77–83.",
   "doi": null,
   "verified": true
