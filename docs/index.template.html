@@ -105,6 +105,10 @@
   /* stronger cue for the serious warnings (deflection/punching may govern, estimators
      disagree) vs ordinary range-clamping — a red edge, theme-independent */
   .warns.danger{border-left:4px solid #e5484d;padding-left:9px}
+  .research{display:flex;gap:8px;align-items:flex-start;margin-top:12px;
+            font-size:11.5px;line-height:1.45;color:var(--ink-2);cursor:pointer}
+  .research input{margin-top:2px;accent-color:#e5484d}
+  .provnote{margin-top:8px;font-size:10.5px;line-height:1.45;color:var(--ink-muted)}
   #tablewrap{display:none;overflow:auto;margin-top:8px;flex:1;min-height:0}
   table{border-collapse:collapse;width:100%;font-size:12.5px}
   th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid);
@@ -162,15 +166,22 @@
         slabs per the Egyptian Code of Practice (ECP&nbsp;203-2020), interpolating the 675-case
         parametric grid of Kotb (2025), Cairo University.</p>
         <p><b>Scope:</b> gravity loads only · uniform tendons in X, banded in Y · regular column grids ·
-        spans 6–10 m · superimposed dead &amp; live load 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa. Inputs
-        beyond these ranges (spans to 13 m, loads to 7 kN/m²) use physics-scaled extrapolation
-        (shown dashed) cross-checked against an independent governing-span equation, and are flagged.
+        spans 6–10 m · superimposed dead &amp; live load 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa. Outside
+        this validated domain the calculator returns <b>no value</b> — the study's applicability box
+        requires project-specific analysis there. An optional <b>research mode</b> (off by default)
+        exposes an <b>unvalidated</b> physics-scaled screening extrapolation (spans to 13 m, loads to
+        7 kN/m², shown dashed and cross-checked against an independent governing-span equation); it is
+        an indication for research, never a design value.
         The rates are <b>service-governed</b> — set by the ECP 203-2020 allowable-stress and deflection
         checks; in the source study the ultimate limit state was satisfied without extra prestressing,
         but this tool does not itself check flexural or punching strength. Feasibility estimates only;
         always verify by detailed design.</p>
         <p>Each result also reports a local interpolation-uncertainty band (±), a transpose comparison
-        (banding the other direction), and the local sensitivity to span, load and f<sub>cu</sub>.</p>
+        (banding the other direction), and the local sensitivity to span, load and f<sub>cu</sub>.
+        Independent of that band, the grid was computed in a single package (RAM Concept, ACI-based
+        analysis with ECP 203-2020 limits); a cross-software check against ADAPT Builder averaged
+        ~95% (range 84–102%), so every value carries roughly ±6% modelling uncertainty on top of the
+        interpolation band.</p>
         <p><b>Source:</b> Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs
         According to the Egyptian Code</i>, M.Sc. thesis, Cairo University ·
         <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
@@ -198,10 +209,12 @@
         <p><b>5. Buttons.</b> <b>▶ Demo</b> plays a short guided tour; <b>Table</b> lists the numbers;
         <b>↺</b> resets to the worked example. The address bar keeps your inputs, so you can bookmark
         or share a specific query.</p>
-        <p><b>Out of range?</b> Values beyond the studied grid (spans 6–10 m, loads 2–4 kN/m²,
-        f<sub>cu</sub> 30–40 MPa) are extrapolated and flagged; the chart shades that region and marks
-        the ~11 m span where deflection and punching shear typically start to govern. Treat those as
-        indicative and confirm by detailed design.</p>
+        <p><b>Out of range?</b> Beyond the studied grid (spans 6–10 m, loads 2–4 kN/m²,
+        f<sub>cu</sub> 30–40 MPa) the calculator shows no number — those bays need project-specific
+        analysis. Ticking <b>Research mode</b> opts into an <b>unvalidated</b> screening extrapolation
+        (dashed; the chart shades that region and marks the ~11 m span where deflection and punching
+        shear typically start to govern). Research indication only — never use it as a design
+        value.</p>
       </div>
     </div>
   </div>
@@ -224,6 +237,9 @@
           <input id="fcu" type="number" value="40" step="1" min="20" max="60">
           <input id="fcur" type="range" value="40" step="1" min="20" max="60" aria-label="Concrete strength slider"></div>
       </div>
+      <label class="research"><input type="checkbox" id="research">
+        <span><b>Research mode</b> — unvalidated screening extrapolation beyond the studied grid
+        (6–10&nbsp;m, 2–4&nbsp;kN/m², 30–40&nbsp;MPa). Off = out-of-domain inputs return no value.</span></label>
     </section>
     <section class="card chartcard" style="position:relative">
       <div class="insights" id="insights"></div>
@@ -248,6 +264,9 @@
         <div class="tile"><div class="k">Steel / panel</div><div class="v" id="panel">–</div><div class="u">kg</div></div>
       </div>
       <div class="warns" id="warns"></div>
+      <div class="provnote">Grid computed in RAM Concept (ACI-based analysis, ECP 203-2020 limits);
+        cross-software check vs ADAPT Builder averaged ~95% (range 84–102%) — treat every value as
+        carrying roughly ±6% modelling uncertainty in addition to the ± interpolation band.</div>
       <div class="tt" id="tt"></div>
     </section>
   </div>
@@ -376,19 +395,46 @@ IDS.forEach(id=>{
 function readHash(){
   const h=new URLSearchParams(location.hash.slice(1));
   IDS.forEach(id=>{ const v=parseFloat(h.get(id)); if(!isNaN(v)) $(id).value=v; });
+  if(h.get('research')==='1') $('research').checked=true;
 }
 let hashT=0;
 function writeHash(){
   clearTimeout(hashT);
   hashT=setTimeout(()=>{
     const p=readInputs();
-    history.replaceState(null,'','#'+IDS.map(id=>id+'='+p[id]).join('&'));
+    history.replaceState(null,'','#'+IDS.map(id=>id+'='+p[id]).join('&')
+      +($('research').checked?'&research=1':''));
   },250);
 }
 
 let curveCache=null;
+const researchOn=()=>$('research').checked;
+const inGrid=p=>p.x>=6&&p.x<=10&&p.y>=6&&p.y<=10&&p.dl>=2&&p.dl<=4&&p.ll>=2&&p.ll<=4&&p.fcu>=30&&p.fcu<=40;
 function update(){
   const p=readInputs();
+  // Domain gate: outside the validated grid the calculator returns NO value
+  // unless research mode is explicitly on (paper Table 3: project-specific
+  // analysis required out there; extrapolation is an unvalidated indication).
+  if(!inGrid(p) && !researchOn()){
+    ['rate','thick','panel'].forEach(id=>$(id).textContent='–');
+    $('rateunit').innerHTML='kg/m²';
+    $('insights').innerHTML='';
+    const w=$('warns');
+    w.style.display='block'; w.classList.add('danger');
+    w.textContent='Outside the validated domain (spans 6–10 m, dead & live 2–4 kN/m², '
+      +'fcu 30–40 MPa): no estimate is returned — a project-specific analysis is required. '
+      +'Tick "Research mode" to see an UNVALIDATED screening extrapolation instead.';
+    syncSliders();
+    if(!demo.running) writeHash();
+    const pc={...p, x:clamp(p.x,6,10), y:clamp(p.y,6,10), dl:clamp(p.dl,2,4),
+              ll:clamp(p.ll,2,4), fcu:clamp(p.fcu,30,40)};
+    const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
+    $('ctitle').innerHTML=`Steel rate vs. span Y<br><span class="ctitle-sub">`
+      +`X ${ns(pc.x)} · Y ${ns(pc.y)} · DL ${ns(pc.dl)} · f<sub>cu</sub> ${ns(pc.fcu)}</span>`;
+    drawChart(pc);
+    drawTable(pc);
+    return;
+  }
   const r=estimate(p.x,p.y,p.dl,p.ll,p.fcu);
   $('rate').textContent=r.rate.toFixed(2);
   $('thick').textContent=Math.round(r.t);
@@ -412,11 +458,12 @@ function update(){
     ins=`<span>Transpose (band X): <b>${o.other.toFixed(2)}</b> kg/m² (${o.diff>=0?'+':''}${o.diff.toFixed(1)}%) · ${rec}${swap}</span>`
        +`<span>Local: <b>${sgn(s.sy)}</b>/m Y · <b>${sgn(s.load)}</b> per kN/m² load · <b>${sgn(s.fcu)}</b> per 5 MPa f<sub>cu</sub></span>`;
   } else {
+    warns.unshift('RESEARCH MODE — unvalidated screening extrapolation; an indication for research, never a design value.');
     const eq=screeningEq(p.x,p.y,p.dl,p.ll,p.fcu);
     const rel=r.rate?Math.abs(r.rate-eq)/r.rate:0, unc=Math.min(0.35,Math.max(0.12,rel));
     if(rel>0.15) warns.push(`The two independent estimators disagree by about ${Math.round(rel*100)}% (load-balancing proxy ${r.rate.toFixed(2)} vs governing-span equation ${eq.toFixed(2)} kg/m²) — the spread is the uncertainty; confirm by analysis.`);
     bandTxt=' · ±'+Math.round(unc*100)+'%';
-    ins=`<span>Second estimate (governing-span equation): <b>${eq.toFixed(2)}</b> kg/m²</span>`;
+    ins=`<span>Second estimate (governing-span equation): <b>${eq.toFixed(2)}</b> kg/m² · <span class="ins-lo">research use only</span></span>`;
   }
   $('rateunit').innerHTML='kg/m²'+bandTxt;
   $('insights').innerHTML=ins;
@@ -424,7 +471,7 @@ function update(){
   w.style.display=warns.length?'block':'none';
   w.textContent=warns.join(' ');
   // flag the serious warnings (physical boundary breached / estimators diverge)
-  w.classList.toggle('danger', warns.some(m=>/deflection|understate|disagree|govern/.test(m)));
+  w.classList.toggle('danger', warns.some(m=>/deflection|understate|disagree|govern|RESEARCH/.test(m)));
   syncSliders();
   if(!demo.running) writeHash();
   // continuous 1-decimal values in fixed-width slots: updates live, never reflows
@@ -590,6 +637,7 @@ const setInfo=wireModal('infoModal','infobtn','infoClose');
 const setHow=wireModal('howModal','howbtn','howClose');
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ setInfo(false); setHow(false); } });
 inputs.forEach(el=>el.addEventListener('input',()=>{ if(!demo.running) update(); }));
+$('research').addEventListener('change',()=>{ if(!demo.running) update(); });
 addEventListener('resize',()=>drawChart(readInputs()));
 if(window.ResizeObserver){ new ResizeObserver(()=>{ if(!demo.running) drawChart(readInputs()); }).observe($('chartwrap')); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
@@ -610,7 +658,7 @@ const CAP={
   span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel; the rise flattens past about 8&nbsp;m.',
   load:'<b>2 · Load lifts every curve.</b> Dead and live load count equally; only their <i>total</i> matters.',
   fcu :'<b>3 · Concrete strength barely helps.</b> 30 to 40&nbsp;MPa shifts the curves only slightly.',
-  ext :'<b>4 · Beyond the grid, it extrapolates.</b> Past 10&nbsp;m the curve is dashed (±20%, not validated).',
+  ext :'<b>4 · Research mode (opt-in).</b> By default, beyond the grid there is no number. Opting in shows an unvalidated dashed indication (±20%).',
   reset:'<b>↻ Looping back to the start…</b>',
 };
 
@@ -636,10 +684,12 @@ function buildTimeline(){
     {cap:CAP.fcu}, {pause:READ},
     {tween:{fcu:40}, ms:4600}, {pause:HOLD},
     {cap:CAP.ext}, {pause:READ},
+    {research:true},                       // the demo opts in for its own sweep
     {tween:{fcu:30, dl:3}, ms:2200},       // settle before the extrapolation sweep
     {tween:{y:13}, ms:6000}, {pause:HOLD+1200},
     {cap:CAP.reset}, {pause:1800},
-    {tween:{y:6, dl:2, fcu:30}, ms:4400}, {pause:1200},   // slow, smooth reset to scene 1
+    {tween:{y:6, dl:2, fcu:30}, ms:4400},   // slow, smooth reset to scene 1
+    {research:false}, {pause:1200},
   ];
 }
 
@@ -668,9 +718,11 @@ function runTimeline(tl, i){
   if(step.cap){ fadeCap(step.cap); next(); }
   else if(step.pause){ demo.timer=setTimeout(next, step.pause*DEMO_SPEED); }
   else if(step.tween){ tweenTo(step.tween, step.ms*DEMO_SPEED, next); }
+  else if('research' in step){ $('research').checked=step.research; update(); next(); }
 }
 function stopDemo(restore){
   demo.running=false; demo.frame=null; cancelAnimationFrame(demo.raf); clearTimeout(demo.timer);
+  $('research').checked=demo.research0||false;   // demo never leaves research mode on
   $('demobtn').textContent='▶ Demo'; $('demobtn').classList.remove('active');
   $('demobtn').setAttribute('aria-pressed',false);
   const cap=$('democap'); cap.style.opacity=0; setTimeout(()=>{cap.hidden=true;},300);
@@ -679,7 +731,7 @@ function stopDemo(restore){
 }
 $('demobtn').onclick=()=>{
   if(demo.running){ stopDemo(true); return; }
-  demo.running=true;
+  demo.running=true; demo.research0=$('research').checked;
   $('demobtn').textContent='■ Stop'; $('demobtn').classList.add('active');
   $('demobtn').setAttribute('aria-pressed',true);
   if($('tablewrap').style.display==='block') $('tbtn').onclick();  // ensure chart view

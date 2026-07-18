@@ -271,8 +271,10 @@ para(
     "At the feasibility stage, however, engineers must estimate slab thickness, efficient span lengths and the quantity "
     "of prestressing steel before any detailed model exists. International guidance offers span-to-depth "
     "recommendations for PT floors (The Concrete Society, 2005; Goodchild et al., 2009; Fédération Internationale de la "
-    "Précontrainte, 1980; Post-Tensioning Institute, 2006), but no primary design aids are calibrated to the Egyptian "
-    "Code of Practice ECP 203-2020 (Egyptian Code of Practice Committee 203, 2020). In Egyptian practice this gap "
+    "Précontrainte, 1980; Post-Tensioning Institute, 2006), but design aids calibrated to the Egyptian Code of "
+    "Practice ECP 203 (Egyptian Code of Practice Committee 203, 2020) remain scarce: none covers the 6.0–10.0 m "
+    "span range common in Egyptian buildings with a full dead/live load grid, and none is paired with an accessible "
+    "estimation tool. In Egyptian practice this gap "
     "forces designers into iterative finite-element cycles for every candidate geometry, which is time-consuming for "
     "feasibility and cost studies. This paper closes that gap for the span range most common in Egyptian buildings: it "
     "develops design aids for two-way PT flat slabs to the current ECP 203-2020 — covering the 6.0–10.0 m bays and the "
@@ -433,6 +435,9 @@ tab.style = "Light Grid Accent 1"
 hdr = tab.rows[0].cells
 for c, txt in zip(hdr, ["Loc.", "Meas. (in)", "Model (in)", "Diff. (in)", "Ratio (%)"]):
     c.paragraphs[0].add_run(txt).bold = True
+# repeat the header row when the table breaks across a column/page (reviewer-caught)
+_th = OxmlElement("w:tblHeader"); _th.set(qn("w:val"), "true")
+tab.rows[0]._tr.get_or_add_trPr().append(_th)
 for row in t14:
     cells_ = tab.add_row().cells
     for c, v in zip(cells_, row):
@@ -733,7 +738,8 @@ para(
     "tendon arrangement (uniform X / banded Y), regular column grids with spans of 6.0–10.0 m, superimposed dead and "
     "live loads of 2.0–4.0 kN/m² each and fcu of 30–40 MPa, all designed to ECP 203-2020 in a single analysis "
     "package; values outside "
-    "these ranges require project-specific analysis. "
+    "these ranges require project-specific analysis, and the released estimator enforces this — outside the domain "
+    "it returns no value unless its explicitly labelled, off-by-default research mode is selected (Appendix A). "
     "Future work should extend the curves to additional tendon arrangements (distributed–distributed, banded–banded "
     "and mixed), lateral (seismic and wind) load effects, other analysis packages for cross-verification, and PT slabs "
     "with beams; new finite-element runs beyond 10.0 m would let the released estimator (Appendix A) extrapolate on "
@@ -775,11 +781,16 @@ para(
     "estimator that returns the prestressing steel rate (kg/m²), a preliminary slab thickness (mm) and the steel "
     "quantity per interior panel for any combination of spans, loads and concrete strength inside the studied ranges, "
     "using five-dimensional multilinear interpolation over the grid (spans X and Y, dead load, live load and fcu). "
-    "Inputs moderately beyond the grid (spans to 13 m, loads to 7 kN/m²) are handled by scaling the nearest grid "
-    "value with a load-balancing physics proxy and are flagged as extrapolated with an indicative ±20% uncertainty. "
-    "Beyond a span of about 11 m the tool additionally warns that deflection and punching shear are likely to govern "
+    "Outside the validated domain of Table 3 the tool returns no value by default: out-of-domain queries are "
+    "refused with a message that a project-specific analysis is required. An explicitly opted-into research mode "
+    "(a --extended flag in the package, an off-by-default checkbox in the web calculator) exposes an unvalidated "
+    "screening extrapolation for inputs moderately beyond the grid (spans to 13 m, loads to 7 kN/m²), obtained by "
+    "scaling the nearest grid value with a load-balancing physics proxy; its output is labelled research-use-only "
+    "and carries an indicative ±20% uncertainty, and it is presented as an indication for future validation — "
+    "anchoring finite-element runs beyond 10 m are planned — never as a design value. "
+    "Beyond a span of about 11 m the research mode additionally warns that deflection and punching shear are likely to govern "
     "the design before service stresses, so the load-balancing estimate may understate the demand; far outside the "
-    "hard limits the tool declines to estimate — mirroring the range-validity caution attached to "
+    "hard limits the tool declines to estimate entirely — mirroring the range-validity caution attached to "
     "simulation-trained surrogates (Ors et al., 2024) and the code-constraint guarding recommended for data-driven "
     "quantity estimators (Fei et al., 2024). The implementation reproduces all 675 tabulated values exactly "
     "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. "
@@ -794,7 +805,9 @@ para(
     "independent estimate from the governing-span equation of Section 5.3, whose agreement with the load-balancing "
     "proxy sets the reported band and whose divergence is flagged. Because both that equation and the load-balancing "
     "proxy are orientation-symmetric, the tool additionally warns that a strongly rectangular extrapolated bay cannot "
-    "be resolved by orientation and should be checked both ways. An automated "
+    "be resolved by orientation and should be checked both ways. Every result also carries the cross-software "
+    "context of Section 3 — the RAM Concept grid agreed with ADAPT Builder to within roughly ±6% on average — so "
+    "that even an exactly tabulated grid-node value is not presented as free of modelling uncertainty. An automated "
     "test suite covers grid fidelity, interpolation behaviour, range handling, the dead/live-load interchange "
     "symmetry (median difference 0%, maximum 3.2%) and the derived-insight outputs.")
 para(

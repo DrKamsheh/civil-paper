@@ -198,9 +198,21 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   home address, DOB on p4 — NOTE: unredacted version remains in git history; full scrub needs a
   history rewrite, user decision). NOT done (author decisions / needs Hatem): design-basis table
   (RAM inputs: tendon type/area/jacking/losses/drape/cover/band width, optimization procedure,
-  mesh/BCs — reviewer point 2), gating the calculator's extended extrapolation mode (reviewer
-  point 6; currently kept with uncertainty bands), removing the copyrighted /codes PDFs from the
+  mesh/BCs — reviewer point 2), removing the copyrighted /codes PDFs from the
   public repo, IEEE-format points (moot — venue is MDPI), release DOI (Zenodo) for the dataset.
+- **Extrapolation gating RESOLVED (user decision, 15 Jul 2026, reviewer point 6):** extended mode
+  is now OPT-IN everywhere. Python `estimate()` RAISES `OutOfDomainError` outside the Table 3
+  domain (no more clamp-and-return); `estimate_extended()` is unchanged numerically but labelled
+  `research_use_only: True` / "UNVALIDATED"; CLI exits 2 with a pointer to `--extended`; web
+  calculator has an off-by-default "Research mode" checkbox (out-of-domain + unchecked → no
+  number, refusal message; demo tour opts in for its own sweep and restores). PARITY-CORE JS
+  `estimate()` intentionally still mirrors `estimate_extended` clamp+scale semantics (the parity
+  test pins it to Python `estimate_extended`) — the gate is UI-layer only; do NOT "fix" the JS
+  core to raise. Every result (Python + web footer) now also carries a **modelling note**:
+  cross-software RAM-vs-ADAPT ≈95% (84–102%) → ~±6% modelling uncertainty independent of the
+  interpolation band (which stays 0 at grid nodes — do not fold the ±6% into it). Paper
+  Appendix A + §6 scope describe the gate; §1 "no primary design aids" twin fixed ("remain
+  scarce: none covers 6–10 m + full load grid + tool"); Table 1 header row repeats on breaks.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

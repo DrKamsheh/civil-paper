@@ -43,11 +43,34 @@ def test_interpolation_between_grid_points():
     assert mid == pytest.approx((lo + hi) / 2, abs=1e-9)
 
 
-def test_out_of_range_warns_and_clamps():
-    r = estimate(12, 7, 4, 4, 40)
-    assert not r["inside_grid"]
-    assert any("x=12" in w for w in r["warnings"])
-    assert r["rate_kg_m2"] == estimate(10, 7, 4, 4, 40)["rate_kg_m2"]
+def test_out_of_domain_refuses():
+    # The default estimator must never return a number outside the validated
+    # domain (paper Table 3); extrapolation is opt-in via estimate_extended.
+    from ptaid import OutOfDomainError
+    with pytest.raises(OutOfDomainError, match="x=12"):
+        estimate(12, 7, 4, 4, 40)
+    with pytest.raises(OutOfDomainError, match="dead=5"):
+        estimate(8, 8, 5, 3, 35)
+    with pytest.raises(OutOfDomainError, match="fcu=25"):
+        estimate(8, 8, 3, 3, 25)
+
+
+def test_out_of_domain_message_points_to_extended():
+    from ptaid import OutOfDomainError
+    with pytest.raises(OutOfDomainError, match="estimate_extended"):
+        estimate(12, 7, 4, 4, 40)
+
+
+def test_extended_is_labelled_research_only():
+    r = estimate_extended(12, 7, 4, 4, 40)
+    assert r["mode"] == "extrapolated"
+    assert r["research_use_only"] is True
+    assert "UNVALIDATED" in r["uncertainty"]
+
+
+def test_modelling_note_present_everywhere():
+    assert "modelling uncertainty" in estimate(8, 8, 3, 3, 35)["modelling_note"]
+    assert "modelling uncertainty" in estimate_extended(12, 7, 4, 4, 40)["modelling_note"]
 
 
 def test_dl_ll_interchange_nearly_symmetric():

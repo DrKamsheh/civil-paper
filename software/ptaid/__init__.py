@@ -172,8 +172,29 @@ def _orientation(point: list[float], rate: float) -> dict:
     }
 
 
+class OutOfDomainError(ValueError):
+    """Raised by estimate() for inputs outside the validated parametric domain."""
+
+
+# Cross-software modelling uncertainty, independent of the interpolation band.
+# From the paper's Section 3 cross-check: for identical bays RAM Concept returned
+# on average ~95% (range 84-102%) of the ADAPT-Builder prestressing quantity, so
+# even a grid-node value (interpolation band = 0) is not exact.
+_MODELLING_NOTE = (
+    "grid values were computed in a single package (RAM Concept, ACI-based "
+    "analysis with ECP 203-2020 limits); a cross-software check against ADAPT "
+    "Builder averaged ~95% (range 84-102%), so treat every value as carrying "
+    "roughly +/-6% modelling uncertainty in addition to the interpolation band")
+
+
 def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     """Estimate the prestressing steel rate for a two-way PT flat slab.
+
+    Inputs must lie inside the validated parametric domain (spans 6-10 m,
+    superimposed dead and live loads 2-4 kN/m² each, fcu 30-40 MPa); outside it
+    an OutOfDomainError is raised — per the paper's applicability box (Table 3),
+    out-of-domain bays require project-specific analysis. estimate_extended()
+    offers an UNVALIDATED research-grade screening extrapolation instead.
 
     Parameters
     ----------
@@ -190,12 +211,35 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
         rate_kg_m2         — estimated prestressing steel rate (kg/m²)
         thickness_mm       — interpolated preliminary slab thickness (mm)
         total_kg           — rate × panel area x·y (kg per interior panel)
-        inside_grid        — True if every input lies within the studied ranges
-        warnings           — list of range warnings (inputs are clamped to the grid)
+        inside_grid        — True (guaranteed; out-of-domain inputs raise)
+        warnings           — list of advisory notes (e.g. near a curve bend)
         uncertainty_kg_m2  — local interpolation-error band (± kg/m²); 0 at a grid node
         uncertainty_pct    — the same band as a percentage of the rate
         sensitivity        — local kg/m² change per unit of each parameter
         orientation        — rate with the bay transposed (band the other direction)
+        modelling_note     — cross-software (~±6%) uncertainty context
+    """
+    _TOL = 1e-9
+    offending = [
+        f"{name}={v:g} outside the validated range [{grid[0]:g}, {grid[-1]:g}]"
+        for name, v, grid in [("x", x, _X_GRID), ("y", y, _Y_GRID),
+                              ("dead", dead, _L_GRID), ("live", live, _L_GRID),
+                              ("fcu", fcu, _F_GRID)]
+        if not (grid[0] - _TOL <= v <= grid[-1] + _TOL)]
+    if offending:
+        raise OutOfDomainError(
+            "; ".join(offending) + " — the design aids cover spans of 6-10 m, "
+            "superimposed dead/live loads of 2-4 kN/m2 each and fcu of 30-40 MPa "
+            "(paper Table 3); outside this domain a project-specific analysis is "
+            "required. estimate_extended() provides an UNVALIDATED screening "
+            "extrapolation for research use only.")
+    return _estimate_clamped(x, y, dead, live, fcu)
+
+
+def _estimate_clamped(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
+    """estimate() body without the domain gate: clamps out-of-grid inputs.
+
+    Internal anchor for estimate_extended(); not part of the public API.
     """
     warnings: list[str] = []
     for name, v, grid in [("x", x, _X_GRID), ("y", y, _Y_GRID),
@@ -230,6 +274,7 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
         "uncertainty_pct": round(band / rate * 100.0, 1) if rate else 0.0,
         "sensitivity": _sensitivity(point),
         "orientation": _orientation(point, rate),
+        "modelling_note": _MODELLING_NOTE,
     }
 
 # ---------------------------------------------------------------------------
@@ -301,6 +346,12 @@ def _mech_proxy(x: float, y: float, dead: float, live: float) -> float:
 def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     """Like estimate(), but extrapolates beyond the studied grid.
 
+    RESEARCH USE ONLY — the extrapolation is UNVALIDATED: no finite-element
+    runs anchor it outside the 6-10 m / 2-4 kN/m2 / 30-40 MPa domain, and the
+    paper's applicability box (Table 3) requires project-specific analysis
+    there. This mode exists as an explicitly opted-into screening indication,
+    never a design value.
+
     Inside the grid: identical to estimate() (exact interpolation).
     Outside (within hard bounds): the nearest grid value is scaled by the
     ratio of a load-balancing physics proxy at the requested point vs. at the
@@ -322,7 +373,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
                 "the design regime changes (punching shear, deflection, tendon "
                 "congestion); a project-specific analysis is required")
 
-    base = estimate(x, y, dead, live, fcu)
+    base = _estimate_clamped(x, y, dead, live, fcu)
     if base["inside_grid"]:
         return {**base, "mode": "interpolated", "uncertainty": "grid-exact"}
 
@@ -383,12 +434,15 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
         "total_kg": round(rate * x * y, 1),
         "inside_grid": False,
         "mode": "extrapolated",
+        "research_use_only": True,
         "equation_kg_m2": round(eq, 3),
         "uncertainty_kg_m2": round(unc_pct * rate, 3),
         "uncertainty_pct": round(unc_pct * 100.0, 1),
-        "uncertainty": (f"expect roughly ±{unc_pct * 100:.0f}% (from agreement of the "
+        "uncertainty": (f"UNVALIDATED screening extrapolation (research use only) — "
+                        f"expect roughly ±{unc_pct * 100:.0f}% (from agreement of the "
                         "load-balancing proxy and the governing-span equation); bias "
                         "direction unvalidated outside the grid, and beyond ~11 m span "
                         "deflection/punching may govern and this may understate"),
         "warnings": warnings,
+        "modelling_note": _MODELLING_NOTE,
     }
