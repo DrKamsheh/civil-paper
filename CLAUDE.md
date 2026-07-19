@@ -20,7 +20,8 @@ See `conferences-summer-2026.md`.
   run `python3 -m pytest software/tests/` after touching it. Beyond the rate/thickness/panel,
   each query returns four **derived insights** (mirrored byte-for-byte in the web JS, parity-
   checked): a curvature-based interpolation-uncertainty band (0 at a grid node, larger near the
-  V-minima; calibrated by the §5.1 leave-one-out check), a local sensitivity readout (the Fig 8
+  V-minima; a sensitivity INDICATOR consistent in magnitude with the §5.1 LOO errors — no coverage
+  guarantee, per round-4 review), a local sensitivity readout (the Fig 8
   tornado at the query point), an orientation/transpose comparison — regime-graded
   (immaterial/minor/significant→band the longer span) per the §5.2 aspect-ratio finding — and —
   when extrapolating — a second estimate from the §5.3 governing-span equation whose agreement
@@ -244,12 +245,33 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   4.58→3.40 KNOWN_CORRECTIONS override, xlsx Sheet1/Sheet3 inconsistency (thesis tables
   authoritative); same in software/README (+ stale "clamps and warns" fixed); Appendix B tables
   got repeat-headers; figure() got keep_with_next (detached-caption fix); Faridmehr et al. 2021
-  added (verified; the one relevant precedent of the reviewer's three). REVIEWER WRONG/UNVERIFIED:
-  the "Farouk 2019 design-tables paper" mis-citation claim has NO Crossref/web trace (SciSpace
-  attribution; likely hallucinated) — do NOT concede; ask Hatem (see below + point 5 of
-  paper/hatem-request-2026-07.md). IEEE-style demands remain moot (venue = MDPI). Consolidated
+  added (verified; the one relevant precedent of the reviewer's three). Consolidated
   Hatem package: `paper/hatem-request-2026-07.md` (design basis, governing checks/ULS+punching
-  exports, ~75-run manifest, Hemakom dissertation checks, Farouk question, Zenodo/codes-folder).
+  exports, ~75-run manifest, Hemakom dissertation checks, Farouk item, Zenodo/codes-folder).
+- **Peer-review round 4 (19 Jul 2026) — CORRECTION: Farouk 2019 IS REAL.** Round 3's "likely
+  hallucinated" call was wrong: "Evaluation of Post-Tensioned Concrete Slabs Design Software Using
+  Different Tendons Schemes", ICASGE'19 → ASGE 4(2), 32–43, on the Egyptian Knowledge Bank
+  (asge.journals.ekb.eg art. 270790). LESSON: **EKB journals are NOT in Crossref** — for Egyptian/
+  local literature, verify via EKB search too, never conclude non-existence from Crossref alone.
+  Paper now cites Farouk 2019 (replacing the 2018 "behavior" RG companion — relationship TBD by
+  Hatem) with a §1 structured comparison (ACI 318M-14 tables, no ECP calibration, no tool);
+  novelty sentence reframed to the pairing (ECP 6–10 m factorial + open dataset/tool). Round-4
+  fixes applied same day: grouped 5-fold CV replaces leaky row-split CV (225 unique predictor
+  groups, 3 rows each; out-of-group median 2.7%/p95 12.4%/max 20.3% — reproduce via
+  `analysis_extras.py equation_cv_grouped`; NEVER quote the random-split CV as evidence);
+  p-values/"statistically significant" stripped from §5.3 (deterministic grid); DL/LL residual
+  now "empirical, governing mechanism unknown" (do NOT re-attach the ultimate-factor mechanism
+  without Hatem's exports); "validated"→benchmark language swept (§3/§4/Fig 1); Fig 3 relabelled
+  "Required (minimum passing) steel rate" (plot_curves.py); README stale bullets fixed
+  (lines that survived round 3 because tests check numbers, not prose); "independent estimator"
+  → "structurally distinct (same grid)" everywhere; band = curvature-based sensitivity indicator,
+  "consistent in magnitude with LOO errors", NO coverage guarantee claimed; extrapolation ±% =
+  model-disagreement band, not a confidence interval; web got a PROGRAMMATIC hard-limit refusal
+  (spans 4–13 m, loads 0–7, fcu 20–60 — mirrors Python _EXT bounds; HTML min/max alone was
+  bypassable via URL hash). OPEN (user/Hatem): **repo is PRIVATE** (unauthenticated 404) while
+  Pages is public → Data Availability "openly available" is currently untrue for readers; going
+  public requires removing /codes copyrighted PDFs + accepting/rewriting thesis-PDF history;
+  then tag + Zenodo DOI. IEEE style: moot 4th time (venue = MDPI).
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

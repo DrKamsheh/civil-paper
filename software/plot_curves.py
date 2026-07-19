@@ -90,7 +90,7 @@ def plot_study_plan():
                              "(all stress, strength & deflection checks)"], fs=7.0, fc="0.93")
 
     arrow(5.0, 6.2, 5.0, 5.0)
-    box(5.0, 4.1, 7.6, 1.5, ["Optimum prestressing", "steel rate (kg/m²)"], fs=8.5, fc="0.86")
+    box(5.0, 4.1, 7.6, 1.5, ["Required (minimum passing)", "steel rate (kg/m²)"], fs=8.0, fc="0.86")
 
     fig.tight_layout(pad=0.3)
     out = os.path.join(OUTDIR, "fig_4_3_study_plan.png")

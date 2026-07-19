@@ -25,8 +25,9 @@ For the **parametric models** (not the Hemakom verification slab), a table of:
 
 ## 2. Per-model governing checks + ULS margins (reviewer round 1 & 3)
 
-Export from RAM for each model (or at minimum the worst corners: X=10 with
-Y=9/10 at D4L4, all three fcu):
+Export from RAM for **all 675 models** (reviewers explicitly rejected a
+corners-only subset; if the export has to be staged, do the X=10 / Y=9–10 /
+D4L4 corners first as the priority batch, but the target is all 675):
 
 - Which check governed the final steel (service stress? deflection?)
 - Flexural ultimate utilization; punching-shear utilization at interior /
@@ -48,16 +49,22 @@ what objective criterion ("duplicative" — duplicative of what, exactly?).
 - Confirm the 70-psf deflection stage is the dissertation's service level
   (the 1985 banded companion paper reports 50 psf service)
 
-## 5. Literature question (round 3, reviewer may be wrong — please check)
+## 5. Farouk et al. 2019 — CONFIRMED REAL (round-4; the reviewer was right)
 
-The round-3 reviewer claims Farouk et al. published a **2019** paper with
-"PT-rate design tables versus spans, loads and span/depth ratio, plus software
-and economic comparisons," and says our 2018 Ain Shams citation is the wrong
-paper. **We can find no trace of any such 2019 paper in Crossref or on the open
-web** — it may be an AI-tool hallucination on their side. You know this group
-(Ain Shams): did Farouk/Elafandy/Abdelmosen/Nafie publish a 2019 journal version
-with design tables? If yes we must cite and discuss it; if no, we will say so in
-the response letter.
+The paper exists: "Evaluation of Post-Tensioned Concrete Slabs Design Software
+Using Different Tendons Schemes", ICASGE'19, indexed in ASGE 4(2), 32–43 on the
+Egyptian Knowledge Bank (asge.journals.ekb.eg article 270790 — not in Crossref,
+which is why our earlier checks missed it). Its abstract states it constructed
+"design tables giving the recommended post-tensioning rate for different spans,
+loadings and span to depth ratios" plus an economic comparison, apparently to
+ACI 318M-14. We have already switched the manuscript citation to this paper and
+added a structured comparison in §1. From you we need:
+- confirm the relationship to the 2018 "…Slabs BEHAVIOR…" item (ResearchGate
+  328809237): earlier version of the same work, or a separate companion paper?
+- pull the PDF (EKB was unreachable from here) and extract the exact spans,
+  load range, span/depth ratios, code edition and software list, so the §1
+  comparison can quote their ranges precisely rather than from the abstract;
+- confirm the author list and page range for the reference entry.
 
 ## 6. Archival items (quick)
 

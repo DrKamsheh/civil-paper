@@ -190,8 +190,47 @@ def multiaxis_holdout():
           f"({len(under)/len(s)*100:.0f}%, worst {under.min():.1f}%)")
 
 
+def equation_cv_grouped(k=5, seed=42):
+    """Grouped k-fold CV of the screening equation (Section 5.3, round-4 fix).
+
+    Eq. (1) collapses orientation (Lmax/Lmin) and the dead/live split (w=D+L),
+    so the 675 rows contain only 225 unique predictor vectors (3 rows each).
+    Random row-split CV therefore leaks: ~90% of test rows have an identical
+    predictor in training. Here entire predictor groups are held out, so every
+    test row's predictor vector is genuinely unseen.
+    """
+    print(f"\n=== 10b. Screening equation grouped {k}-fold CV (225 predictor groups) ===")
+    rows = [(max(x, y), min(x, y), dl + ll, f, q) for x, y, dl, ll, f, q in cells()]
+    groups = {}
+    for r in rows:
+        groups.setdefault(r[:4], []).append(r)
+    keys = sorted(groups)
+    rng = np.random.RandomState(seed)
+    order = rng.permutation(len(keys))
+    folds = np.array_split(order, k)
+
+    def design(B):
+        B = np.array(B, dtype=float)
+        Lx, Ln, W, F = B[:, 0], B[:, 1], B[:, 2], B[:, 3]
+        return np.column_stack([Lx, Lx**2, Ln, Ln**2, Lx * Ln, W, W * Lx, F,
+                                np.ones(len(B))])
+
+    errs = []
+    for i in range(k):
+        test_keys = {keys[j] for j in folds[i]}
+        train = [r for kk in keys if kk not in test_keys for r in groups[kk]]
+        test = [r for kk in test_keys for r in groups[kk]]
+        coef, *_ = np.linalg.lstsq(design(train), np.array(train)[:, 4], rcond=None)
+        pred = design(test) @ coef
+        q = np.array(test)[:, 4]
+        errs += list(np.abs(pred - q) / q * 100)
+    e = np.array(errs)
+    print(f"  out-of-group: median={np.median(e):.1f}%  p95={np.percentile(e, 95):.1f}%  "
+          f"max={e.max():.1f}%")
+
+
 def equation_cv(k=5, seed=42):
-    """k-fold cross-validation of the screening equation (Section 5.3).
+    """Random row-split k-fold CV (kept for comparison; leaks — see grouped CV).
 
     The printed Eq. (1) is fitted and evaluated on the same 675 cases; this
     reports the out-of-fold error distribution instead.
@@ -307,3 +346,4 @@ if __name__ == "__main__":
     signed_errors()
     multiaxis_holdout()
     equation_cv()
+    equation_cv_grouped()

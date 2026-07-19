@@ -14,15 +14,16 @@ thesis Tables 5.2–5.6 (spans 6–10 m both directions, DL/LL 2–4 kN/m², fcu
 uniform tendons in X / banded in Y).
 
 Each query also returns four **derived insights** (see paper §5.1–5.3):
-- `uncertainty_kg_m2` / `uncertainty_pct` — a local interpolation-error band from the
-  curvature of the surrounding grid values (0 at a grid node, larger near a curve
-  minimum), calibrated by the leave-one-out check;
+- `uncertainty_kg_m2` / `uncertainty_pct` — a curvature-based interpolation-sensitivity
+  indicator (0 at a grid node, larger near a curve minimum); magnitudes are consistent
+  with the paper's leave-one-out errors, but no coverage guarantee is fitted or claimed;
 - `sensitivity` — local kg/m² change per metre of span, per kN/m² of load, per 5 MPa fcu;
 - `orientation` — the rate with the bay transposed (band the other direction), the aspect ratio,
   and a regime-graded recommendation (immaterial / minor / *significant — band the longer span*),
   per the aspect-ratio-dependent finding of paper §5.2;
-- in `estimate_extended`, `equation_kg_m2` — an independent second estimate from the
-  governing-span regression, whose agreement with the load-balancing proxy sets the band.
+- in `estimate_extended`, `equation_kg_m2` — a second, structurally distinct estimate from
+  the governing-span regression (different functional form, fitted to the same grid); the
+  proxy/equation spread is reported as a model-disagreement band, not a confidence interval.
 
 ## Use
 
@@ -46,7 +47,10 @@ Run from this directory (or put `software/` on `PYTHONPATH`).
   returns 5.71 kg/m² (thesis curve read: ~5.7; actual detailed design: 4.9 —
   the curves are deliberately ~16% conservative for feasibility use),
 - interchanged DL/LL cases agree (median difference 0%, max 3.2% in the source data),
-- out-of-range inputs are clamped with explicit warnings.
+- out-of-domain inputs RAISE `OutOfDomainError` in `estimate()` (no silent clamping);
+  `estimate_extended()` is the explicit research-use-only opt-in,
+- the curves are deliberately screening-grade: signed-error tails are direction-balanced
+  (see `analysis_extras.py signed_errors`), so outputs must not be assumed conservative.
 
 ## Scope / disclaimer
 

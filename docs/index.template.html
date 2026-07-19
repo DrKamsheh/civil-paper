@@ -170,7 +170,7 @@
         this validated domain the calculator returns <b>no value</b> — the study's applicability box
         requires project-specific analysis there. An optional <b>research mode</b> (off by default)
         exposes an <b>unvalidated</b> physics-scaled screening extrapolation (spans to 13 m, loads to
-        7 kN/m², shown dashed and cross-checked against an independent governing-span equation); it is
+        7 kN/m², shown dashed and cross-checked against a structurally distinct governing-span equation fitted to the same grid); it is
         an indication for research, never a design value.
         The rates are <b>service-governed</b> — set by the ECP 203-2020 allowable-stress and deflection
         checks; in the source study the ultimate limit state was satisfied without extra prestressing,
@@ -365,8 +365,8 @@ function orientation(pt,rate){
   const other=rateAt([pt[1],pt[0],pt[2],pt[3],pt[4]]);
   return {other, diff: rate? (other-rate)/rate*100 : 0};
 }
-// Governing-span screening equation (paper §5.3, R²=0.968) — an independent
-// second estimate used out-of-grid to size the uncertainty from agreement.
+// Governing-span screening equation (paper §5.3, R²=0.968) — a structurally
+// distinct second estimate (same grid) used out-of-grid to size the model-disagreement band.
 const EQ={c:-6.7534,Lmax:0.5376,Lmax2:0.0882,Lmin:1.0564,Lmin2:0.1677,LmaxLmin:-0.3028,w:0.4959,wLmax:0.0195,fcu:-0.0387};
 function screeningEq(x,y,dl,ll,f){
   const Lx=Math.max(x,y),Ln=Math.min(x,y),w=dl+ll;
@@ -413,29 +413,42 @@ function writeHash(){
 let curveCache=null;
 const researchOn=()=>$('research').checked;
 const inGrid=p=>p.x>=6&&p.x<=10&&p.y>=6&&p.y<=10&&p.dl>=2&&p.dl<=4&&p.ll>=2&&p.ll<=4&&p.fcu>=30&&p.fcu<=40;
+// Hard extrapolation limits (mirror ptaid _EXT_SPAN/_EXT_LOAD/_EXT_FCU): beyond these
+// the design regime changes and NO estimate is shown, research mode or not. Enforced
+// programmatically — HTML min/max alone can be bypassed via the URL hash or typing.
+const inHardLimits=p=>p.x>=4&&p.x<=13&&p.y>=4&&p.y<=13&&p.dl>=0&&p.dl<=7&&p.ll>=0&&p.ll<=7&&p.fcu>=20&&p.fcu<=60;
+function refuse(p,msg){
+  ['rate','thick','panel'].forEach(id=>$(id).textContent='–');
+  $('rateunit').innerHTML='kg/m²';
+  $('insights').innerHTML='';
+  const w=$('warns');
+  w.style.display='block'; w.classList.add('danger');
+  w.textContent=msg;
+  syncSliders();
+  if(!demo.running) writeHash();
+  const pc={...p, x:clamp(p.x,6,10), y:clamp(p.y,6,10), dl:clamp(p.dl,2,4),
+            ll:clamp(p.ll,2,4), fcu:clamp(p.fcu,30,40)};
+  const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
+  $('ctitle').innerHTML=`Steel rate vs. span Y<br><span class="ctitle-sub">`
+    +`X ${ns(pc.x)} · Y ${ns(pc.y)} · DL ${ns(pc.dl)} · f<sub>cu</sub> ${ns(pc.fcu)}</span>`;
+  drawChart(pc);
+  drawTable(pc);
+}
 function update(){
   const p=readInputs();
-  // Domain gate: outside the validated grid the calculator returns NO value
+  if(!inHardLimits(p)){
+    refuse(p,'Beyond the hard extrapolation limits (spans 4–13 m, loads 0–7 kN/m², fcu 20–60 MPa): '
+      +'the design regime changes (punching shear, deflection, tendon congestion) and no estimate is '
+      +'shown, in research mode or not — a project-specific analysis is required.');
+    return;
+  }
+  // Domain gate: outside the studied grid the calculator returns NO value
   // unless research mode is explicitly on (paper Table 3: project-specific
   // analysis required out there; extrapolation is an unvalidated indication).
   if(!inGrid(p) && !researchOn()){
-    ['rate','thick','panel'].forEach(id=>$(id).textContent='–');
-    $('rateunit').innerHTML='kg/m²';
-    $('insights').innerHTML='';
-    const w=$('warns');
-    w.style.display='block'; w.classList.add('danger');
-    w.textContent='Outside the validated domain (spans 6–10 m, dead & live 2–4 kN/m², '
+    refuse(p,'Outside the applicability domain (spans 6–10 m, dead & live 2–4 kN/m², '
       +'fcu 30–40 MPa): no estimate is returned — a project-specific analysis is required. '
-      +'Tick "Research mode" to see an UNVALIDATED screening extrapolation instead.';
-    syncSliders();
-    if(!demo.running) writeHash();
-    const pc={...p, x:clamp(p.x,6,10), y:clamp(p.y,6,10), dl:clamp(p.dl,2,4),
-              ll:clamp(p.ll,2,4), fcu:clamp(p.fcu,30,40)};
-    const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
-    $('ctitle').innerHTML=`Steel rate vs. span Y<br><span class="ctitle-sub">`
-      +`X ${ns(pc.x)} · Y ${ns(pc.y)} · DL ${ns(pc.dl)} · f<sub>cu</sub> ${ns(pc.fcu)}</span>`;
-    drawChart(pc);
-    drawTable(pc);
+      +'Tick "Research mode" to see an UNVALIDATED screening extrapolation instead.');
     return;
   }
   const r=estimate(p.x,p.y,p.dl,p.ll,p.fcu);
@@ -464,7 +477,7 @@ function update(){
     warns.unshift('RESEARCH MODE — unvalidated screening extrapolation; an indication for research, never a design value.');
     const eq=screeningEq(p.x,p.y,p.dl,p.ll,p.fcu);
     const rel=r.rate?Math.abs(r.rate-eq)/r.rate:0, unc=Math.min(0.35,Math.max(0.12,rel));
-    if(rel>0.15) warns.push(`The two independent estimators disagree by about ${Math.round(rel*100)}% (load-balancing proxy ${r.rate.toFixed(2)} vs governing-span equation ${eq.toFixed(2)} kg/m²) — the spread is the uncertainty; confirm by analysis.`);
+    if(rel>0.15) warns.push(`The two estimators (structurally distinct, both grid-derived) disagree by about ${Math.round(rel*100)}% (load-balancing proxy ${r.rate.toFixed(2)} vs governing-span equation ${eq.toFixed(2)} kg/m²) — the spread is a model-disagreement band, not a confidence interval; confirm by analysis.`);
     bandTxt=' · ±'+Math.round(unc*100)+'%';
     ins=`<span>Second estimate (governing-span equation): <b>${eq.toFixed(2)}</b> kg/m² · <span class="ins-lo">research use only</span></span>`;
   }

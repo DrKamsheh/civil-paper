@@ -418,7 +418,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
             "direction to band — inside the grid that choice reaches ~30% at the "
             "extreme, so evaluate both orientations and prefer banding the longer span")
 
-    # Ensemble check: a second, independent estimate from the governing-span
+    # Ensemble check: a second, structurally distinct estimate from the governing-span
     # equation. When the two methods agree the band tightens below the flat
     # ±20%; when they diverge, the spread itself becomes the reported band.
     eq = _screening_eq(x, y, dead, live, fcu)
@@ -427,7 +427,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     unc_pct = min(0.35, max(0.12, rel))
     if rel > 0.15:
         warnings.append(
-            f"the two independent estimators disagree by about {rel * 100:.0f}% "
+            f"the two estimators (structurally distinct, both grid-derived) disagree by about {rel * 100:.0f}% "
             f"(load-balancing proxy {rate:.2f} vs governing-span equation {eq:.2f} kg/m²); "
             "the spread is reported as the uncertainty — confirm by project-specific analysis")
     return {
