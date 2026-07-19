@@ -172,12 +172,13 @@
         exposes an <b>unvalidated</b> physics-scaled screening extrapolation (spans to 13 m, loads to
         7 kN/m², shown dashed and cross-checked against a structurally distinct governing-span equation fitted to the same grid); it is
         an indication for research, never a design value.
-        The rates are <b>service-governed</b> — set by the ECP 203-2020 allowable-stress and deflection
-        checks; in the source study the ultimate limit state was satisfied without extra prestressing,
-        but this tool does not itself check flexural or punching strength. Feasibility estimates only;
+        The rates come from models sized by the ECP 203-2020 allowable-stress and deflection
+        checks; the source study reports the ACI-based flexural strength checks satisfied without added
+        prestressing (per-model margins unpublished), and this tool does not itself check flexural or
+        punching strength. Feasibility estimates only;
         always verify by detailed design.</p>
         <p>Each result also reports a local interpolation-sensitivity band (±; a curvature-based
-        indicator calibrated against the study's leave-one-out check, not a statistically guaranteed
+        indicator consistent in magnitude with the study's leave-one-out errors, not a statistically guaranteed
         interval), a transpose comparison
         (banding the other direction), and the local sensitivity to span, load and f<sub>cu</sub>.
         Independent of that band, the grid was computed in a single package (RAM Concept, ACI-based

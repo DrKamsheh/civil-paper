@@ -307,6 +307,25 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   the About modal + rebuild + re-checksum before first push. Still open (unchanged): Hatem
   evidence package, public repo + DOI, blank-page/layout polish and MDPI-template conversion at
   the December condense.
+- **Peer-review round 7 (19 Jul 2026, closeout round):** applied same day — §5.2 rewritten
+  observation-first with exact counts (**225 swapped-load comparisons, 196 ties, 29 nonzero,
+  27 dead-heavy** — never say "27 of 29 pairs" without the 225/196 context); abstract + §1
+  objective now carry the hybrid-basis clause; §2 says "ACI-based flexural ultimate-strength
+  check was reported satisfied" (never claim punching/one-way-shear evidence — none exists yet);
+  CLI "OUTSIDE THE APPLICABILITY DOMAIN" + note reworded (no "service-governed"); web About
+  reworded (models "sized by" the checks; margins unpublished; band "consistent in magnitude
+  with" LOO); release CI got a PUBLICATION GATE (grep fails if github.com/Kamsheh96/civil-paper
+  survives in docs/software/README/CITATION — dormant in the private repo, fires on first public
+  push; PUBLISH.md step 3 explains a red first run = skipped step 2); root CI now also runs the
+  release suite + checksums on every push; PUBLISH.md Zenodo order fixed (enable repo in Zenodo
+  BEFORE tagging, set real date-released, v1.0.1 metadata correction or reserved DOI);
+  Farouk re-characterized per the reviewer's full-text read: ACI 318M-14 basis WITH an
+  **ECP 203-2017 minimum-prestress provision** — never call it "non-ECP" — and only the
+  2018/2020 relationship still needs Hatem; hatem-request upgraded to the audit-grade spec
+  (numerical results for every service check, model/report IDs + raw exports + checksums per
+  row, precise kg/m² definition, 18 RAM-ADAPT pairs, hospital take-off, hashable Sheet1 record).
+  PROCESS RULE (two stale-attachment strikes): deliverable files are re-sent AFTER the round's
+  final commit, never mid-round.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

@@ -27,7 +27,7 @@ def main():
         try:
             r = estimate(args.x, args.y, args.dead, args.live, args.fcu)
         except OutOfDomainError as e:
-            print(f"OUT OF VALIDATED DOMAIN: {e}")
+            print(f"OUTSIDE THE APPLICABILITY DOMAIN: {e}")
             print("No estimate returned. Re-run with --extended to opt into the "
                   "unvalidated research-grade screening extrapolation.")
             sys.exit(2)
@@ -52,8 +52,9 @@ def main():
     for w in r["warnings"]:
         print(f"WARNING: {w}")
     print("Note: feasibility estimate per ECP 203-2020 parametric grid "
-          "(gravity only, uniform-X/banded-Y tendons). Rate is service-governed; ultimate "
-          "strength/punching are not checked here. Verify by detailed design.")
+          "(gravity only, uniform-X/banded-Y tendons). Rates are those of the source study's "
+          "service-check-sized models; ultimate strength/punching are not checked here. "
+          "Verify by detailed design.")
     if r.get("modelling_note"):
         print(f"Note: {r['modelling_note']}.")
 

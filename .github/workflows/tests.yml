@@ -21,3 +21,8 @@ jobs:
         run: python -m pytest software/tests/ -v
       - name: Reproduce derived statistics from data.json
         run: python software/analysis_extras.py
+      - name: Release package — tests and checksums
+        run: |
+          cd release
+          python -m pytest software/tests/ -q
+          sha256sum -c SHA256SUMS

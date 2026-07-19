@@ -23,3 +23,9 @@ jobs:
         run: python software/analysis_extras.py
       - name: Verify artifact checksums
         run: sha256sum -c SHA256SUMS
+      - name: Publication gate — private URL must be replaced (PUBLISH.md step 2)
+        run: |
+          if grep -rn "github.com/Kamsheh96/civil-paper" docs/ software/ README.md CITATION.cff; then
+            echo "::error::Private repository URL still present — complete PUBLISH.md step 2 (replace the link, rebuild the calculator, re-checksum) before publishing."
+            exit 1
+          fi
