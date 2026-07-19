@@ -60,6 +60,11 @@
   "verified": "Crossref-verified 15 Jul 2026: DOI resolves to 'Load-Balancing Method for Design and Analysis of Prestressed Concrete Structures', ACI Journal Proceedings 60(6), 1963. Crossref record carries no author/page metadata; authorship (T. Y. Lin) is canonical, page range omitted rather than guessed."
  },
  {
+  "apa7": "Faridmehr, I., Nehdi, M. L., Nikoo, M., & Valerievich, K. A. (2021). Predicting embodied carbon and cost effectiveness of post-tensioned slabs using novel hybrid firefly ANN. Sustainability, 13(21), 12319. https://doi.org/10.3390/su132112319",
+  "doi": "10.3390/su132112319",
+  "verified": "Crossref-verified 15 Jul 2026 (added from round-3 reviewer's precedent list — the one of their three suggestions that directly supports a claim here)"
+ },
+ {
   "apa7": "Gonçalves, I., Randi, R., Almeida, O., Liberati, E., & Trautwein, L. (2025). Nonlinear analysis of flat post-tensioned concrete slab–edge column connections. Structural Concrete. Advance online publication. https://doi.org/10.1002/suco.70415",
   "doi": "10.1002/suco.70415",
   "verified": "Crossref-verified 15 Jul 2026 (early view, no volume/pages yet — re-check at the Dec 2026 condense)"

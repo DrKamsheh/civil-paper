@@ -163,6 +163,61 @@ def fcu_steps():
     print(f"  n={len(steps)}  min={min(steps):.2f}  mean={st.mean(steps):.3f}  max={max(steps):.2f}")
 
 
+def multiaxis_holdout():
+    """Blocked two-axis holdout (Section 5.1 reviewer request).
+
+    The one-axis LOO holds four variables fixed; this re-predicts each interior
+    (x, y) node bilinearly from its FOUR diagonal span neighbours
+    (x±1, y±1) — a simultaneous two-axis, double-step interpolation test on the
+    two axes with the largest one-axis errors.
+    """
+    print("\n=== 9. Blocked two-axis (span x span) holdout ===")
+    errs, signed = [], []
+    for x in (7, 8, 9):
+        for y in (7, 8, 9):
+            for dl in LOADS:
+                for ll in LOADS:
+                    for f in FCUS:
+                        q = rate(x, dl, ll, y, f)
+                        p = (rate(x - 1, dl, ll, y - 1, f) + rate(x - 1, dl, ll, y + 1, f)
+                             + rate(x + 1, dl, ll, y - 1, f) + rate(x + 1, dl, ll, y + 1, f)) / 4
+                        errs.append(abs(p - q) / q * 100)
+                        signed.append((p - q) / q * 100)
+    e, s = np.array(errs), np.array(signed)
+    under = s[s < 0]
+    print(f"  n={len(e)}  median={np.median(e):.1f}%  p95={np.percentile(e, 95):.1f}%  "
+          f"max={e.max():.1f}%  under-predict {len(under)}/{len(s)} "
+          f"({len(under)/len(s)*100:.0f}%, worst {under.min():.1f}%)")
+
+
+def equation_cv(k=5, seed=42):
+    """k-fold cross-validation of the screening equation (Section 5.3).
+
+    The printed Eq. (1) is fitted and evaluated on the same 675 cases; this
+    reports the out-of-fold error distribution instead.
+    """
+    print(f"\n=== 10. Screening equation {k}-fold cross-validation ===")
+    A = np.array([(x, y, dl + ll, f, q) for x, y, dl, ll, f, q in cells()], dtype=float)
+    rng = np.random.RandomState(seed)
+    idx = rng.permutation(len(A))
+    folds = np.array_split(idx, k)
+    errs = []
+    for i in range(k):
+        test = folds[i]
+        train = np.concatenate([folds[j] for j in range(k) if j != i])
+        def design(B):
+            X, Y, W, F = B[:, 0], B[:, 1], B[:, 2], B[:, 3]
+            Lx, Ln = np.maximum(X, Y), np.minimum(X, Y)
+            return np.column_stack([Lx, Lx**2, Ln, Ln**2, Lx * Ln, W, W * Lx, F,
+                                    np.ones(len(B))])
+        coef, *_ = np.linalg.lstsq(design(A[train]), A[train, 4], rcond=None)
+        pred = design(A[test]) @ coef
+        errs += list(np.abs(pred - A[test, 4]) / A[test, 4] * 100)
+    e = np.array(errs)
+    print(f"  out-of-fold: median={np.median(e):.1f}%  p95={np.percentile(e, 95):.1f}%  "
+          f"max={e.max():.1f}%")
+
+
 def signed_errors():
     """Safety-direction (signed) error analysis for the screening aids (Section 5.1/5.3).
 
@@ -250,3 +305,5 @@ if __name__ == "__main__":
     fcu_steps()
     curve_monotonicity()
     signed_errors()
+    multiaxis_holdout()
+    equation_cv()

@@ -176,12 +176,14 @@
         checks; in the source study the ultimate limit state was satisfied without extra prestressing,
         but this tool does not itself check flexural or punching strength. Feasibility estimates only;
         always verify by detailed design.</p>
-        <p>Each result also reports a local interpolation-uncertainty band (±), a transpose comparison
+        <p>Each result also reports a local interpolation-sensitivity band (±; a curvature-based
+        indicator calibrated against the study's leave-one-out check, not a statistically guaranteed
+        interval), a transpose comparison
         (banding the other direction), and the local sensitivity to span, load and f<sub>cu</sub>.
         Independent of that band, the grid was computed in a single package (RAM Concept, ACI-based
-        analysis with ECP 203-2020 limits); a cross-software check against ADAPT Builder averaged
-        ~95% (range 84–102%), so every value carries roughly ±6% modelling uncertainty on top of the
-        interpolation band.</p>
+        analysis with ECP 203-2020 limits); in a cross-software check RAM returned on average ~5%
+        less steel than ADAPT Builder (individual bays −16% to +2%), so every value carries
+        cross-software modelling uncertainty of that order on top of the interpolation band.</p>
         <p><b>Source:</b> Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs
         According to the Egyptian Code</i>, M.Sc. thesis, Cairo University ·
         <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
@@ -199,8 +201,8 @@
         live as you go.</p>
         <p><b>2. Read the result.</b> The three tiles give the prestressing-steel rate (kg/m²), a
         preliminary slab thickness (mm) and the steel per interior panel (kg). The <b>±</b> next to
-        the rate is the interpolation uncertainty — it is zero on a tabulated point and grows near a
-        bend in the curve.</p>
+        the rate is the interpolation-sensitivity indicator — zero on a tabulated point, growing near a
+        bend in the curve; it does not include the cross-software modelling note shown under the tiles.</p>
         <p><b>3. Use the insights strip</b> (above the chart): <i>Transpose</i> shows the rate if you
         banded the other direction — tap <b>⇄ swap</b> to apply it; <i>Local</i> shows how much the
         rate moves per metre of span, per kN/m² of load and per 5 MPa of strength.</p>
@@ -265,8 +267,9 @@
       </div>
       <div class="warns" id="warns"></div>
       <div class="provnote">Grid computed in RAM Concept (ACI-based analysis, ECP 203-2020 limits);
-        cross-software check vs ADAPT Builder averaged ~95% (range 84–102%) — treat every value as
-        carrying roughly ±6% modelling uncertainty in addition to the ± interpolation band.</div>
+        in a cross-software check RAM returned on average ~5% less steel than ADAPT Builder
+        (individual bays −16% to +2%) — treat every value as carrying cross-software modelling
+        uncertainty of that order, mostly one-sided, in addition to the ± interpolation band.</div>
       <div class="tt" id="tt"></div>
     </section>
   </div>

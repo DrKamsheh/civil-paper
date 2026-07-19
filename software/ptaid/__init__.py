@@ -183,8 +183,10 @@ class OutOfDomainError(ValueError):
 _MODELLING_NOTE = (
     "grid values were computed in a single package (RAM Concept, ACI-based "
     "analysis with ECP 203-2020 limits); a cross-software check against ADAPT "
-    "Builder averaged ~95% (range 84-102%), so treat every value as carrying "
-    "roughly +/-6% modelling uncertainty in addition to the interpolation band")
+    "Builder found RAM returned on average ~5% LESS steel (individual bays "
+    "-16% to +2%), so treat every value as carrying cross-software modelling "
+    "uncertainty of that order - mostly one-sided - in addition to the "
+    "interpolation band")
 
 
 def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
@@ -217,7 +219,7 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
         uncertainty_pct    — the same band as a percentage of the rate
         sensitivity        — local kg/m² change per unit of each parameter
         orientation        — rate with the bay transposed (band the other direction)
-        modelling_note     — cross-software (~±6%) uncertainty context
+        modelling_note     — cross-software offset context (RAM ~5% below ADAPT, −16%..+2%)
     """
     _TOL = 1e-9
     offending = [

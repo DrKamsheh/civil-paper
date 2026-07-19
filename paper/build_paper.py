@@ -51,6 +51,9 @@ def caption(text):
 def figure(path, width_in, cap):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.add_run().add_picture(path, width=Inches(width_in))
+    # keep the image on the same page/column as its caption (reviewer-caught:
+    # detached captions on Figs 8 and 10)
+    p.paragraph_format.keep_with_next = True
     caption(cap)
 
 def set_columns(section, n, space_twips=360):
@@ -238,15 +241,17 @@ r = pa.add_run(
     "This paper develops design aid curves that allow designers to select efficient span lengths and estimate "
     "the required prestressing steel rate directly. A parametric study covering a full factorial grid of 675 design cases "
     "was performed using "
-    "RAM Concept, first validated against published measurements from a one-third-scale test of a post-tensioned flat "
+    "RAM Concept, first benchmarked against published measurements from a one-third-scale test of a post-tensioned flat "
     "plate with unbonded tendons. Spans in both directions were varied from 6.0 m to 10.0 m in 1.0 m increments; nine dead/live load "
     "combinations (2.0–4.0 kN/m² each) and three concrete compressive strengths (30, 35 and 40 MPa) were analysed, with "
     "tendons distributed uniformly in one direction and banded in the other. The resulting curves relate span, loading "
     "and concrete strength to the required prestressing steel rate (kg/m²). The span lengths in the two directions and the "
     "total superimposed load (dead plus live, which enter nearly symmetrically) were the dominant parameters, whereas "
     "increasing concrete strength reduced steel demand only marginally. "
-    "Statistical analyses (ANOVA, multiple regression and correlation) supported the parametric results. The proposed "
-    "curves enable rapid span optimisation, prestressing steel estimation and cost analysis without full finite-element "
+    "Deterministic effect-size (main-effect range), multiple-regression and correlation analyses supported the "
+    "parametric results. The proposed "
+    "curves enable rapid comparison of candidate spans and estimation of the prestressing steel quantity — an input "
+    "to cost studies — without full finite-element "
     "modelling."); r.italic = True; r.font.size = Pt(9)
 pk = para("", space_after=10)
 r = pk.add_run("Keywords— "); r.bold = True; r.italic = True; r.font.size = Pt(9)
@@ -322,7 +327,9 @@ para(
     "qualitative layout recommendations from three EC2-designed flat plates, and recent nonlinear finite-element "
     "work continues to refine the member-level picture of PT flat plates (Gonçalves et al., 2025, on slab–edge-"
     "column connections) — yet these target member behaviour "
-    "rather than the steel quantity itself. In the wider quantity-estimation literature, Fei et al. (2024) report "
+    "rather than the steel quantity itself. In the wider quantity-estimation literature, Faridmehr et al. (2021) trained hybrid neural networks to predict "
+    "the embodied carbon and cost-effectiveness of PT slabs — a whole-floor economic surrogate rather than a "
+    "code-calibrated steel-quantity aid — and Fei et al. (2024) report "
     "that data-driven estimators for reinforced concrete structures typically rely on datasets of 6–400 samples and "
     "require explicit code-constraint enforcement to avoid infeasible outputs. To the authors' knowledge, no "
     "published study provides code-calibrated design-aid curves, with an accompanying open software tool, that "
@@ -334,12 +341,13 @@ para(
     "'primary' here denoting aids for the earliest, pre-modelling design stage, not the primary (direct) prestressing "
     "moments of PT terminology. "
     "The curves give the required prestressing steel rate (kg/m²) as a function of span in each direction, dead and "
-    "live load, and concrete compressive strength, enabling rapid span selection, steel quantity estimation and cost "
-    "analysis. The numerical procedure is first validated against published scale-model test measurements before the "
+    "live load, and concrete compressive strength, enabling rapid span comparison and the steel-quantity input to "
+    "feasibility-stage cost studies. The numerical procedure is first benchmarked against published scale-model test "
+    "measurements before the "
     "parametric study is executed.")
 para("The specific contributions of this study are:")
 for c in [
-    "a numerical modelling procedure for two-way PT flat slabs to ECP 203-2020, validated against published "
+    "a numerical modelling procedure for two-way PT flat slabs to ECP 203-2020, benchmarked against published "
     "one-third-scale test measurements of a post-tensioned flat plate (Section 3);",
     "a full-factorial parametric study of 675 design cases — spans of 6.0–10.0 m in both directions, nine dead/live "
     "load combinations and three concrete compressive strengths (Section 4);",
@@ -424,6 +432,10 @@ para(
     "manual-limits workflow. A conservative deflection prediction consequently does not, by itself, establish that "
     "the tabulated tendon quantities are conservative: the steel-rate outputs rest on the code-check workflow, and "
     "their independent evidence is the cross-software comparison above and the built-project check of Section 5.4. "
+    "The specimen also differs from the parametric workflow in tendon arrangement — distributed tendons balancing "
+    "100% of the dead load, versus the uniform/banded layout balancing 60–80% here — which is acceptable for "
+    "benchmarking the response prediction but a further reason the physical test cannot validate the steel "
+    "quantities themselves. "
     "No public full-scale ECP-designed PT flat-plate test dataset is available for a direct "
     "physical check of the code-limited design, and validation of the estimator against a broader set of independent "
     "off-grid analyses and real designs remains future work; both are noted as limitations.")
@@ -489,7 +501,8 @@ para(
     "compressive strength (fcu) of 30, 35 and 40 MPa. Slab "
     "thicknesses were set from the span-to-depth guidance reviewed in Section 2 and are governed by the longer of the "
     "two spans, as listed in Table 2 (span/depth ≈ 43–45); every model was designed to satisfy all "
-    "ECP 203-2020 stress, strength and deflection checks. The output recorded from each model is the required "
+    "ECP 203-2020 stress, strength and deflection checks on the hybrid basis described in Section 2 (ACI 318 "
+    "analysis and ultimate-strength engine, ECP 203-2020 service limits imposed and governing). The output recorded from each model is the required "
     "prestressing steel rate (kg/m²), defined throughout as the lowest rate for which the model passes all of these "
     "checks with the tendon profile and load-balancing practice of Section 2 — a design-iteration minimum under fixed "
     "layout rules, not a formal mathematical optimum.")
@@ -535,7 +548,8 @@ para(
     "Figures 4–6 show representative families for X = 6.0, 8.0 and 10.0 m (fcu = 30 MPa) with the Y-direction span "
     "varied from 6.0 to 10.0 m under all nine load combinations. The curves allow a designer to read off, for a "
     "candidate bay size and loading, the expected prestressing steel quantity and thus to compare floor-system options "
-    "and run cost analyses without building a finite-element model.")
+    "and feed cost studies (the curves supply the PT-steel input only; concrete, passive reinforcement and other "
+    "cost items are outside their scope) without building a finite-element model.")
 para(
     "Intermediate cases are read by linear interpolation between adjacent curves, and the grid spacing is fine enough "
     "for this to be reliable: in a leave-one-out check, every interior grid value was removed and re-predicted from "
@@ -547,7 +561,12 @@ para(
     "be treated as feasibility-grade, while mid-segment interpolation is accurate to a few percent. The "
     "interpolation error is direction-balanced, not conservative: 47% of the span-axis re-predictions fall below "
     "the held-out value (worst under-prediction 15%), so interpolation should not be assumed to err on the safe "
-    "side. Table 3 "
+    "side. Because the one-axis test holds four variables fixed, a blocked two-axis check was added: re-predicting "
+    "each interior node bilinearly from its four diagonal span neighbours — simultaneous double-step interpolation "
+    "on both span axes at once — gives a median error of 5.9% with 95% of cases within 12% (worst 12.8%, and 76% "
+    "of cases under-predicted, since the double-step midpoints sit below the curve humps), bounding the "
+    "simultaneous-interpolation behaviour the one-axis test cannot see; actual single-step interpolation is finer "
+    "than both tests. Table 3 "
     "summarises the domain within which the curves — and every derived product of this study — are valid.")
 figure(FIG("fig_curves_X6_fcu30.png"), 3.1, "Fig. 4. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 6.0 m; panels by superimposed dead load (SDL), curves by live load (LL). Plotted from the parametric results.")
 figure(FIG("fig_curves_X8_fcu30.png"), 3.1, "Fig. 5. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 8.0 m; panels by SDL, curves by LL.")
@@ -600,8 +619,10 @@ para(
     "(e.g., DL = 2 with LL = 3 kN/m² versus DL = 3 with LL = 2 kN/m²) left the steel rate unchanged in most cases "
     "(median difference 0%, maximum 3.2% across the grid), with dead-heavy combinations requiring marginally less "
     "steel. The prestressing quantity is therefore governed mainly by the service-level stress check on the unfactored "
-    "total load (dead plus live), with only a small residual sensitivity to the dead/live split that reflects their "
-    "different ultimate load factors. "
+    "total load (dead plus live), with a small residual sensitivity to the dead/live split whose direction is "
+    "consistent with the lower ultimate load factor carried by dead load; confirming the mechanism — whether it acts "
+    "through an ultimate check, the sustained-load (long-term deflection) treatment, or tendon discretisation — "
+    "requires the per-model governing-check exports identified as future work. "
     "Increasing concrete compressive strength reduced the steel demand, but only modestly relative to span and load "
     "adjustments and at a roughly constant rate per 5 MPa (no diminishing per-step return); the 40 MPa family "
     "(Fig. 10, Appendix) is only modestly displaced from its 30 MPa "
@@ -627,7 +648,7 @@ para(
     "1 kN/m² of superimposed load raised the post-tensioning steel rate by roughly 0.5–0.7 kg/m² (about 10–15% of the "
     "rate), the sensitivity growing with the fixed span (Section 5.3). Figure 8 condenses these sensitivities into a "
     "single whole-grid comparison: for each parameter, the change in the mean steel rate as that parameter sweeps its "
-    "full studied range while averaging over all other cases (an analysis-of-variance main effect, robust to the "
+    "full studied range while averaging over all other cases (a deterministic whole-grid main-effect range, robust to the "
     "non-monotonic span curves). The total superimposed load leads (2.67 kg/m² over its 4.0–8.0 kN/m² range), the two "
     "spans follow (1.87 and 1.56 kg/m² over 6.0–10.0 m), the dead and live components are individually "
     "interchangeable (1.33 and 1.34 kg/m²), and concrete strength trails far behind (0.39 kg/m² over 30–40 MPa).")
@@ -642,7 +663,7 @@ para(
     "To quantify the parametric trends, a set of statistics was computed directly from the 675-case grid: a multiple "
     "linear regression of the steel rate on the Y-direction span, the superimposed dead and live loads and the "
     "concrete cube strength, fitted separately for each X-direction family (X = 6.0 to 10.0 m, 135 cases each), with "
-    "supporting correlation and analysis-of-variance checks. Because the grid is a deterministic full factorial "
+    "supporting correlation and main-effect-range checks. Because the grid is a deterministic full factorial "
     "rather than a random sample, the quoted p-values serve as descriptive regression diagnostics — the emphasis "
     "throughout is on effect sizes and prediction error. Together the predictors describe the grid well, "
     "explaining 85 to 94% of the variance in every family (R² = 0.848–0.944). Span and superimposed load are the "
@@ -651,7 +672,8 @@ para(
     "roughly 0.5–0.7 kg/m² (about 10–15% of the rate), the sensitivity growing with the fixed span. The dead- and "
     "live-load coefficients are almost identical in every family (for example 0.51 versus 0.53 kg/m² per kN/m² at "
     "X = 6.0 m) — the regression counterpart of the near-symmetric load interchange of Section 5.2, the marginally "
-    "larger live-load coefficient being why dead-heavy combinations require slightly less steel. Concrete compressive "
+    "larger live-load coefficient matching the dead-heavy-favouring residual of Section 5.2 (mechanism to be "
+    "confirmed, as noted there). Concrete compressive "
     "strength has a small but statistically significant and highly consistent effect (p < 0.0001 in every family), "
     "lowering the rate by about 0.15–0.23 kg/m² per 5 MPa in family-averaged regression terms (individual grid "
     "steps span 0.04–0.51 kg/m², the largest again in the X = 10.0 m family) — a 7.9% reduction on average from 30 to 40 MPa; in "
@@ -688,7 +710,10 @@ para(
     "equation gives R² = 0.968 with every term significant (p < 0.01); it reproduces the grid with a median absolute "
     "error of 2.6% and 95% of cases within 12% (worst 19.7%, at the strongly rectangular X = 6.0 m corners). Its "
     "errors are direction-balanced — 52% of the 675 cases are under-predicted, by up to 19.8% — so the equation "
-    "must not be assumed conservative; the same holds for the design chart below (43% under-predicted, worst 19%). Because "
+    "must not be assumed conservative; the same holds for the design chart below (43% under-predicted, worst 19%). "
+    "Because the equation is fitted to the same grid it summarises, a five-fold cross-validation was run: the "
+    "out-of-fold errors (median 2.6%, 95% within 12.2%) are indistinguishable from the in-sample distribution, as "
+    "expected with 675 cases and nine coefficients, so the quoted accuracy is not an artefact of in-sample fitting. Because "
     "it depends only on the longer and shorter span, the equation is orientation-symmetric; this is harmless across "
     "most of the grid, where the orientation effect is small (Section 5.2), but it is exactly why the worst errors "
     "sit at the 6.0 m × 10.0 m corners — there the two orientations genuinely differ (5.16 versus 6.74 kg/m² at the "
@@ -719,14 +744,15 @@ para(
 # ---------- 6. Conclusions ----------
 heading("6", "CONCLUSIONS")
 para(
-    "A validated parametric study of 675 two-way post-tensioned flat slab design cases designed to "
+    "A benchmarked parametric study of 675 two-way post-tensioned flat slab design cases designed to "
     "ECP 203-2020 was condensed into primary design aid curves for the prestressing steel rate. The main conclusions "
     "are:")
 for c in [
     "The span lengths in both directions and the total superimposed load (dead plus live) are the primary determinants of "
     "the prestressing steel requirement (whole-grid main effects of 2.67 kg/m² for the load and 1.87/1.56 kg/m² for "
     "the X- and Y-direction spans); dead and live load enter with nearly equal effect (a small systematic "
-    "residual, at most 3.2%, slightly favours dead-heavy loading owing to their different load factors), so it is "
+    "residual, at most 3.2%, slightly favours dead-heavy loading — direction consistent with the lower dead-load "
+    "ultimate factor, mechanism pending the model check exports), so it is "
     "essentially their sum that must be estimated accurately.",
     "Increasing concrete compressive strength reduces steel demand only marginally (about 8% across 30–40 MPa, at a "
     "roughly constant rate per 5 MPa); it is a weak lever and not an effective substitute for span and load optimisation.",
@@ -744,8 +770,9 @@ for c in [
     "corrections (median error 1.6%); a leave-one-out check further verifies that interpolating between the tabulated "
     "grid points is reliable (median error 1.5% overall, larger only near the curve minima). The curves, tables and "
     "software remain the authoritative values.",
-    "The proposed curves enable rapid span optimisation, steel quantity estimation and cost analysis for feasibility "
-    "studies without recourse to full finite-element modelling.",
+    "The proposed curves enable rapid comparison of candidate spans and estimation of the prestressing steel "
+    "quantity — the PT-steel input to feasibility-stage cost studies, not a whole-floor cost optimisation — without "
+    "recourse to full finite-element modelling.",
 ]:
     p = doc.add_paragraph(c, style="List Bullet")
     for r in p.runs: r.font.size = Pt(10)
@@ -774,9 +801,16 @@ para("The complete 675-case parametric dataset (prestressing-steel-rate and slab
      "estimator source code, its automated test suite, and the dependency-free web calculator are openly available "
      "at https://github.com/Kamsheh96/civil-paper, with the calculator hosted at "
      "https://kamsheh96.github.io/civil-paper/. The complete 675-case grid is tabulated in Appendix B (Tables B1–B5) "
-     "and released in machine-readable form in the repository; the two are identical, and the web calculator is "
+     "and released in machine-readable form in the repository; the web calculator is "
      "generated from that same single dataset, guaranteeing consistency between the paper, the software and the "
-     "online tool.")
+     "online tool. Three provenance notes for auditability: (1) the printed tables round to two decimals — 20 of the "
+     "675 stored values carry more precision, all within 0.005 kg/m² of the printed figure; (2) one documented "
+     "correction is applied and logged in the extraction script: the thesis's Table 5.5 prints 4.58 kg/m² at "
+     "X = 9.0 m, SDL = LL = 3.0 kN/m², Y = 6.0 m, fcu = 40 MPa — an impossible value exceeding its 35 MPa "
+     "neighbour — for which the as-run value of 3.40 kg/m², confirmed by the first author from the analysis "
+     "records, is used; and (3) the authors' working spreadsheet contains a small number of internally inconsistent "
+     "thickness cells, so the published thesis tables were taken as the authoritative source throughout and the "
+     "released dataset reproduces them (with the single correction above).")
 heading(None, "CONFLICTS OF INTEREST")
 para("The authors declare no conflict of interest.")
 
@@ -811,19 +845,23 @@ para(
     "quantity estimators (Fei et al., 2024). The implementation reproduces all 675 tabulated values exactly "
     "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. "
     "Alongside the rate, each query returns four derived quantities that make the estimate self-explaining: a local "
-    "interpolation-uncertainty band computed from the curvature of the surrounding grid values (zero at a grid node, "
-    "widening near the curve minima, and calibrated by the leave-one-out check of Section 5.1); a local sensitivity "
+    "interpolation-sensitivity band computed from the curvature of the surrounding grid values (zero at a grid node, "
+    "widening near the curve minima, and calibrated against the leave-one-out check of Section 5.1 — an indicator, "
+    "not a statistically guaranteed interval); a local sensitivity "
     "readout (the kg/m² change per metre of span, per kN/m² of load and per 5 MPa of strength — the tornado of "
     "Fig. 8 evaluated at the query point); an orientation comparison giving the rate with the bay transposed — "
     "swapping the spans is exactly the choice of which direction to band — graded by the actual difference into an "
     "immaterial, minor or significant recommendation, so a designer is told to band the longer span only where it "
-    "matters (Section 5.2); and, when extrapolating, a second "
-    "independent estimate from the governing-span equation of Section 5.3, whose agreement with the load-balancing "
+    "matters (Section 5.2); and, when extrapolating, a second, structurally distinct "
+    "estimate from the governing-span equation of Section 5.3 (distinct in functional form, though fitted to the "
+    "same grid), whose agreement with the load-balancing "
     "proxy sets the reported band and whose divergence is flagged. Because both that equation and the load-balancing "
     "proxy are orientation-symmetric, the tool additionally warns that a strongly rectangular extrapolated bay cannot "
     "be resolved by orientation and should be checked both ways. Every result also carries the cross-software "
-    "context of Section 3 — the RAM Concept grid agreed with ADAPT Builder to within roughly ±6% on average — so "
-    "that even an exactly tabulated grid-node value is not presented as free of modelling uncertainty. An automated "
+    "context of Section 3 — RAM Concept returned on average about 5% less steel than ADAPT Builder, with "
+    "individual bays from 16% less to 2% more — so "
+    "that even an exactly tabulated grid-node value is not presented as free of modelling uncertainty, and the "
+    "quoted offset is reported as the mostly one-sided range it is rather than a symmetric band. An automated "
     "test suite covers grid fidelity, interpolation behaviour, range handling, the dead/live-load interchange "
     "symmetry (median difference 0%, maximum 3.2%) and the derived-insight outputs.")
 para(
@@ -867,6 +905,9 @@ for i, xs in enumerate(["6", "7", "8", "9", "10"], start=1):
     tb.style = "Light Grid Accent 1"
     for c, txt in zip(tb.rows[0].cells, ["SDL / LL", "Y = 6.0", "Y = 7.0", "Y = 8.0", "Y = 9.0", "Y = 10.0"]):
         c.paragraphs[0].add_run(txt).bold = True
+    # repeat the header row when a B-table breaks across a page (reviewer-caught on B1)
+    _thb = OxmlElement("w:tblHeader"); _thb.set(qn("w:val"), "true")
+    tb.rows[0]._tr.get_or_add_trPr().append(_thb)
     for case in CASES:
         cells_ = tb.add_row().cells
         label = f"{case[1]} / {case[3]}"

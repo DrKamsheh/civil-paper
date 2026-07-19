@@ -225,6 +225,31 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   interpolation band (which stays 0 at grid nodes — do not fold the ±6% into it). Paper
   Appendix A + §6 scope describe the gate; §1 "no primary design aids" twin fixed ("remain
   scarce: none covers 6–10 m + full load grid + tool"); Table 1 header row repeats on breaks.
+- **Peer-review round 3 (15 Jul 2026, harshest + most rigorous — reviewer recomputed from
+  data.json; their 20/675 rounding claim verified EXACT):** fix-now set applied same day —
+  RAM-vs-ADAPT restated as the asymmetric offset it is (mean ~−5%, range −16%..+2%, mostly
+  one-sided — NEVER again as "±6%"; tool note + web + Appendix A all updated); DL/LL residual
+  causal claim softened to "direction consistent with lower dead-load ultimate factor, mechanism
+  unconfirmed" (reviewer caught it contradicting "service always governs" — real; mechanism needs
+  Hatem's governing-check exports); blocked two-axis span holdout added (§5.1: median 5.9%, p95
+  11.6%, max 12.8%, 76% under-predict — double-step, reproduce via `analysis_extras.py
+  multiaxis_holdout`); Eq.(1) 5-fold CV added (§5.3: out-of-fold median 2.6%/p95 12.2% ≈
+  in-sample, via `equation_cv`); "ANOVA" language → deterministic main-effect ranges;
+  "cost analysis"/"span optimisation" de-escalated to "PT-steel input to cost studies"
+  (abstract/§1/§5.1/§6); "validated" → "benchmarked" in headline spots (§3 keeps the precise
+  scope split); band renamed "interpolation-sensitivity band" (indicator, not guaranteed
+  interval); "second independent estimate" → "structurally distinct (fitted to same grid)";
+  §3 notes specimen layout mismatch (distributed/100% balanced vs banded/60–80%); §4 ECP claim
+  tied to §2 hybrid basis; Data Availability now discloses: 20/675 values >2dp (≤0.005), the
+  4.58→3.40 KNOWN_CORRECTIONS override, xlsx Sheet1/Sheet3 inconsistency (thesis tables
+  authoritative); same in software/README (+ stale "clamps and warns" fixed); Appendix B tables
+  got repeat-headers; figure() got keep_with_next (detached-caption fix); Faridmehr et al. 2021
+  added (verified; the one relevant precedent of the reviewer's three). REVIEWER WRONG/UNVERIFIED:
+  the "Farouk 2019 design-tables paper" mis-citation claim has NO Crossref/web trace (SciSpace
+  attribution; likely hallucinated) — do NOT concede; ask Hatem (see below + point 5 of
+  paper/hatem-request-2026-07.md). IEEE-style demands remain moot (venue = MDPI). Consolidated
+  Hatem package: `paper/hatem-request-2026-07.md` (design basis, governing checks/ULS+punching
+  exports, ~75-run manifest, Hemakom dissertation checks, Farouk question, Zenodo/codes-folder).
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);
