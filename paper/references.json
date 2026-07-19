@@ -55,6 +55,21 @@
   "verified": true
  },
  {
+  "apa7": "Lin, T. Y. (1963). Load-balancing method for design and analysis of prestressed concrete structures. ACI Journal Proceedings, 60(6). https://doi.org/10.14359/7874",
+  "doi": "10.14359/7874",
+  "verified": "Crossref-verified 15 Jul 2026: DOI resolves to 'Load-Balancing Method for Design and Analysis of Prestressed Concrete Structures', ACI Journal Proceedings 60(6), 1963. Crossref record carries no author/page metadata; authorship (T. Y. Lin) is canonical, page range omitted rather than guessed."
+ },
+ {
+  "apa7": "Gonçalves, I., Randi, R., Almeida, O., Liberati, E., & Trautwein, L. (2025). Nonlinear analysis of flat post-tensioned concrete slab–edge column connections. Structural Concrete. Advance online publication. https://doi.org/10.1002/suco.70415",
+  "doi": "10.1002/suco.70415",
+  "verified": "Crossref-verified 15 Jul 2026 (early view, no volume/pages yet — re-check at the Dec 2026 condense)"
+ },
+ {
+  "apa7": "Yepes-Bellver, L., Brun-Izquierdo, A., Alcalá, J., & Yepes, V. (2025). Surrogate-assisted cost optimization for post-tensioned concrete slab bridges. Infrastructures, 10(2), 43. https://doi.org/10.3390/infrastructures10020043",
+  "doi": "10.3390/infrastructures10020043",
+  "verified": "Crossref-verified 15 Jul 2026"
+ },
+ {
   "apa7": "International Federation for Structural Concrete. (2005). Post-tensioning in buildings (fib Bulletin No. 31). fib. https://doi.org/10.35789/fib.BULL.0031",
   "doi": "10.35789/fib.BULL.0031",
   "verified": true

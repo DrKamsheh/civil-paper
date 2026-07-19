@@ -163,6 +163,57 @@ def fcu_steps():
     print(f"  n={len(steps)}  min={min(steps):.2f}  mean={st.mean(steps):.3f}  max={max(steps):.2f}")
 
 
+def signed_errors():
+    """Safety-direction (signed) error analysis for the screening aids (Section 5.1/5.3).
+
+    Absolute errors say how far off an estimator is; for a safety-relevant
+    quantity the DIRECTION matters too — an under-prediction (estimate below
+    the tabulated FE value) is the unconservative side. Reported for the
+    leave-one-out interpolation check, the printed Eq. (1) coefficients, and
+    the design chart + corrections.
+    """
+    print("\n=== 8. Signed (safety-direction) errors ===")
+    EQ = {"const": -6.7534, "Lmax": 0.5376, "Lmax2": 0.0882, "Lmin": 1.0564,
+          "Lmin2": 0.1677, "LmaxLmin": -0.3028, "w": 0.4959, "wLmax": 0.0195,
+          "fcu": -0.0387}
+
+    def report(name, pairs):
+        s = np.array([(p - q) / q * 100 for p, q in pairs])
+        under = s[s < 0]
+        print(f"  {name}: n={len(s)}  under-predict {len(under)}/{len(s)} "
+              f"({len(under)/len(s)*100:.0f}%)  worst under {under.min():.1f}%  "
+              f"worst over +{s.max():.1f}%")
+
+    loo_pairs = []
+    axes = {
+        "x": lambda x, y, dl, ll, f: (rate(x - 1, dl, ll, y, f) + rate(x + 1, dl, ll, y, f)) / 2 if x in (7, 8, 9) else None,
+        "y": lambda x, y, dl, ll, f: (rate(x, dl, ll, y - 1, f) + rate(x, dl, ll, y + 1, f)) / 2 if y in (7, 8, 9) else None,
+    }
+    for _, pred in axes.items():
+        for x, y, dl, ll, f, q in cells():
+            p = pred(x, y, dl, ll, f)
+            if p is not None:
+                loo_pairs.append((p, q))
+    report("LOO span midpoints", loo_pairs)
+
+    eq_pairs = []
+    for x, y, dl, ll, f, q in cells():
+        lx, ln, w = max(x, y), min(x, y), dl + ll
+        p = (EQ["const"] + EQ["Lmax"] * lx + EQ["Lmax2"] * lx**2 + EQ["Lmin"] * ln
+             + EQ["Lmin2"] * ln**2 + EQ["LmaxLmin"] * lx * ln + EQ["w"] * w
+             + EQ["wLmax"] * w * lx + EQ["fcu"] * f)
+        eq_pairs.append((p, q))
+    report("Eq. (1) printed coeffs", eq_pairs)
+
+    ch_pairs = []
+    for x, y, dl, ll, f, q in cells():
+        qref = rate(x, 3, 3, y, 35)
+        w, lmax = dl + ll, max(x, y)
+        p = qref + (0.496 + 0.0195 * lmax) * (w - 6) - 0.03875 * (f - 35)
+        ch_pairs.append((p, q))
+    report("Chart + corrections", ch_pairs)
+
+
 def curve_monotonicity():
     """Non-monotonic rate-Y-span curve count (Section 5.3 '130 of the 135')."""
     print("\n=== 7. Rate-Y-span curve monotonicity ===")
@@ -198,3 +249,4 @@ if __name__ == "__main__":
     orientation_by_gap()
     fcu_steps()
     curve_monotonicity()
+    signed_errors()

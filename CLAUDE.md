@@ -178,6 +178,18 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    prefer words over fragile glyphs in running text.
 6. Word-count the abstract after edits (IOCCI form limit: 200–300 words, structured
    Introduction/Methods/Results/Conclusions, plain text, no template).
+7. **Pre-submission gate (added 15 Jul 2026):** before ANY submission (incl. the Dec 2026
+   proceedings condense), run `paper/presubmission-checklist.md` as a hostile-Reviewer-2
+   audit (8 items, gap table, fix-or-accept each row). First run (15 Jul 2026) found and
+   fixed: load-balancing undefined + Lin 1963 uncited; "primary" undefined; Sadek overlap
+   gap unquantified in-paper (~12%, present rates lower — from ecp-edition-comparison.md);
+   no signed (safety-direction) error reporting — now in §5.1/§5.3, reproduce via
+   `analysis_extras.py signed_errors` (LOO 47% under/−15% worst; Eq.(1) 52%/−19.8%; chart
+   43%/−19% — the screening aids are direction-BALANCED, not conservative; never claim
+   they err on the safe side). Item 7 (reference recency) must be re-run at the condense:
+   2 verified 2025 refs added 15 Jul (Yepes-Bellver 10.3390/infrastructures10020043;
+   Gonçalves 10.1002/suco.70415 — early view, re-check volume/pages). Still open: item 8a
+   = design-basis table (needs Hatem).
 
 ## Open items (authors)
 
