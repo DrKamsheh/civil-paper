@@ -34,27 +34,42 @@ alone. For each of the 675 models (staged is fine — X=10 / Y=9–10 / D4L4 cor
 first — but the target is all 675):
 
 - **Numerical results for every service check** (transfer + service stresses,
-  deflection), not just which check governed
+  deflection), not just which check governed — including, per case, the
+  governing check's location / design strip / load combination, and its
+  demand, capacity and utilization
 - ACI-based flexural ultimate utilization; punching-shear utilization at
   interior / edge / corner columns; one-way shear
 - **Model/report IDs, raw RAM exports, and checksums** linking each dataset row
   to its RAM evidence file — so any grid value can be traced to a specific
   archived report
+- Per case: X- and Y-direction tendon quantities, tendon count and effective
+  force, and the achieved balanced-load percentage
+- The **actual RAM (and ADAPT) model or template files**, any automation
+  scripts, and executable run instructions — the target is that a third party
+  with licences could regenerate a grid value end-to-end
+- **Mesh-convergence evidence** for the parametric mesh (one refinement study
+  on a representative bay suffices)
 - This also settles the **DL/LL residual**: which check produces the ≤3.2%
   dead-heavy advantage in the 29 non-tied swapped-load comparisons (of 225;
   27 favour dead-heavy)? Candidates we deliberately do NOT name in the paper:
   an ultimate check binding in a few cases, sustained-load deflection, strand
   discretisation.
 
-## 3. Benchmark-evidence records (round-7 addition)
+## 3. Benchmark-evidence records (rounds 7–8)
 
 - The **18 RAM–ADAPT comparison pairs** (6 bays × 3 load cases): the paired
-  outputs/reports behind §3's 95% (84–102%) figure
+  outputs/reports behind §3's 95% (84–102%) figure, plus the **exact ADAPT
+  Builder version and the matched settings** used for the comparison
 - The **hospital worked example**: the take-off evidence behind the 4.9 kg/m²
   as-designed rate (drawings/BOQ extract, redactable)
 - A **redacted/hashable record of workbook Sheet1** showing the 3.40 value that
   corrects thesis Table 5.5's 4.58 misprint (the paper now attributes the
   correction to Sheet1 — the record should be archivable)
+- The **Hemakom verification RAM model** plus the raw 21-location deflection
+  output and the mapping from potentiometer numbers to model locations
+  (Table 1's evidence trail)
+- The **matched-case calculation behind the ~12% Sadek-overlap figure** quoted
+  in §1 (which cases were compared, and the arithmetic)
 
 ## 4. The ~75 excluded runs
 

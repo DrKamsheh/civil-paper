@@ -326,6 +326,25 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   row, precise kg/m² definition, 18 RAM-ADAPT pairs, hospital take-off, hashable Sheet1 record).
   PROCESS RULE (two stale-attachment strikes): deliverable files are re-sent AFTER the round's
   final commit, never mid-round.
+- **Peer-review round 8, code-side fixes (19 Jul 2026; paper-side wording items pending user
+  go-ahead):** reviewer's 6×9 orientation claim verified EXACT (band-SHORT lower in 25/27 cases,
+  mean 7.7%, max 26.8% — vs band-LONG lower in 27/27 at 6×10): there is NO universal banding
+  preference; the favourable direction REVERSES between bay shapes. Purged the "prefer banding
+  the longer span" advice from ptaid's extended-mode warning + _orientation docstring (also
+  fixed its stale "which is lower"), the web core warning, and software/README ("band the
+  cheaper orientation"). _mech_proxy docstring rewritten observation-only (196/225 ties,
+  residual ≤3.2%, mechanism unconfirmed — no more "governing service tensile-stress check
+  explains symmetry"). Web: chart title now shows the ACTUAL values the curves use (research
+  mode no longer displays clamped X/DL/fcu) + flags an out-of-family query LL; "±20%" captions
+  → "12–35% model-disagreement band" (matches implementation). Release CI gate extended:
+  also fails on "placeholder" in CITATION.cff or missing repository-code (PUBLISH step 2 now
+  sets date+URL pre-push; v1.0.1 made THE DOI-backfill route — Zenodo's reserved-DOI docs are
+  for manual deposits). Hatem request upgraded again (rounds 7–8 spec): per-case governing
+  check location/strip/combination + demand/capacity/utilization, X/Y tendon quantities +
+  effective force + achieved balancing %, actual RAM/ADAPT model files + automation + run
+  instructions, exact ADAPT version + matched settings, mesh-convergence study, Hemakom RAM
+  model + raw 21-location output + potentiometer mapping, Sadek ~12% matched-case arithmetic.
+  ptaid-source.pdf regenerated from the updated sources.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

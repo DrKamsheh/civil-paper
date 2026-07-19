@@ -19,8 +19,8 @@ Each query also returns four **derived insights** (see paper §5.1–5.3):
   with the paper's leave-one-out errors, but no coverage guarantee is fitted or claimed;
 - `sensitivity` — local kg/m² change per metre of span, per kN/m² of load, per 5 MPa fcu;
 - `orientation` — the rate with the bay transposed (band the other direction), the aspect ratio,
-  and a regime-graded recommendation (immaterial / minor / *significant — band the longer span*),
-  per the aspect-ratio-dependent finding of paper §5.2;
+  and a graded recommendation (immaterial / minor / significant — band the cheaper
+  orientation; no direction is universally better, per paper §5.2);
 - in `estimate_extended`, `equation_kg_m2` — a second, structurally distinct estimate from
   the governing-span regression (different functional form, fitted to the same grid); the
   proxy/equation spread is reported as a model-disagreement band, not a confidence interval.

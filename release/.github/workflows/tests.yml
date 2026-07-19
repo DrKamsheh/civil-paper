@@ -29,3 +29,11 @@ jobs:
             echo "::error::Private repository URL still present — complete PUBLISH.md step 2 (replace the link, rebuild the calculator, re-checksum) before publishing."
             exit 1
           fi
+          if grep -n "placeholder" CITATION.cff; then
+            echo "::error::CITATION.cff still carries placeholder metadata — set the real date-released and repository-code (PUBLISH.md step 2)."
+            exit 1
+          fi
+          if ! grep -q "^repository-code:" CITATION.cff; then
+            echo "::error::CITATION.cff has no repository-code — set it to the public repo URL (PUBLISH.md step 2)."
+            exit 1
+          fi

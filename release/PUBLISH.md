@@ -16,6 +16,10 @@ copyrighted code PDFs, no working-draft material, no private history.
    python3 software/build_web.py
    sha256sum software/ptaid/data.json docs/index.html > SHA256SUMS
    ```
+   In the same pass, set the real metadata in `CITATION.cff`: today's date in
+   `date-released` (delete the placeholder comment) and the new public URL in a
+   `repository-code:` line. CI enforces all of this — private URL gone,
+   no "placeholder" text, repository-code present.
    Do not skip the re-checksum — CI verifies `SHA256SUMS` and will fail.
 3. **Copy the contents of this `release/` directory to the new repo root**
    (including the hidden `.github/` folder and `.gitattributes`) and push to
@@ -23,16 +27,15 @@ copyrighted code PDFs, no working-draft material, no private history.
    fails if the private-repo URL is still present — a red first run means
    step 2 was skipped; it is enforcement, not a flake.
 4. **Verify public access** from a logged-out browser / private window.
-5. **Enable the repository in Zenodo FIRST** (Zenodo's documented workflow
-   requires this before the release exists): log in to zenodo.org with the repo
-   owner's GitHub account → GitHub tab → toggle the new repository ON.
-6. **Set the real release date** in `CITATION.cff` (`date-released`), commit,
-   then **tag**: `git tag v1.0.0 && git push --tags` and create a GitHub
-   Release from the tag — Zenodo archives it and mints the DOI automatically.
-7. **Backfill the metadata**: put the minted DOI and repository URL into
-   `CITATION.cff` (`doi:` and `repository-code:`) and the repo description;
-   publish that correction explicitly as `v1.0.1` (or use Zenodo's
-   reserved-DOI feature before step 6 to avoid the second tag).
+5. **Enable the repository in Zenodo FIRST** (Zenodo's documented GitHub
+   workflow requires this before the release exists): log in to zenodo.org with
+   the repo owner's GitHub account → GitHub tab → toggle the new repository ON.
+6. **Tag**: `git tag v1.0.0 && git push --tags` and create a GitHub Release
+   from the tag — Zenodo archives it and mints the DOI automatically.
+7. **Backfill the DOI** into `CITATION.cff` (`doi:`) and the repo description,
+   and publish that metadata correction explicitly as **`v1.0.1`** (Zenodo's
+   reserved-DOI flow is documented for manual deposits, not the GitHub
+   integration — the v1.0.1 route is the clean one).
 8. **Update the paper**: in the private `civil-paper` repo, edit
    `paper/build_paper.py` — Data Availability Statement and Appendix A — to
    point at the new public URL + DOI (currently they point at the private

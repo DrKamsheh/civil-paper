@@ -320,7 +320,7 @@ function estimate(x,y,dl,ll,f){
   [['Span X',x,6,10,'m'],['Span Y',y,6,10,'m'],['Dead load',dl,2,4,'kN/m²'],
    ['Live load',ll,2,4,'kN/m²'],['fcu',f,30,40,'MPa']].forEach(([n,v,lo,hi,u])=>{
     if(!(v>=lo&&v<=hi)){extrapolated=true;
-      warns.push(`${n} = ${v} ${u} is outside the ${lo}–${hi} ${u} grid — extrapolated (expect ±20%).`);}
+      warns.push(`${n} = ${v} ${u} is outside the ${lo}–${hi} ${u} grid — unvalidated extrapolation (model-disagreement band, typically 12–35%).`);}
   });
   const xClamp=clamp(x,6,10), yClamp=clamp(y,6,10), deadClamp=clamp(dl,2,4),
         liveClamp=clamp(ll,2,4), fcuClamp=clamp(f,30,40);
@@ -332,7 +332,7 @@ function estimate(x,y,dl,ll,f){
     if(f>40||f<30)warns.push('f_cu is held at the nearest grid value (its effect is negligible).');
     if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Beyond ~${DEFLECTION_SPAN} m, deflection and punching shear may govern and this can understate the steel — indicative only.`);
     const mn=Math.min(x,y);
-    if(mn>0 && Math.max(x,y)/mn>=1.4)warns.push(`Strongly rectangular bay (aspect ${(Math.max(x,y)/mn).toFixed(1)}): this extrapolation is orientation-symmetric and cannot tell you which direction to band — inside the grid that choice reaches ~30%. Check both orientations and prefer banding the longer span.`);
+    if(mn>0 && Math.max(x,y)/mn>=1.4)warns.push(`Strongly rectangular bay (aspect ${(Math.max(x,y)/mn).toFixed(1)}): this extrapolation is orientation-symmetric and cannot tell you which direction to band — inside the grid that choice reaches ~30%. The favourable direction reverses between bay shapes (band-short wins at 6×9, band-long at 6×10) — check both orientations; no universal preference exists.`);
   }
   return {rate,t,panel:rate*x*y,warns,extrapolated};
 }
@@ -493,8 +493,11 @@ function update(){
   if(!demo.running) writeHash();
   // continuous 1-decimal values in fixed-width slots: updates live, never reflows
   const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
-  $('ctitle').innerHTML=`Steel rate vs. span Y<br><span class="ctitle-sub">`
-    +`X ${ns(clamp(p.x,6,10))} · Y ${ns(clamp(p.y,6,13))} · DL ${ns(clamp(p.dl,2,4))} · f<sub>cu</sub> ${ns(clamp(p.fcu,30,40))}</span>`;
+  // show the values the curves are actually computed with (research mode may be
+  // out-of-grid); the query LL is flagged when it lies outside the plotted family
+  let sub=`X ${ns(p.x)} · Y ${ns(p.y)} · DL ${ns(p.dl)} · f<sub>cu</sub> ${ns(p.fcu)}`;
+  if(p.ll<2||p.ll>4) sub+=` · query LL ${ns(p.ll)} (curves: LL 2–4)`;
+  $('ctitle').innerHTML=`Steel rate vs. span Y<br><span class="ctitle-sub">${sub}</span>`;
   drawChart(p);
   drawTable(p);
 }
@@ -675,7 +678,7 @@ const CAP={
   span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel; the rise flattens past about 8&nbsp;m.',
   load:'<b>2 · Load lifts every curve.</b> Dead and live load count equally; only their <i>total</i> matters.',
   fcu :'<b>3 · Concrete strength barely helps.</b> 30 to 40&nbsp;MPa shifts the curves only slightly.',
-  ext :'<b>4 · Research mode (opt-in).</b> By default, beyond the grid there is no number. Opting in shows an unvalidated dashed indication (±20%).',
+  ext :'<b>4 · Research mode (opt-in).</b> By default, beyond the grid there is no number. Opting in shows an unvalidated dashed indication (12–35% model-disagreement band).',
   reset:'<b>↻ Looping back to the start…</b>',
 };
 

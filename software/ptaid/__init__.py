@@ -141,11 +141,12 @@ def _orientation(point: list[float], rate: float) -> dict:
 
     Tendons are banded in Y throughout the study, so swapping the X and Y spans
     is exactly the physical choice of which direction to band. Free to evaluate
-    from the same grid; reports the rate the other way round, which is lower, and
-    a graded recommendation. Per the parametric finding (paper Section 5.2) the
-    effect is regime-dependent: minor and non-systematic for near-square bays, but
-    large and one-directional for strongly rectangular bays — so the advice is
-    graded by the *actual* transpose difference at the query point.
+    from the same grid; reports the rate the other way round and a graded
+    recommendation. Per the parametric finding (paper Section 5.2) no direction
+    is universally better — the favourable orientation even reverses between
+    bay shapes (band-short wins in 25/27 of the 6x9 m cases, band-long in all
+    27 of the 6x10 m cases) — so the advice is graded by the *actual* transpose
+    difference at the query point, never by a blanket rule.
     """
     x, y, dead, live, fcu = point
     other = _rate_at((y, x, dead, live, fcu))
@@ -331,11 +332,12 @@ def _mech_proxy(x: float, y: float, dead: float, live: float) -> float:
     span-to-depth trend (t ~ Lmax/43). Only *ratios* of this proxy are used,
     to scale a grid boundary value outward — never absolute values.
 
-    Dead and live load enter with equal weight: the governing service-level
-    tensile-stress check responds to the total unfactored load (self-weight +
-    superimposed dead + live), which is why interchanging dead and live in the
-    675-case grid leaves the steel rate essentially unchanged (Section 5.2 of
-    the paper). Weighting them differently here would contradict that finding.
+    Dead and live load enter with equal weight — an empirical choice: in the
+    675-case grid, interchanging dead and live leaves the rate unchanged in
+    196 of the 225 swapped-load comparisons (paper Section 5.2; the residual
+    is at most 3.2%, mechanism unconfirmed), so equal weighting reproduces the
+    observed near-symmetry and the residual is immaterial for a rough
+    extrapolation proxy.
     """
     span_max = max(x, y)
     t = max(_T_MIN_MM, span_max / _SPAN_DEPTH * 1000.0)   # slab thickness, mm
@@ -416,7 +418,8 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
             f"strongly rectangular bay (aspect ratio {span_max / span_min:.1f}): the "
             "extrapolation is orientation-symmetric and does not capture which "
             "direction to band — inside the grid that choice reaches ~30% at the "
-            "extreme, so evaluate both orientations and prefer banding the longer span")
+            "extreme and the favourable direction reverses between bay shapes, so "
+            "evaluate both orientations — no universal preference exists")
 
     # Ensemble check: a second, structurally distinct estimate from the governing-span
     # equation. When the two methods agree the band tightens below the flat
