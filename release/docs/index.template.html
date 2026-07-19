@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT Slab Design Aid: ECP 203 Prestressing Steel Estimator</title>
+<style>
+  :root{
+    --surface-1:#fcfcfb; --page:#f9f9f7;
+    --ink-1:#0b0b0b; --ink-2:#52514e; --ink-muted:#898781;
+    --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,.10);
+    --s1:#2a78d6; --s2:#1baf7a; --s3:#eda100;
+    --warn-bg:#fdf3e0; --warn-ink:#7a5200;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --surface-1:#1a1a19; --page:#0d0d0d;
+      --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-muted:#898781;
+      --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+      --s1:#3987e5; --s2:#199e70; --s3:#c98500;
+      --warn-bg:#33270a; --warn-ink:#fab219;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--page);color:var(--ink-1);overflow-x:hidden;
+       font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:12px 12px 10px;height:100dvh;overflow:hidden;
+        display:flex;flex-direction:column;gap:10px}
+  .apphead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  h1{font-size:18px;margin:0}
+  .headbtns{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;flex:none}
+  .infobtn{font-size:11px;color:var(--ink-2);background:none;border:1px solid var(--axis);
+           border-radius:6px;padding:3px 7px;cursor:pointer;white-space:nowrap}
+  #info{font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--surface-1);
+        border:1px solid var(--ring);border-radius:8px;padding:10px 12px}
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;
+         align-items:center;justify-content:center;padding:16px}
+  .modal[hidden]{display:none}
+  .modal-card{position:relative;background:var(--surface-1);border:1px solid var(--ring);
+              border-radius:12px;max-width:520px;width:100%;max-height:86dvh;overflow:auto;
+              padding:22px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  .modal-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border:none;
+           border-radius:50%;background:#e5484d;color:#fff;font-size:16px;line-height:1;cursor:pointer}
+  .modal-body{font-size:13px;line-height:1.6;color:var(--ink-2)}
+  .modal-body a{color:var(--s1)} .modal-body code{font-size:11px}
+  .modal-body p{margin:0 0 10px}
+  .dash{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+  .card{background:var(--surface-1);border:1px solid var(--ring);border-radius:10px;padding:12px}
+  .card.controlscard{padding:8px 12px}
+  /* inputs as a single responsive toolbar row (5 across on desktop, wraps on mobile) */
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px}
+  .ctl{display:grid;grid-template-columns:1fr 64px;grid-template-rows:auto auto;
+       column-gap:8px;row-gap:2px;align-items:center;min-width:0}
+  .ctl label{grid-column:1;font-size:11.5px;color:var(--ink-2);min-width:0;white-space:nowrap}
+  .ctl input[type=number]{grid-column:2;grid-row:1/3;width:64px;padding:4px 6px;font:inherit;
+             color:var(--ink-1);text-align:right;-moz-appearance:textfield;
+             background:var(--page);border:1px solid var(--axis);border-radius:6px}
+  /* hide number spinners (the slider does stepping) so the value uses the full box */
+  .ctl input[type=number]::-webkit-outer-spin-button,
+  .ctl input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .ctl input[type=range]{grid-column:1;width:100%;margin:0;accent-color:var(--s1);height:14px;cursor:pointer}
+  .chartcard{display:flex;flex-direction:column;min-width:0;flex:1;min-height:0}
+  .chart-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px}
+  .chart-title{font-size:13px;font-weight:600}
+  .ctitle-sub{display:inline-block;margin-top:2px;font-weight:400;color:var(--ink-2)}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--ink-2);margin-top:2px}
+  .legend .chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .btns{display:flex;gap:8px}
+  .toggle{font:12px system-ui;color:var(--ink-2);background:none;border:1px solid var(--axis);
+          border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+  .toggle.active{color:var(--surface-1);background:var(--s1);border-color:var(--s1)}
+  #chartwrap{position:relative;flex:1;min-height:150px;margin-top:8px}
+  #chart{width:100%;height:100%;display:block}
+  svg text{font:11px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink-muted)}
+  svg .endlab{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+  /* demo caption: a bar ABOVE the chart (only during the demo, never overlaps the
+     curves); auto height that fits its text — the flex chart absorbs the size change */
+  .democap{margin-top:8px;min-height:2.4em;display:flex;align-items:center;
+           font-size:12.5px;line-height:1.4;color:var(--ink-1);background:var(--warn-bg);
+           border:1px solid var(--ring);border-radius:8px;padding:7px 10px;transition:opacity .3s}
+  .democap[hidden]{display:none}   /* keep the hidden attribute working despite display:flex */
+  .democap>span{display:block;width:100%}
+  .democap b{color:var(--ink-1)}
+  .num{display:inline-block;min-width:3.6ch;text-align:center;font-variant-numeric:tabular-nums}
+  .tiles{display:flex;gap:12px;margin-top:7px;border-top:1px solid var(--ring);padding-top:7px}
+  .tile{flex:1 1 0;min-width:0;line-height:1.15}
+  .tile .k{font-size:11px;color:var(--ink-2)}
+  .tile .v{font-size:20px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .tile .u{font-size:11px;color:var(--ink-muted)}
+  /* insights strip sits at the top of the chart card, above the Demo/Table row;
+     muted like the legend, with a divider below to seat it as a header band */
+  .insights{margin:0 0 9px;padding-bottom:9px;border-bottom:1px solid var(--ring);
+            font-size:11.5px;line-height:1.45;color:var(--ink-2);
+            display:flex;flex-wrap:wrap;gap:3px 16px}
+  .insights:empty{display:none}
+  .insights b{color:var(--ink-1);font-variant-numeric:tabular-nums}
+  .insights .ins-lo{color:var(--s2);font-weight:600}
+  .swapbtn{font:11px system-ui;color:var(--s1);background:none;border:1px solid var(--axis);
+           border-radius:5px;padding:1px 7px;margin-left:6px;cursor:pointer;vertical-align:1px}
+  .swapbtn:hover{border-color:var(--s1)}
+  .warns{margin-top:8px;display:none;background:var(--warn-bg);color:var(--warn-ink);
+         border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.4;
+         max-height:30vh;overflow-y:auto;overscroll-behavior:contain}
+  /* stronger cue for the serious warnings (deflection/punching may govern, estimators
+     disagree) vs ordinary range-clamping — a red edge, theme-independent */
+  .warns.danger{border-left:4px solid #e5484d;padding-left:9px}
+  .research{display:flex;gap:8px;align-items:flex-start;margin-top:12px;
+            font-size:11.5px;line-height:1.45;color:var(--ink-2);cursor:pointer}
+  .research input{margin-top:2px;accent-color:#e5484d}
+  .provnote{margin-top:8px;font-size:10.5px;line-height:1.45;color:var(--ink-muted)}
+  #tablewrap{display:none;overflow:auto;margin-top:8px;flex:1;min-height:0}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid);
+        font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+  th{color:var(--ink-muted);font-weight:500;font-size:11.5px}
+  td:first-child,th:first-child{text-align:left}
+  .tt{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--ring);
+      border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.45;color:var(--ink-2);
+      box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;min-width:150px;z-index:4;white-space:nowrap}
+  .tt b{color:var(--ink-1);font-variant-numeric:tabular-nums}
+  /* fixed-width number slots so the rows never reflow as the values change */
+  .tt .ttn{display:inline-block;min-width:4.4ch;text-align:right;font-variant-numeric:tabular-nums}
+  .tt .ttrow{margin-top:1px}
+  /* Mobile: condense vertically so the whole tool fits with minimal scrolling */
+  @media (max-width:520px){
+    .wrap{padding:8px;gap:7px}
+    .apphead{gap:6px}
+    h1{font-size:15px;min-width:0}
+    .infobtn{font-size:10px;padding:3px 6px}
+    .card{padding:9px}
+    /* controls to the bottom (thumb zone): chart + result on top, sliders reachable */
+    .chartcard{order:1}
+    .controlscard{order:2;margin-top:2px}
+    .controlscard .controls{gap:8px 10px}   /* a touch more room now that it's the thumb bar */
+    .ctl input[type=range]{height:16px}      /* taller track for easier thumb dragging */
+    .controls{gap:5px 10px}
+    /* narrower number box on mobile (~half) so the slider gets the extra width */
+    .ctl{row-gap:1px;grid-template-columns:1fr 34px}
+    .ctl label{font-size:10.5px;line-height:1.2}
+    .ctl input[type=number]{width:34px;padding:4px 3px;font-size:11.5px}
+    .ctl input[type=range]{height:12px}
+    #chartwrap{min-height:160px;margin-top:6px}
+    .tiles{margin-top:8px;padding-top:8px;gap:10px}
+    .tile .k{font-size:10.5px}
+    .tile .v{font-size:19px}
+    .tile .u{font-size:10.5px}
+    .democap{margin-top:6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="apphead">
+    <h1>PT Slab Design Aid</h1>
+    <div class="headbtns">
+      <button class="infobtn" id="howbtn" aria-expanded="false">? How to use</button>
+      <button class="infobtn" id="infobtn" aria-expanded="false">ⓘ About &amp; scope</button>
+    </div>
+  </div>
+  <div id="infoModal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-x" id="infoClose" aria-label="Close">✕</button>
+      <div class="modal-body">
+        <p><b>PT Slab Design Aid</b>: a prestressing-steel estimator for two-way post-tensioned flat
+        slabs per the Egyptian Code of Practice (ECP&nbsp;203-2020), interpolating the 675-case
+        parametric grid of Kotb (2025), Cairo University.</p>
+        <p><b>Scope:</b> gravity loads only · uniform tendons in X, banded in Y · regular column grids ·
+        spans 6–10 m · superimposed dead &amp; live load 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa. Outside
+        this validated domain the calculator returns <b>no value</b> — the study's applicability box
+        requires project-specific analysis there. An optional <b>research mode</b> (off by default)
+        exposes an <b>unvalidated</b> physics-scaled screening extrapolation (spans to 13 m, loads to
+        7 kN/m², shown dashed and cross-checked against a structurally distinct governing-span equation fitted to the same grid); it is
+        an indication for research, never a design value.
+        The rates are <b>service-governed</b> — set by the ECP 203-2020 allowable-stress and deflection
+        checks; in the source study the ultimate limit state was satisfied without extra prestressing,
+        but this tool does not itself check flexural or punching strength. Feasibility estimates only;
+        always verify by detailed design.</p>
+        <p>Each result also reports a local interpolation-sensitivity band (±; a curvature-based
+        indicator calibrated against the study's leave-one-out check, not a statistically guaranteed
+        interval), a transpose comparison
+        (banding the other direction), and the local sensitivity to span, load and f<sub>cu</sub>.
+        Independent of that band, the grid was computed in a single package (RAM Concept, ACI-based
+        analysis with ECP 203-2020 limits); in a cross-software check RAM returned on average ~5%
+        less steel than ADAPT Builder (individual bays −16% to +2%), so every value carries
+        cross-software modelling uncertainty of that order on top of the interpolation band.</p>
+        <p><b>Source:</b> Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs
+        According to the Egyptian Code</i>, M.Sc. thesis, Cairo University ·
+        <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
+        <code>python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40</code></p>
+      </div>
+    </div>
+  </div>
+  <div id="howModal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-x" id="howClose" aria-label="Close">✕</button>
+      <div class="modal-body">
+        <p><b>How to use</b></p>
+        <p><b>1. Set your slab.</b> Type a value or drag the slider for each of the five inputs —
+        the two spans, superimposed dead and live load, and concrete strength. Everything updates
+        live as you go.</p>
+        <p><b>2. Read the result.</b> The three tiles give the prestressing-steel rate (kg/m²), a
+        preliminary slab thickness (mm) and the steel per interior panel (kg). The <b>±</b> next to
+        the rate is the interpolation-sensitivity indicator — zero on a tabulated point, growing near a
+        bend in the curve; it does not include the cross-software modelling note shown under the tiles.</p>
+        <p><b>3. Use the insights strip</b> (above the chart): <i>Transpose</i> shows the rate if you
+        banded the other direction — tap <b>⇄ swap</b> to apply it; <i>Local</i> shows how much the
+        rate moves per metre of span, per kN/m² of load and per 5 MPa of strength.</p>
+        <p><b>4. Explore the chart.</b> Hover or drag across it to read every curve at that span.
+        Each curve is a live-load level; the panels/labels track your current dead load and f<sub>cu</sub>.</p>
+        <p><b>5. Buttons.</b> <b>▶ Demo</b> plays a short guided tour; <b>Table</b> lists the numbers;
+        <b>↺</b> resets to the worked example. The address bar keeps your inputs, so you can bookmark
+        or share a specific query.</p>
+        <p><b>Out of range?</b> Beyond the studied grid (spans 6–10 m, loads 2–4 kN/m²,
+        f<sub>cu</sub> 30–40 MPa) the calculator shows no number — those bays need project-specific
+        analysis. Ticking <b>Research mode</b> opts into an <b>unvalidated</b> screening extrapolation
+        (dashed; the chart shades that region and marks the ~11 m span where deflection and punching
+        shear typically start to govern). Research indication only — never use it as a design
+        value.</p>
+      </div>
+    </div>
+  </div>
+  <div class="dash">
+    <section class="card controlscard">
+      <div class="controls">
+        <div class="ctl"><label for="x">Span X (m)</label>
+          <input id="x" type="number" value="9" step="0.1" min="4" max="13">
+          <input id="xr" type="range" value="9" step="0.1" min="4" max="13" aria-label="Span X slider"></div>
+        <div class="ctl"><label for="y">Span Y (m)</label>
+          <input id="y" type="number" value="7" step="0.1" min="4" max="13">
+          <input id="yr" type="range" value="7" step="0.1" min="4" max="13" aria-label="Span Y slider"></div>
+        <div class="ctl"><label for="dl">Dead (kN/m²)</label>
+          <input id="dl" type="number" value="4" step="0.1" min="0" max="7">
+          <input id="dlr" type="range" value="4" step="0.1" min="0" max="7" aria-label="Dead load slider"></div>
+        <div class="ctl"><label for="ll">Live (kN/m²)</label>
+          <input id="ll" type="number" value="4" step="0.1" min="0" max="7">
+          <input id="llr" type="range" value="4" step="0.1" min="0" max="7" aria-label="Live load slider"></div>
+        <div class="ctl"><label for="fcu">f<sub>cu</sub> (MPa)</label>
+          <input id="fcu" type="number" value="40" step="1" min="20" max="60">
+          <input id="fcur" type="range" value="40" step="1" min="20" max="60" aria-label="Concrete strength slider"></div>
+      </div>
+      <label class="research"><input type="checkbox" id="research">
+        <span><b>Research mode</b> — unvalidated screening extrapolation beyond the studied grid
+        (6–10&nbsp;m, 2–4&nbsp;kN/m², 30–40&nbsp;MPa). Off = out-of-domain inputs return no value.</span></label>
+    </section>
+    <section class="card chartcard" style="position:relative">
+      <div class="insights" id="insights"></div>
+      <div class="chart-head">
+        <div>
+          <div class="chart-title" id="ctitle">Steel rate vs. span Y</div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="btns">
+          <button class="toggle" id="demobtn" aria-pressed="false">▶ Demo</button>
+          <button class="toggle" id="tbtn" aria-pressed="false">Table</button>
+          <button class="toggle" id="resetbtn" title="Restore the worked-example defaults">↺</button>
+        </div>
+      </div>
+      <div class="democap" id="democap" hidden></div>
+      <div id="chartwrap"><svg id="chart" role="img"
+           aria-label="Design aid curves: prestressing steel rate versus span in the Y direction for live loads of 2, 3 and 4 kN/m2"></svg></div>
+      <div id="tablewrap"></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Steel rate</div><div class="v" id="rate">–</div><div class="u" id="rateunit">kg/m²</div></div>
+        <div class="tile"><div class="k">Thickness</div><div class="v" id="thick">–</div><div class="u">mm</div></div>
+        <div class="tile"><div class="k">Steel / panel</div><div class="v" id="panel">–</div><div class="u">kg</div></div>
+      </div>
+      <div class="warns" id="warns"></div>
+      <div class="provnote">Grid computed in RAM Concept (ACI-based analysis, ECP 203-2020 limits);
+        in a cross-software check RAM returned on average ~5% less steel than ADAPT Builder
+        (individual bays −16% to +2%) — treat every value as carrying cross-software modelling
+        uncertainty of that order, mostly one-sided, in addition to the ± interpolation band.</div>
+      <div class="tt" id="tt"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const DATA = __PTAID_DATA__;
+// ===PARITY-CORE-START — DOM-free numeric core, kept in lockstep with ptaid/__init__.py.
+// tests/test_ptaid.py extracts everything to PARITY-CORE-END and runs it in node,
+// asserting it matches the Python package to the decimal (guards against drift).
+const XG=[6,7,8,9,10], YG=[6,7,8,9,10], LG=[2,3,4], FG=[30,35,40];
+const SERIES=[{ll:2,var:'--s1',name:'LL = 2 kN/m²'},{ll:3,var:'--s2',name:'LL = 3 kN/m²'},{ll:4,var:'--s3',name:'LL = 4 kN/m²'}];
+
+// Engineering constants for the extrapolation proxy (mirror ptaid/__init__.py).
+const T_MIN_MM=140, SPAN_DEPTH=43, COVER_MM=60, CONC_UNIT_WT=25, DEFLECTION_SPAN=11;
+
+function gridRate(x,y,dl,ll,f){ return DATA[x]['D'+dl+'L'+ll][y][String(f)]; }
+function gridThick(x,y,dl,ll){ return DATA[x]['D'+dl+'L'+ll][y]['t_mm']; }
+function bracket(g,v){
+  if(v<=g[0])return[0,0,0]; if(v>=g[g.length-1])return[g.length-1,g.length-1,0];
+  let i=0; while(g[i+1]<v)i++;
+  if(g[i+1]===v)return[i+1,i+1,0];   // exact interior grid point: early-exit (parity with Python _bracket)
+  return [i,i+1,(v-g[i])/(g[i+1]-g[i])];
+}
+function interp(axes,fn,pt){
+  if(!axes.length)return fn(...pt);
+  const [g,...rest]=axes,[v,...tail]=pt,[lo,hi,w]=bracket(g,v);
+  const a=interp(rest,(...t)=>fn(g[lo],...t),tail);
+  if(lo===hi)return a;
+  const b=interp(rest,(...t)=>fn(g[hi],...t),tail);
+  return a*(1-w)+b*w;
+}
+const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
+function mechProxy(x,y,dl,ll){
+  // Dead and live weighted equally: the service-level check responds to total
+  // load (self-weight + SDL + live); interchanging DL/LL leaves the grid rate
+  // unchanged, so they must be weighted equally here too.
+  const spanMax=Math.max(x,y);
+  const t=Math.max(T_MIN_MM, spanMax/SPAN_DEPTH*1000);  // slab thickness, mm
+  const sw=CONC_UNIT_WT*t/1000;                          // self-weight, kN/m²
+  const w=sw+dl+ll;                                      // total service load
+  const a=Math.max(COVER_MM, t-COVER_MM)/1000;           // drape, m
+  return w*(x*x+y*y)/(8*a);
+}
+function estimate(x,y,dl,ll,f){
+  const warns=[]; let extrapolated=false;
+  [['Span X',x,6,10,'m'],['Span Y',y,6,10,'m'],['Dead load',dl,2,4,'kN/m²'],
+   ['Live load',ll,2,4,'kN/m²'],['fcu',f,30,40,'MPa']].forEach(([n,v,lo,hi,u])=>{
+    if(!(v>=lo&&v<=hi)){extrapolated=true;
+      warns.push(`${n} = ${v} ${u} is outside the ${lo}–${hi} ${u} grid — extrapolated (expect ±20%).`);}
+  });
+  const xClamp=clamp(x,6,10), yClamp=clamp(y,6,10), deadClamp=clamp(dl,2,4),
+        liveClamp=clamp(ll,2,4), fcuClamp=clamp(f,30,40);
+  let rate=interp([XG,YG,LG,LG,FG],gridRate,[xClamp,yClamp,deadClamp,liveClamp,fcuClamp]);
+  let t=interp([XG,YG,LG,LG],gridThick,[xClamp,yClamp,deadClamp,liveClamp]);
+  if(extrapolated){
+    rate*=mechProxy(x,y,dl,ll)/mechProxy(xClamp,yClamp,deadClamp,liveClamp);
+    t=Math.max(t,Math.max(x,y)/SPAN_DEPTH*1000);
+    if(f>40||f<30)warns.push('f_cu is held at the nearest grid value (its effect is negligible).');
+    if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Beyond ~${DEFLECTION_SPAN} m, deflection and punching shear may govern and this can understate the steel — indicative only.`);
+    const mn=Math.min(x,y);
+    if(mn>0 && Math.max(x,y)/mn>=1.4)warns.push(`Strongly rectangular bay (aspect ${(Math.max(x,y)/mn).toFixed(1)}): this extrapolation is orientation-symmetric and cannot tell you which direction to band — inside the grid that choice reaches ~30%. Check both orientations and prefer banding the longer span.`);
+  }
+  return {rate,t,panel:rate*x*y,warns,extrapolated};
+}
+
+// ---- derived-insight helpers (mirror ptaid/__init__.py) ----
+const GRIDS=[XG,YG,LG,LG,FG];
+function rateAt(pt){ return interp([XG,YG,LG,LG,FG],gridRate,pt); }  // bracket() clamps at edges
+function interpBand(pt){
+  // local linear-interpolation error: sum over axes of w(1-w)/2 * |2nd difference|
+  let total=0, spanBand=0;
+  GRIDS.forEach((g,k)=>{
+    const [lo,hi,w]=bracket(g,pt[k]); if(lo===hi) return;
+    const at=node=>{ const p=pt.slice(); p[k]=node; return rateAt(p); };
+    const d2=i=>(i-1<0||i+1>=g.length)?null:at(g[i-1])-2*at(g[i])+at(g[i+1]);
+    const cs=[d2(lo),d2(hi)].filter(c=>c!==null).map(Math.abs);
+    const curv=cs.length?cs.reduce((a,b)=>a+b,0)/cs.length:0;
+    const err=w*(1-w)/2*curv; total+=err; if(k<2) spanBand+=err;
+  });
+  return {total,spanBand};
+}
+function slope(pt,k,h){
+  const g=GRIDS[k], a=Math.max(g[0],pt[k]-h), b=Math.min(g[g.length-1],pt[k]+h);
+  if(b<=a) return 0;
+  const pa=pt.slice(),pb=pt.slice(); pa[k]=a; pb[k]=b;
+  return (rateAt(pb)-rateAt(pa))/(b-a);
+}
+function sensitivity(pt){
+  return {sy:slope(pt,1,0.5), load:0.5*(slope(pt,2,0.5)+slope(pt,3,0.5)), fcu:slope(pt,4,2.5)*5};
+}
+function orientation(pt,rate){
+  const other=rateAt([pt[1],pt[0],pt[2],pt[3],pt[4]]);
+  return {other, diff: rate? (other-rate)/rate*100 : 0};
+}
+// Governing-span screening equation (paper §5.3, R²=0.968) — a structurally
+// distinct second estimate (same grid) used out-of-grid to size the model-disagreement band.
+const EQ={c:-6.7534,Lmax:0.5376,Lmax2:0.0882,Lmin:1.0564,Lmin2:0.1677,LmaxLmin:-0.3028,w:0.4959,wLmax:0.0195,fcu:-0.0387};
+function screeningEq(x,y,dl,ll,f){
+  const Lx=Math.max(x,y),Ln=Math.min(x,y),w=dl+ll;
+  return EQ.c+EQ.Lmax*Lx+EQ.Lmax2*Lx*Lx+EQ.Lmin*Ln+EQ.Lmin2*Ln*Ln+EQ.LmaxLmin*Lx*Ln+EQ.w*w+EQ.wLmax*w*Lx+EQ.fcu*f;
+}
+const sgn=v=>(v>=0?'+':'')+v.toFixed(2);
+// ===PARITY-CORE-END
+
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const IDS=['x','y','dl','ll','fcu'];
+const inputs=IDS.map($);
+
+// fall back to the default only for an empty/invalid field — NOT for a real 0
+// (a load slider at 0 must read as 0 so it flags as outside the 2–4 grid, like 0.1)
+const num=(id,def)=>{ const v=parseFloat($(id).value); return isNaN(v)?def:v; };
+function readInputs(){
+  return {x:num('x',6), y:num('y',6), dl:num('dl',2), ll:num('ll',2), fcu:num('fcu',30)};
+}
+
+// sliders: each range input drives its number twin and vice versa
+function syncSliders(){ IDS.forEach(id=>{ const r=$(id+'r'); if(r) r.value=$(id).value; }); }
+IDS.forEach(id=>{
+  const r=$(id+'r'); if(!r) return;
+  r.addEventListener('input',()=>{ $(id).value=r.value; if(!demo.running) update(); });
+});
+
+// shareable state: inputs mirrored into the URL hash (#x=9&y=7&dl=4&ll=4&fcu=40)
+function readHash(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  IDS.forEach(id=>{ const v=parseFloat(h.get(id)); if(!isNaN(v)) $(id).value=v; });
+  if(h.get('research')==='1') $('research').checked=true;
+}
+let hashT=0;
+function writeHash(){
+  clearTimeout(hashT);
+  hashT=setTimeout(()=>{
+    const p=readInputs();
+    history.replaceState(null,'','#'+IDS.map(id=>id+'='+p[id]).join('&')
+      +($('research').checked?'&research=1':''));
+  },250);
+}
+
+let curveCache=null;
+const researchOn=()=>$('research').checked;
+const inGrid=p=>p.x>=6&&p.x<=10&&p.y>=6&&p.y<=10&&p.dl>=2&&p.dl<=4&&p.ll>=2&&p.ll<=4&&p.fcu>=30&&p.fcu<=40;
+// Hard extrapolation limits (mirror ptaid _EXT_SPAN/_EXT_LOAD/_EXT_FCU): beyond these
+// the design regime changes and NO estimate is shown, research mode or not. Enforced
+// programmatically — HTML min/max alone can be bypassed via the URL hash or typing.
+const inHardLimits=p=>p.x>=4&&p.x<=13&&p.y>=4&&p.y<=13&&p.dl>=0&&p.dl<=7&&p.ll>=0&&p.ll<=7&&p.fcu>=20&&p.fcu<=60;
+function refuse(p,msg){
+  ['rate','thick','panel'].forEach(id=>$(id).textContent='–');
+  $('rateunit').innerHTML='kg/m²';
+  $('insights').innerHTML='';
+  const w=$('warns');
+  w.style.display='block'; w.classList.add('danger');
+  w.textContent=msg;
+  syncSliders();
+  if(!demo.running) writeHash();
+  const pc={...p, x:clamp(p.x,6,10), y:clamp(p.y,6,10), dl:clamp(p.dl,2,4),
+            ll:clamp(p.ll,2,4), fcu:clamp(p.fcu,30,40)};
+  const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
+  $('ctitle').innerHTML=`Steel rate vs. span Y<br><span class="ctitle-sub">`
+    +`X ${ns(pc.x)} · Y ${ns(pc.y)} · DL ${ns(pc.dl)} · f<sub>cu</sub> ${ns(pc.fcu)}</span>`;
+  drawChart(pc);
+  drawTable(pc);
+}
+function update(){
+  const p=readInputs();
+  if(!inHardLimits(p)){
+    refuse(p,'Beyond the hard extrapolation limits (spans 4–13 m, loads 0–7 kN/m², fcu 20–60 MPa): '
+      +'the design regime changes (punching shear, deflection, tendon congestion) and no estimate is '
+      +'shown, in research mode or not — a project-specific analysis is required.');
+    return;
+  }
+  // Domain gate: outside the studied grid the calculator returns NO value
+  // unless research mode is explicitly on (paper Table 3: project-specific
+  // analysis required out there; extrapolation is an unvalidated indication).
+  if(!inGrid(p) && !researchOn()){
+    refuse(p,'Outside the applicability domain (spans 6–10 m, dead & live 2–4 kN/m², '
+      +'fcu 30–40 MPa): no estimate is returned — a project-specific analysis is required. '
+      +'Tick "Research mode" to see an UNVALIDATED screening extrapolation instead.');
+    return;
+  }
+  const r=estimate(p.x,p.y,p.dl,p.ll,p.fcu);
+  $('rate').textContent=r.rate.toFixed(2);
+  $('thick').textContent=Math.round(r.t);
+  $('panel').textContent=Math.round(r.panel);
+  // derived insights: uncertainty band, orientation, sensitivity, ensemble
+  const pt=[p.x,p.y,p.dl,p.ll,p.fcu];
+  const warns=r.warns.slice();
+  let bandTxt='', ins='';
+  if(!r.extrapolated){
+    const b=interpBand(pt);
+    if(r.rate>0 && b.spanBand/r.rate>0.03)
+      warns.push('Near a bend in the rate–span curve (its minimum) — interpolation between grid points is least accurate here; treat as feasibility-grade.');
+    if(b.total>0) bandTxt=' · ±'+b.total.toFixed(2);
+    const s=sensitivity(pt), o=orientation(pt,r.rate);
+    const d=Math.abs(o.diff), longer=(r.rate<=o.other?p.y:p.x)>=Math.max(p.x,p.y)-1e-9;
+    let rec;   // graded, regime-aware orientation advice (mirrors ptaid _orientation)
+    if(d<1.5) rec='orientation immaterial';
+    else if(d<6) rec=`minor (${d.toFixed(0)}%) — decide on deflection/constructability`;
+    else rec=`<span class="ins-lo">significant (${d.toFixed(0)}%) — band the ${longer?'longer':'shorter'} span</span>`;
+    const swap=Math.abs(p.x-p.y)>0.049?' <button class="swapbtn" id="swapbtn" title="Swap the spans (band the other direction)">⇄ swap</button>':'';
+    ins=`<span>Transpose (band X): <b>${o.other.toFixed(2)}</b> kg/m² (${o.diff>=0?'+':''}${o.diff.toFixed(1)}%) · ${rec}${swap}</span>`
+       +`<span>Local: <b>${sgn(s.sy)}</b>/m Y · <b>${sgn(s.load)}</b> per kN/m² load · <b>${sgn(s.fcu)}</b> per 5 MPa f<sub>cu</sub></span>`;
+  } else {
+    warns.unshift('RESEARCH MODE — unvalidated screening extrapolation; an indication for research, never a design value.');
+    const eq=screeningEq(p.x,p.y,p.dl,p.ll,p.fcu);
+    const rel=r.rate?Math.abs(r.rate-eq)/r.rate:0, unc=Math.min(0.35,Math.max(0.12,rel));
+    if(rel>0.15) warns.push(`The two estimators (structurally distinct, both grid-derived) disagree by about ${Math.round(rel*100)}% (load-balancing proxy ${r.rate.toFixed(2)} vs governing-span equation ${eq.toFixed(2)} kg/m²) — the spread is a model-disagreement band, not a confidence interval; confirm by analysis.`);
+    bandTxt=' · ±'+Math.round(unc*100)+'%';
+    ins=`<span>Second estimate (governing-span equation): <b>${eq.toFixed(2)}</b> kg/m² · <span class="ins-lo">research use only</span></span>`;
+  }
+  $('rateunit').innerHTML='kg/m²'+bandTxt;
+  $('insights').innerHTML=ins;
+  const w=$('warns');
+  w.style.display=warns.length?'block':'none';
+  w.textContent=warns.join(' ');
+  // flag the serious warnings (physical boundary breached / estimators diverge)
+  w.classList.toggle('danger', warns.some(m=>/deflection|understate|disagree|govern|RESEARCH/.test(m)));
+  syncSliders();
+  if(!demo.running) writeHash();
+  // continuous 1-decimal values in fixed-width slots: updates live, never reflows
+  const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
+  $('ctitle').innerHTML=`Steel rate vs. span Y<br><span class="ctitle-sub">`
+    +`X ${ns(clamp(p.x,6,10))} · Y ${ns(clamp(p.y,6,13))} · DL ${ns(clamp(p.dl,2,4))} · f<sub>cu</sub> ${ns(clamp(p.fcu,30,40))}</span>`;
+  drawChart(p);
+  drawTable(p);
+}
+
+const M={t:16,r:16,b:38,l:44};
+function chartGeom(){
+  const svg=$('chart'), W=svg.clientWidth||900, H=svg.clientHeight||320;
+  return {svg,W,H,pw:W-M.l-M.r,ph:H-M.t-M.b};
+}
+// Right edge of the span axis: follows the query span CONTINUOUSLY (no integer
+// stepping), so it stays at 10 m for in-grid work and extends smoothly only when
+// the span itself goes beyond 10 m (the scene-4 extrapolation sweep).
+function chartYMax(p){ return Math.max(10, Math.min(13, (+p.y||10))); }
+function seriesData(p){
+  const ymax=chartYMax(p);
+  const xs=[]; for(let y=6;y<=ymax+0.001;y+=0.1)xs.push(Math.round(y*10)/10);
+  return SERIES.map(s=>({...s,pts:xs.map(y=>[y,estimate(p.x,y,p.dl,s.ll,p.fcu).rate])}));
+}
+function drawChart(p){
+  const {svg,W,H,pw,ph}=chartGeom();
+  const data=curveCache=seriesData(p);
+  const all=data.flatMap(s=>s.pts.map(q=>q[1]));
+  // Lock the vertical scale during the demo so curves move within a fixed frame
+  // (comparable), instead of the axis auto-rescaling every frame.
+  let lo, hi;
+  if(demo.running && demo.frame){ lo=demo.frame.yLo; hi=demo.frame.yHi; }
+  else { lo=Math.floor(Math.min(...all)*2)/2-0.5; hi=Math.ceil(Math.max(...all)*2)/2+0.5; }
+  const YMAX=chartYMax(p); const sx=y=>M.l+(y-6)/(YMAX-6)*pw, sy=v=>M.t+(hi-v)/(hi-lo)*ph;
+  let g='';
+  // boundary shading (drawn first, so curves paint on top): the region past the
+  // 10 m grid edge is tinted 'extrapolated', and past ~11 m a red line marks where
+  // deflection/punching typically start to govern (the load-balancing estimate may
+  // then understate the steel) — a visual echo of the text warnings.
+  if(YMAX>10){
+    const x10=sx(10), xe=M.l+pw, bw=xe-x10;
+    g+=`<rect x="${x10.toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${ph}" fill="${css('--s3')}" fill-opacity="0.10"/>`;
+    if(bw>52) g+=`<text x="${(x10+bw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">extrapolated</text>`;
+    if(YMAX>=11){
+      const x11=sx(11);
+      g+=`<line x1="${x11.toFixed(1)}" y1="${M.t}" x2="${x11.toFixed(1)}" y2="${M.t+ph}" stroke="#e5484d" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      g+=`<text transform="translate(${(x11-5).toFixed(1)} ${(M.t+ph/2).toFixed(1)}) rotate(-90)" text-anchor="middle" fill="#e5484d" font-size="9">deflection may govern ≥ 11 m</text>`;
+    }
+  }
+  // gridlines + y ticks
+  for(let v=Math.ceil(lo);v<=hi;v+=1){
+    g+=`<line x1="${M.l}" y1="${sy(v)}" x2="${M.l+pw}" y2="${sy(v)}" stroke="${css('--grid')}" stroke-width="1"/>`;
+    g+=`<text x="${M.l-8}" y="${sy(v)+4}" text-anchor="end">${v}</text>`;
+  }
+  // x axis
+  g+=`<line x1="${M.l}" y1="${M.t+ph}" x2="${M.l+pw}" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1"/>`;
+  for(let y=6;y<=YMAX;y++)
+    g+=`<text x="${sx(y)}" y="${M.t+ph+18}" text-anchor="middle">${y}</text>`;
+  g+=`<text x="${M.l+pw/2}" y="${H-4}" text-anchor="middle">Span Y (m)</text>`;
+  g+=`<text transform="translate(12 ${M.t+ph/2}) rotate(-90)" text-anchor="middle">Steel rate (kg/m²)</text>`;
+  // series
+  data.forEach(s=>{
+    const c=css(s.var);
+    const solid=s.pts.filter(q=>q[0]<=10.0001), dash=s.pts.filter(q=>q[0]>=9.9999);
+    const path=pts=>pts.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join('');
+    g+=`<path d="${path(solid)}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    if(dash.length>1)g+=`<path d="${path(dash)}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    YG.forEach(y=>{
+      const v=s.pts.find(q=>q[0]===y)[1];
+      g+=`<circle cx="${sx(y)}" cy="${sy(v)}" r="3" fill="${c}"/>`;
+    });
+    // series identity comes from the legend (above), so no right-edge labels here —
+    // that keeps the full width for the plot on narrow screens
+  });
+  // current query marker on nearest LL series
+  const cl=clamp(p.ll,2,4);
+  const near=SERIES.reduce((a,b)=>Math.abs(b.ll-cl)<Math.abs(a.ll-cl)?b:a);
+  const qy=clamp(p.y,6,YMAX);
+  const qv=estimate(p.x,qy,p.dl,near.ll,p.fcu).rate;
+  g+=`<circle cx="${sx(qy)}" cy="${sy(qv)}" r="6" fill="${css(near.var)}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
+  // hover capture
+  g+=`<line id="xhair" x1="0" y1="${M.t}" x2="0" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1" style="display:none"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=g;
+  hoverCtx={sx, YMAX};   // geometry for the one-time hover handler
+  // legend
+  $('legend').innerHTML=SERIES.map(s=>
+    `<span><span class="chip" style="background:${css(s.var)}"></span>${s.name}</span>`).join('');
+}
+// Hover is bound ONCE to the persistent <svg> with named functions (not rebound
+// per draw); it reads the current geometry from hoverCtx, which drawChart updates.
+let hoverCtx=null;
+function onChartMove(e){
+  if(!hoverCtx) return;
+  const svg=$('chart'), tt=$('tt'), xh=svg.querySelector('#xhair');
+  if(!xh) return;
+  const {sx,YMAX}=hoverCtx;
+  const r=svg.getBoundingClientRect();
+  const fx=(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);
+  let y=6+(fx-M.l)/((svg.viewBox.baseVal.width-M.l-M.r))*(YMAX-6);
+  y=Math.round(clamp(y,6,YMAX)*10)/10;
+  xh.setAttribute('x1',sx(y)); xh.setAttribute('x2',sx(y)); xh.style.display='';
+  const rows=curveCache.map(s=>{
+    const q=s.pts.find(q=>Math.abs(q[0]-y)<1e-6)||s.pts[s.pts.length-1];
+    return `<div class="ttrow"><span class="chip" style="background:${css(s.var)};display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px"></span>LL=${s.ll}: <b class="ttn">${q[1].toFixed(2)}</b> kg/m²</div>`;
+  }).join('');
+  tt.innerHTML=`<div style="margin-bottom:3px">Y = <b class="ttn">${y.toFixed(1)}</b> m</div>${rows}`;
+  tt.style.display='block';
+  // keep the tooltip fully inside the card: clamp horizontally, flip above the
+  // cursor near the bottom edge so it never runs off-screen (it can't be scrolled to).
+  const card=svg.closest('.card').getBoundingClientRect();
+  const tw=tt.offsetWidth, th=tt.offsetHeight;
+  let left=Math.max(8, Math.min(e.clientX-card.left+14, card.width-tw-8));
+  let top=e.clientY-card.top+12;
+  if(top+th>card.height-6) top=e.clientY-card.top-th-12;
+  top=Math.max(6, Math.min(top, card.height-th-6));
+  tt.style.left=left+'px'; tt.style.top=top+'px';
+}
+function onChartLeave(){
+  const svg=$('chart'), xh=svg.querySelector('#xhair');
+  $('tt').style.display='none'; if(xh) xh.style.display='none';
+}
+// pointer events so the crosshair + tooltip also work on touch screens
+// (touch-action pan-y keeps vertical page scrolling alive over the chart)
+$('chart').style.touchAction='pan-y';
+$('chart').addEventListener('pointermove', onChartMove);
+$('chart').addEventListener('pointerdown', onChartMove);
+$('chart').addEventListener('pointerleave', onChartLeave);
+$('chart').addEventListener('pointercancel', onChartLeave);
+
+// one-tap orientation swap (delegated — the insights strip re-renders every update)
+$('insights').addEventListener('click',e=>{
+  if(!e.target.closest('#swapbtn') || demo.running) return;
+  const x=$('x').value; $('x').value=$('y').value; $('y').value=x;
+  update();
+});
+$('resetbtn').onclick=()=>{
+  if(demo.running){ stopDemo(true); return; }   // stop the demo and restore defaults
+  setF('x',9); setF('y',7); setF('dl',4); setF('ll',4); setF('fcu',40); update();
+};
+function drawTable(p){
+  const rows=YG.map(y=>{
+    const cells=SERIES.map(s=>estimate(p.x,y,p.dl,s.ll,p.fcu).rate.toFixed(2)).map(v=>`<td>${v}</td>`).join('');
+    return `<tr><td>Y = ${y} m</td>${cells}</tr>`;
+  }).join('');
+  $('tablewrap').innerHTML=`<table><thead><tr><th>Span</th>${SERIES.map(s=>`<th>${s.name} (kg/m²)</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+$('tbtn').onclick=()=>{
+  const t=$('tablewrap'),c=$('chartwrap'),on=t.style.display!=='block';
+  t.style.display=on?'block':'none'; c.style.display=on?'none':'block';
+  $('tbtn').textContent=on?'Chart':'Table'; if(!on) requestAnimationFrame(()=>drawChart(readInputs()));
+  $('tbtn').setAttribute('aria-pressed',on);
+};
+function wireModal(modalId, openId, closeId){
+  const modal=$(modalId);
+  const set=open=>{ modal.hidden=!open; $(openId).setAttribute('aria-expanded',open); };
+  $(openId).onclick=()=>set(true);
+  $(closeId).onclick=()=>set(false);
+  modal.onclick=e=>{ if(e.target===modal) set(false); };   // click backdrop to close
+  return set;
+}
+const setInfo=wireModal('infoModal','infobtn','infoClose');
+const setHow=wireModal('howModal','howbtn','howClose');
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ setInfo(false); setHow(false); } });
+inputs.forEach(el=>el.addEventListener('input',()=>{ if(!demo.running) update(); }));
+$('research').addEventListener('change',()=>{ if(!demo.running) update(); });
+addEventListener('resize',()=>drawChart(readInputs()));
+if(window.ResizeObserver){ new ResizeObserver(()=>{ if(!demo.running) drawChart(readInputs()); }).observe($('chartwrap')); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
+
+// -------- Demo: one continuous, readable timeline --------
+// Every tween starts from the CURRENT input value (never a hardcoded 'from'),
+// so there are no hard cuts between steps. Captions appear, then a read-pause,
+// then a slow eased tween, then an absorb-pause. x and LL are held fixed the
+// whole time (only y, dl, fcu move) so nothing ever jumps sideways.
+const demo = { running:false, raf:0, timer:0, frame:null };
+const setF=(id,v)=>{ $(id).value=(Math.round(v*100)/100); };
+const easeInOut=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+const DEMO_SPEED=1.6;         // >1 slows the whole demo uniformly (tweens + pauses)
+const READ=3600, HOLD=2600;   // pause to read a new caption / to absorb the result
+// Captions kept short and similar in length so the fixed-height box never overflows.
+const CAP={
+  span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel; the rise flattens past about 8&nbsp;m.',
+  load:'<b>2 · Load lifts every curve.</b> Dead and live load count equally; only their <i>total</i> matters.',
+  fcu :'<b>3 · Concrete strength barely helps.</b> 30 to 40&nbsp;MPa shifts the curves only slightly.',
+  ext :'<b>4 · Research mode (opt-in).</b> By default, beyond the grid there is no number. Opting in shows an unvalidated dashed indication (±20%).',
+  reset:'<b>↻ Looping back to the start…</b>',
+};
+
+// Lock the axes for the whole demo: x to 13 m, y to an envelope covering every
+// scene, sampled once so nothing rescales while the curves move.
+function computeFrame(){
+  const vals=[];
+  for(const dl of [2,3,4]) for(const fcu of [30,40]) for(const ll of [2,3,4])
+    for(let y=6;y<=13;y++) vals.push(estimate(8,y,dl,ll,fcu).rate);
+  const mn=Math.min(...vals), mx=Math.max(...vals);
+  return { xMax:13, yLo:Math.floor(mn*2)/2-0.5, yHi:Math.ceil(mx*2)/2+0.5 };
+}
+
+// The timeline: cap (fade in caption), pause (hold), tween (ease inputs from current to target).
+function buildTimeline(){
+  return [
+    {cap:CAP.span}, {pause:READ},
+    {tween:{y:9}, ms:4200}, {pause:HOLD+900},   // pause at Y=9 so the rising rate can be read
+    {tween:{y:10}, ms:1700}, {pause:HOLD},
+    {cap:CAP.load}, {pause:READ},
+    {tween:{y:8},  ms:2000},               // glide back to mid-span, continuous
+    {tween:{dl:4}, ms:5200}, {pause:HOLD},
+    {cap:CAP.fcu}, {pause:READ},
+    {tween:{fcu:40}, ms:4600}, {pause:HOLD},
+    {cap:CAP.ext}, {pause:READ},
+    {research:true},                       // the demo opts in for its own sweep
+    {tween:{fcu:30, dl:3}, ms:2200},       // settle before the extrapolation sweep
+    {tween:{y:13}, ms:6000}, {pause:HOLD+1200},
+    {cap:CAP.reset}, {pause:1800},
+    {tween:{y:6, dl:2, fcu:30}, ms:4400},   // slow, smooth reset to scene 1
+    {research:false}, {pause:1200},
+  ];
+}
+
+function fadeCap(html){
+  const cap=$('democap'); cap.hidden=false; cap.style.opacity=0;
+  cap.innerHTML='<span>'+html+'</span>';   // one flex child so text wraps as a block
+  requestAnimationFrame(()=>{ cap.style.opacity=1; });
+}
+function tweenTo(targets, ms, done){
+  const from={}; Object.keys(targets).forEach(k=>from[k]=+$(k).value);
+  const t0=performance.now();
+  const frame=now=>{
+    if(!demo.running) return;
+    const e=easeInOut(Math.min(1,(now-t0)/ms));
+    for(const k in targets) setF(k, from[k]+(targets[k]-from[k])*e);
+    update();
+    if((now-t0)<ms){ demo.raf=requestAnimationFrame(frame); }
+    else { Object.keys(targets).forEach(k=>setF(k,targets[k])); update(); done(); }
+  };
+  demo.raf=requestAnimationFrame(frame);
+}
+function runTimeline(tl, i){
+  if(!demo.running) return;
+  if(i>=tl.length){ runTimeline(buildTimeline(), 0); return; }   // loop
+  const step=tl[i], next=()=>runTimeline(tl, i+1);
+  if(step.cap){ fadeCap(step.cap); next(); }
+  else if(step.pause){ demo.timer=setTimeout(next, step.pause*DEMO_SPEED); }
+  else if(step.tween){ tweenTo(step.tween, step.ms*DEMO_SPEED, next); }
+  else if('research' in step){ $('research').checked=step.research; update(); next(); }
+}
+function stopDemo(restore){
+  demo.running=false; demo.frame=null; cancelAnimationFrame(demo.raf); clearTimeout(demo.timer);
+  $('research').checked=demo.research0||false;   // demo never leaves research mode on
+  $('demobtn').textContent='▶ Demo'; $('demobtn').classList.remove('active');
+  $('demobtn').setAttribute('aria-pressed',false);
+  const cap=$('democap'); cap.style.opacity=0; setTimeout(()=>{cap.hidden=true;},300);
+  if(restore){ setF('x',9);setF('y',7);setF('dl',4);setF('ll',4);setF('fcu',40); }
+  update();
+}
+$('demobtn').onclick=()=>{
+  if(demo.running){ stopDemo(true); return; }
+  demo.running=true; demo.research0=$('research').checked;
+  $('demobtn').textContent='■ Stop'; $('demobtn').classList.add('active');
+  $('demobtn').setAttribute('aria-pressed',true);
+  if($('tablewrap').style.display==='block') $('tbtn').onclick();  // ensure chart view
+  // establish scene-1 start state instantly, lock the axes, then run
+  setF('x',8); setF('ll',3); setF('fcu',30); setF('dl',2); setF('y',6);
+  demo.frame=computeFrame(); update();
+  runTimeline(buildTimeline(), 0);
+};
+
+readHash();   // restore a shared/bookmarked query before first render
+update();
+</script>
+</body>
+</html>

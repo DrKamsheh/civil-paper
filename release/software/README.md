@@ -1,0 +1,99 @@
+# ptaid — PT slab design-aid estimator
+
+Implements the "future work" item of Kotb (2025): a programmatic interface to the
+thesis's design aid curves for two-way post-tensioned flat slabs per the Egyptian
+Code of Practice (ECP 203-2020).
+
+Estimates, for a candidate bay and loading:
+- **prestressing steel rate** (kg/m²),
+- **preliminary slab thickness** (mm),
+- **steel per interior panel** (kg),
+
+by multilinear interpolation over the full 675-case parametric grid extracted from
+thesis Tables 5.2–5.6 (spans 6–10 m both directions, DL/LL 2–4 kN/m², fcu 30–40 MPa,
+uniform tendons in X / banded in Y).
+
+Each query also returns four **derived insights** (see paper §5.1–5.3):
+- `uncertainty_kg_m2` / `uncertainty_pct` — a curvature-based interpolation-sensitivity
+  indicator (0 at a grid node, larger near a curve minimum); magnitudes are consistent
+  with the paper's leave-one-out errors, but no coverage guarantee is fitted or claimed;
+- `sensitivity` — local kg/m² change per metre of span, per kN/m² of load, per 5 MPa fcu;
+- `orientation` — the rate with the bay transposed (band the other direction), the aspect ratio,
+  and a regime-graded recommendation (immaterial / minor / *significant — band the longer span*),
+  per the aspect-ratio-dependent finding of paper §5.2;
+- in `estimate_extended`, `equation_kg_m2` — a second, structurally distinct estimate from
+  the governing-span regression (different functional form, fitted to the same grid); the
+  proxy/equation spread is reported as a model-disagreement band, not a confidence interval.
+
+## Use
+
+```bash
+# CLI
+python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40
+
+# Python
+from ptaid import estimate
+r = estimate(x=9, y=7, dead=4, live=4, fcu=40)
+print(r["rate_kg_m2"], r["thickness_mm"])
+```
+
+Run from this directory (or put `software/` on `PYTHONPATH`).
+
+## Validation
+
+`python3 -m pytest tests/` — checks include:
+- all 675 grid points reproduce the thesis tables,
+- the thesis Appendix A worked example (hospital, X=9 m, Y=7 m, fcu=40, DL=LL=4)
+  returns 5.71 kg/m² (thesis curve read: ~5.7; actual detailed design: 4.9 —
+  the curves are deliberately ~16% conservative for feasibility use),
+- interchanged DL/LL cases agree (median difference 0%, max 3.2% in the source data),
+- out-of-domain inputs RAISE `OutOfDomainError` in `estimate()` (no silent clamping);
+  `estimate_extended()` is the explicit research-use-only opt-in,
+- the curves are deliberately screening-grade: signed-error tails are direction-balanced
+  (see `analysis_extras.py signed_errors`), so outputs must not be assumed conservative.
+
+## Scope / disclaimer
+
+Gravity loads only; one tendon arrangement (uniform X / banded Y); regular grids;
+ECP 203-2020; single analysis package (RAM Concept). Inside the studied grid
+(spans 6–10 m, loads 2–4 kN/m², fcu 30–40 MPa) results reproduce the thesis exactly.
+`estimate_extended()` (CLI: `--extended`) additionally handles inputs moderately
+beyond the grid — spans to 13 m, loads to 7 kN/m² — by scaling the nearest grid
+value with a load-balancing physics proxy (w·L²/8a with span-continued thickness);
+such results are flagged `extrapolated` and `research_use_only` (UNVALIDATED — an
+indication for research, never a design value), carry an indicative uncertainty
+band, and far-outside inputs raise an error because the design regime changes
+(punching shear, deflection, tendon congestion). The default `estimate()` REFUSES
+out-of-domain inputs with `OutOfDomainError` — the validated domain is spans
+6–10 m, dead & live 2–4 kN/m² each, fcu 30–40 MPa (paper Table 3). Feasibility
+estimates only — always verify by detailed design.
+
+## Provenance & corrections
+
+- **Authoritative source:** the published thesis tables (Tables 5.2–5.6 of
+  Kotb, 2025). The author's working spreadsheet (`Hatem Kotb Thesis data.xlsx`)
+  is internally inconsistent in a small number of cells (Sheet1 vs Sheet3
+  thickness entries) and is NOT the source of `data.json`.
+- **Correction log (complete):** one documented override, applied in
+  `extract_data.py` (`KNOWN_CORRECTIONS`): thesis Table 5.5 prints 4.58 kg/m² at
+  X=9 m, D3L3, Y=6 m, fcu=40 MPa — impossible (exceeds its 35 MPa neighbour
+  3.77); the as-run value **3.40** was confirmed by the first author from the
+  analysis records (Jul 2026). The extraction script fails loudly if the source
+  cell ever changes.
+- **Precision:** 20 of the 675 stored rates carry more than two decimals
+  (≤0.005 kg/m² from the printed two-decimal values in the paper's Appendix B).
+- Cross-software context: RAM Concept returned on average ~5% less steel than
+  ADAPT Builder (bays −16% to +2%) in the paper's §3 check — treat grid values
+  as carrying modelling uncertainty of that order.
+
+## Files
+
+- `ptaid/data.json` — the 675-case grid (steel rates + slab thicknesses)
+- `ptaid/__init__.py` — `estimate()` (5-D multilinear interpolation)
+- `ptaid/__main__.py` — CLI
+- `extract_data.py` — regenerates `data.json` from the thesis PDF (provenance; sanity-checked)
+- `plot_curves.py` — re-plots the paper's design-aid curve figures from `data.json`
+- `build_web.py` — generates `../docs/index.html` from `index.template.html` + `data.json`
+  (single source of truth; run after editing either). `export_source_pdf.py` bundles the
+  source to a review PDF.
+- `tests/` — pytest suite (includes a guard that `docs/index.html` matches `data.json`)

@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Re-plot the design-aid curve figures natively from the extracted grid.
+
+Replaces the PDF-cropped thesis charts (which carried a truncated axis label and
+low resolution) with clean, grayscale-safe vector-quality PNGs generated from
+ptaid/data.json — the same 675-case grid that reproduces the thesis tables
+exactly. One figure per fixed X-span (6, 8, 10 m) at fcu = 30 MPa; three stacked
+panels per figure (SDL = 2, 3, 4 kN/m²), each showing the live-load family.
+
+Run from the repo root:  python3 software/plot_curves.py
+"""
+import json
+import os
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import MultipleLocator
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = json.load(open(os.path.join(HERE, "ptaid", "data.json")))
+OUTDIR = os.path.join(HERE, "..", "paper", "figures")
+os.makedirs(OUTDIR, exist_ok=True)   # release repo has no paper/ tree
+
+YS = [6, 7, 8, 9, 10]
+LL = [2, 3, 4]
+# grayscale-safe: distinct line style + marker per live-load level
+STYLE = {2: ("-", "D"), 3: ("-.", "s"), 4: ("--", "^")}
+
+
+def plot_family(x, fcu=30):
+    fig, axes = plt.subplots(3, 1, figsize=(3.3, 6.4), sharex=True)
+    for ax, dl in zip(axes, (2, 3, 4)):
+        for ll in LL:
+            rates = [DATA[str(x)][f"D{dl}L{ll}"][str(y)][str(fcu)] for y in YS]
+            ls, mk = STYLE[ll]
+            ax.plot(YS, rates, ls, marker=mk, color="black", markersize=4.5,
+                    markerfacecolor="white", linewidth=1.2,
+                    label=f"LL = {ll} kN/m²")
+        ax.text(0.03, 0.9, f"SDL = {dl} kN/m²", transform=ax.transAxes,
+                fontsize=8, va="top")
+        ax.grid(True, which="both", color="0.85", linewidth=0.5)
+        ax.yaxis.set_major_locator(MultipleLocator(1))
+        ax.set_ylabel("Steel rate (kg/m²)", fontsize=8)
+        ax.tick_params(labelsize=7)
+        ax.set_xlim(6, 10)
+        ax.legend(fontsize=6.5, loc="lower right", framealpha=0.9,
+                  handlelength=2.4, borderpad=0.3)
+    axes[-1].set_xlabel("Span in the Y-direction (m)", fontsize=8)
+    axes[0].set_title(f"$f_{{cu}}$ = {fcu} MPa,  X = {x}.0 m", fontsize=9)
+    fig.tight_layout(h_pad=0.6)
+    out = os.path.join(OUTDIR, f"fig_curves_X{x}_fcu{fcu}.png")
+    fig.savefig(out, dpi=220)
+    plt.close(fig)
+    return out
+
+
+def plot_study_plan():
+    """Native replacement for the thesis study-plan crop (Fig. 3).
+
+    The original crop carried lowercase unit typos ('kn/m2', 'Mpa') and labelled
+    the varied dead load 'Dead'/'D' rather than the superimposed dead load (SDL)
+    used consistently in the text and in Figs 4-6. This redraws the same 5x5 x 9 x 3
+    factorial as a clean grayscale schematic with correct SI unit casing and 'SDL'.
+    """
+    from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+
+    fig, ax = plt.subplots(figsize=(3.4, 3.4))
+    ax.set_xlim(0, 10); ax.set_ylim(3.0, 12); ax.axis("off")
+
+    def box(cx, cy, w, h, lines, fs=7.5, fc="white"):
+        ax.add_patch(FancyBboxPatch((cx - w / 2, cy - h / 2), w, h,
+                     boxstyle="round,pad=0.08,rounding_size=0.18",
+                     linewidth=1.1, edgecolor="black", facecolor=fc))
+        ax.text(cx, cy, "\n".join(lines), ha="center", va="center", fontsize=fs)
+
+    def arrow(x0, y0, x1, y1):
+        ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>",
+                     mutation_scale=11, linewidth=1.1, color="black"))
+
+    # three input factors across the top
+    box(2.0, 10.6, 3.4, 2.0, ["Span grid", "X = 6–10 m", "Y = 6–10 m", "(5 × 5 = 25)"])
+    box(5.0, 10.6, 2.6, 2.0, ["Load cases", "SDL = 2, 3, 4 kN/m²", "LL = 2, 3, 4 kN/m²", "(9)"], fs=6.6)
+    box(8.0, 10.6, 3.0, 2.0, ["Concrete", "f$_{cu}$ = 30, 35,", "40 MPa", "(3)"])
+
+    # multiply-down into the model box
+    for cx in (2.0, 5.0, 8.0):
+        arrow(cx, 9.6, 5.0, 7.9)
+    ax.text(7.2, 8.9, "25 × 9 × 3", ha="center", va="center", fontsize=7.5, style="italic")
+    box(5.0, 7.0, 7.6, 1.6, ["675 design models", "RAM Concept · ECP 203-2020",
+                             "(all stress, strength & deflection checks)"], fs=7.0, fc="0.93")
+
+    arrow(5.0, 6.2, 5.0, 5.0)
+    box(5.0, 4.1, 7.6, 1.5, ["Required (minimum passing)", "steel rate (kg/m²)"], fs=8.0, fc="0.86")
+
+    fig.tight_layout(pad=0.3)
+    out = os.path.join(OUTDIR, "fig_4_3_study_plan.png")
+    fig.savefig(out, dpi=220)
+    plt.close(fig)
+    return out
+
+
+def plot_tornado():
+    """Main-effect ranges (ANOVA-style): mean steel rate at each level of one
+    parameter, averaged over all other cases; the bar is the range of those
+    means across the parameter's studied span. Whole-grid, so it is robust to
+    the non-monotonic span curves (a one-factor sweep at a single reference
+    case would understate the span effect)."""
+    import statistics as st
+
+    cells = []
+    for x in (6, 7, 8, 9, 10):
+        for dl in LL:
+            for ll in LL:
+                for y in YS:
+                    for f in (30, 35, 40):
+                        cells.append((x, y, dl, ll, f,
+                                      DATA[str(x)][f"D{dl}L{ll}"][str(y)][str(f)]))
+
+    def rng(key, levels):
+        means = [st.mean([c[5] for c in cells if key(c) == lv]) for lv in levels]
+        return max(means) - min(means)
+
+    effects = [
+        ("Total load (SDL + LL)\n4 → 8 kN/m²", rng(lambda c: c[2] + c[3], range(4, 9))),
+        ("X-direction span\n6 → 10 m", rng(lambda c: c[0], (6, 7, 8, 9, 10))),
+        ("Y-direction span\n6 → 10 m", rng(lambda c: c[1], (6, 7, 8, 9, 10))),
+        ("Live load alone\n2 → 4 kN/m²", rng(lambda c: c[3], LL)),
+        ("Superimposed dead alone\n2 → 4 kN/m²", rng(lambda c: c[2], LL)),
+        ("Concrete strength f$_{cu}$\n30 → 40 MPa", rng(lambda c: c[4], (30, 35, 40))),
+    ]
+    effects.sort(key=lambda e: e[1])
+
+    fig, ax = plt.subplots(figsize=(3.3, 2.9))
+    labels = [e[0] for e in effects]
+    vals = [e[1] for e in effects]
+    bars = ax.barh(range(len(vals)), vals, height=0.62, color="0.55",
+                   edgecolor="black", linewidth=0.8)
+    for i, v in enumerate(vals):
+        ax.text(v + 0.05, i, f"{v:.2f}", va="center", fontsize=7.5)
+    ax.set_yticks(range(len(labels)))
+    ax.set_yticklabels(labels, fontsize=7)
+    ax.set_xlabel("Range of mean steel rate across the\nparameter's studied span (kg/m²)",
+                  fontsize=7.5)
+    ax.set_xlim(0, max(vals) * 1.18)
+    ax.tick_params(labelsize=7)
+    ax.grid(True, axis="x", color="0.85", linewidth=0.5)
+    ax.set_axisbelow(True)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    fig.tight_layout(pad=0.4)
+    out = os.path.join(OUTDIR, "fig_tornado.png")
+    fig.savefig(out, dpi=220)
+    plt.close(fig)
+    return out
+
+
+def plot_design_chart():
+    """One-page graphical estimator: contours of the steel rate over the (X, Y)
+    span plane at the reference case (SDL = LL = 3 kN/m², fcu = 35 MPa), i.e.
+    the exact grid values, with the regression-derived load and strength
+    corrections printed beneath. Chart + corrections reproduce the full
+    675-case grid with a median error of 1.6% (95% within 8.1%)."""
+    import numpy as np
+
+    xs = np.array([6, 7, 8, 9, 10], dtype=float)
+    Z = np.array([[DATA[str(int(x))]["D3L3"][str(int(y))]["35"] for x in xs]
+                  for y in xs])  # rows = Y, cols = X
+
+    fig, ax = plt.subplots(figsize=(3.3, 3.55))
+    levels = np.arange(3.0, 7.6, 0.5)
+    cf = ax.contourf(xs, xs, Z, levels=levels, cmap="Greys", vmin=Z.min() - 1.2,
+                     alpha=0.85, extend="neither")
+    cs = ax.contour(xs, xs, Z, levels=levels, colors="black", linewidths=0.7)
+    ax.clabel(cs, inline=True, fontsize=6.5, fmt="%.1f", inline_spacing=3)
+    ax.plot(*np.meshgrid(xs, xs), marker=".", color="black", markersize=2.5,
+            linestyle="none")
+    ax.set_xlabel("Span in the X-direction (m)", fontsize=8)
+    ax.set_ylabel("Span in the Y-direction (m)", fontsize=8)
+    ax.tick_params(labelsize=7)
+    ax.set_title("Steel rate (kg/m²) at SDL = LL = 3 kN/m², f$_{cu}$ = 35 MPa",
+                 fontsize=7.5)
+    ax.set_aspect("equal")
+    fig.text(0.5, 0.075,
+             "Corrections:  +1 kN/m² total load: +(0.50 + 0.02·L$_{max}$) kg/m²"
+             "\n+5 MPa f$_{cu}$: −0.19 kg/m²   (L$_{max}$ = longer span, m)",
+             ha="center", fontsize=7, linespacing=1.5)
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
+    out = os.path.join(OUTDIR, "fig_design_chart.png")
+    fig.savefig(out, dpi=220)
+    plt.close(fig)
+    return out
+
+
+if __name__ == "__main__":
+    for x in (6, 8, 10):
+        print("wrote", plot_family(x))
+    # strength-comparison figure for the appendix: same X = 8.0 m family at 40 MPa,
+    # to sit beside the 30 MPa Fig. 5 and show the marginal effect of concrete grade
+    print("wrote", plot_family(8, fcu=40))
+    print("wrote", plot_study_plan())
+    print("wrote", plot_tornado())
+    print("wrote", plot_design_chart())

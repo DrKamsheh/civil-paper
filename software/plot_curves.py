@@ -20,6 +20,7 @@ from matplotlib.ticker import MultipleLocator
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = json.load(open(os.path.join(HERE, "ptaid", "data.json")))
 OUTDIR = os.path.join(HERE, "..", "paper", "figures")
+os.makedirs(OUTDIR, exist_ok=True)   # release repo has no paper/ tree
 
 YS = [6, 7, 8, 9, 10]
 LL = [2, 3, 4]

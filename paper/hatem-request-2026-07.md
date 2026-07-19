@@ -49,18 +49,22 @@ what objective criterion ("duplicative" — duplicative of what, exactly?).
 - Confirm the 70-psf deflection stage is the dissertation's service level
   (the 1985 banded companion paper reports 50 psf service)
 
-## 5. Farouk et al. 2019 — CONFIRMED REAL (round-4; the reviewer was right)
+## 5. Farouk et al. — CONFIRMED REAL (round-4; the reviewer was right)
 
 The paper exists: "Evaluation of Post-Tensioned Concrete Slabs Design Software
-Using Different Tendons Schemes", ICASGE'19, indexed in ASGE 4(2), 32–43 on the
-Egyptian Knowledge Bank (asge.journals.ekb.eg article 270790 — not in Crossref,
-which is why our earlier checks missed it). Its abstract states it constructed
+Using Different Tendons Schemes", presented at ICASGE'19 and indexed as
+Advances in Structural and Geotechnical Engineering **4(2), 32–43, 2020**
+(special issue for ICASGE'19) on the Egyptian Knowledge Bank
+(asge.journals.ekb.eg article 270790 — not in Crossref,
+which is why our earlier checks missed it). We cite it as Farouk et al. (2020). Its abstract states it constructed
 "design tables giving the recommended post-tensioning rate for different spans,
 loadings and span to depth ratios" plus an economic comparison, apparently to
 ACI 318M-14. We have already switched the manuscript citation to this paper and
 added a structured comparison in §1. From you we need:
 - confirm the relationship to the 2018 "…Slabs BEHAVIOR…" item (ResearchGate
   328809237): earlier version of the same work, or a separate companion paper?
+  (Our reference entry currently uses the 2018 item's author list — confirm it
+  matches the 2020 journal record.)
 - pull the PDF (EKB was unreachable from here) and extract the exact spans,
   load range, span/depth ratios, code edition and software list, so the §1
   comparison can quote their ranges precisely rather than from the abstract;

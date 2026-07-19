@@ -16,7 +16,7 @@ jobs:
       - name: Install ptaid and test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ./software pytest numpy scipy
+          pip install ./software pytest numpy
       - name: Run test suite (includes JS/Python numeric parity via node)
         run: python -m pytest software/tests/ -v
       - name: Reproduce derived statistics from data.json

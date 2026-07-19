@@ -257,7 +257,7 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   Hatem) with a §1 structured comparison (ACI 318M-14 tables, no ECP calibration, no tool);
   novelty sentence reframed to the pairing (ECP 6–10 m factorial + open dataset/tool). Round-4
   fixes applied same day: grouped 5-fold CV replaces leaky row-split CV (225 unique predictor
-  groups, 3 rows each; out-of-group median 2.7%/p95 12.4%/max 20.3% — reproduce via
+  groups, sizes 1–6 rows, avg 3; out-of-group median 2.7%/p95 12.4%/max 20.3% — reproduce via
   `analysis_extras.py equation_cv_grouped`; NEVER quote the random-split CV as evidence);
   p-values/"statistically significant" stripped from §5.3 (deterministic grid); DL/LL residual
   now "empirical, governing mechanism unknown" (do NOT re-attach the ultimate-factor mechanism
@@ -272,6 +272,23 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   Pages is public → Data Availability "openly available" is currently untrue for readers; going
   public requires removing /codes copyrighted PDFs + accepting/rewriting thesis-PDF history;
   then tag + Zenodo DOI. IEEE style: moot 4th time (venue = MDPI).
+- **Peer-review round 5 (19 Jul 2026, convergence round — reviewer reproduced our stats again):**
+  applied same day — §4/§6 now say "ECP 203-2020 serviceability limits with RAM Concept/ACI 318
+  strength checks" (never "all ECP stress, strength and deflection checks"); DL/LL candidate
+  mechanisms removed from the manuscript (pure "empirical, mechanism unknown"; candidates live
+  only in the Hatem request); Farouk year corrected to **2020** (indexed record: Advances in
+  Structural and Geotechnical Engineering 4(2), Special Issue for ICASGE'19, 32–43 + stable EKB
+  link; EKB itself 503s from the container — Hatem confirms author list); "bounding" →
+  "stress-testing" (two-axis holdout), "not an artefact of in-sample fitting" → "closely similar
+  errors under grouped within-grid CV"; p-value computation/printing REMOVED from
+  analysis_extras.py (scipy dependency dropped from requirements/pyproject/CI); grouped-CV
+  docstring fixed (group sizes 1–6, avg 3 — NOT "3 each"). **Release package built:** `release/`
+  = clean public-repo contents per the reviewer's clean-release-repo suggestion (dataset,
+  ptaid, tests, CI, web calculator, LICENSE, README with full correction log, CITATION.cff,
+  SHA256SUMS, PUBLISH.md owner guide). Self-contained: 28/28 tests pass run from inside
+  release/. Excludes: thesis PDF, xlsx, /codes, sadek/, external studies, paper drafts,
+  CLAUDE.md. After the public repo + Zenodo DOI exist: update the paper's Data Availability
+  URL + Appendix A + CITATION.cff doi (PUBLISH.md step 7).
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

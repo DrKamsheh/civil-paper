@@ -16,7 +16,6 @@ import os
 import statistics as st
 
 import numpy as np
-from scipy import stats
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = json.load(open(os.path.join(HERE, "ptaid", "data.json")))
@@ -99,14 +98,14 @@ def equation():
     pred = M @ coef
     resid = Q - pred
     n, k = M.shape
-    se = np.sqrt(np.diag((resid**2).sum() / (n - k) * np.linalg.inv(M.T @ M)))
-    p = 2 * (1 - stats.t.cdf(np.abs(coef / se), n - k))
+    # No p-values: the grid is a deterministic, unreplicated full factorial, so
+    # inferential statistics have no error model here (round-4/5 review).
     r2 = 1 - (resid**2).sum() / ((Q - Q.mean())**2).sum()
     pct = np.abs(resid) / Q * 100
     print(f"  n={n}  R2={r2:.3f}  median|err|={np.median(pct):.1f}%  "
           f"p95={np.percentile(pct, 95):.1f}%  max={pct.max():.1f}%")
-    for nm, c, pv in zip(names, coef, p):
-        print(f"    {nm:10} {c:+.4f}   p={pv:.1e}")
+    for nm, c in zip(names, coef):
+        print(f"    {nm:10} {c:+.4f}")
     return coef
 
 
@@ -194,10 +193,11 @@ def equation_cv_grouped(k=5, seed=42):
     """Grouped k-fold CV of the screening equation (Section 5.3, round-4 fix).
 
     Eq. (1) collapses orientation (Lmax/Lmin) and the dead/live split (w=D+L),
-    so the 675 rows contain only 225 unique predictor vectors (3 rows each).
-    Random row-split CV therefore leaks: ~90% of test rows have an identical
-    predictor in training. Here entire predictor groups are held out, so every
-    test row's predictor vector is genuinely unseen.
+    so the 675 rows contain only 225 unique predictor vectors (group sizes
+    1-6 rows, average 3: orientation multiplicity 1-2 x load-split
+    multiplicity 1-3). Random row-split CV therefore leaks: most test rows
+    have an identical predictor in training. Here entire predictor groups are
+    held out, so every test row's predictor vector is genuinely unseen.
     """
     print(f"\n=== 10b. Screening equation grouped {k}-fold CV (225 predictor groups) ===")
     rows = [(max(x, y), min(x, y), dl + ll, f, q) for x, y, dl, ll, f, q in cells()]

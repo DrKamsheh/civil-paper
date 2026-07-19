@@ -21,7 +21,7 @@ dependencies = []
 
 [project.optional-dependencies]
 # Reproducing the paper's derived statistics and figures, and running the tests.
-analysis = ["numpy", "scipy", "matplotlib"]
+analysis = ["numpy", "matplotlib"]
 test = ["pytest"]
 
 [project.scripts]

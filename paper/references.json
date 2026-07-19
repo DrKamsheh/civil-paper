@@ -20,9 +20,9 @@
   "verified": true
  },
  {
-  "apa7": "Farouk, K., Elafandy, T., Abdelmosen, M., & Nafie, A. (2019). Evaluation of post-tensioned concrete slabs design software using different tendons schemes. Advances in Structural and Geotechnical Engineering (ICASGE'19) / ASGE, 4(2), 32–43.",
+  "apa7": "Farouk, K., Elafandy, T., Abdelmosen, M., & Nafie, A. (2020). Evaluation of post-tensioned concrete slabs design software using different tendons schemes. Advances in Structural and Geotechnical Engineering, 4(2, Special Issue for ICASGE'19), 32–43. https://asge.journals.ekb.eg/article_270790.html",
   "doi": null,
-  "verified": "EKB-verified 19 Jul 2026 (round-4 reviewer supplied the record; NOT in Crossref — EKB journals are unindexed, which is why earlier Crossref checks missed it): title + abstract confirmed via EKB search ('Design tables giving the recommended post-tensioning rate for different spans, loadings and span to depth ratios were constructed', economic comparison, ACI-based). Author list/pages taken from the prior 2018 'behavior' RG companion record + reviewer's ASGE 4(2), 32-43 — Hatem to confirm the 2018/2019 relationship and exact ranges (hatem-request point 5)."
+  "verified": "EKB-verified 19 Jul 2026 (title + abstract via EKB search; NOT in Crossref — EKB journals are unindexed, which is why earlier Crossref checks missed it). Year/volume corrected to the indexed 2020 special-issue record per the round-5 reviewer (EKB itself returned 503 from this environment); author list from the 2018 'behavior' RG companion record. Hatem to confirm the 2018/2020 relationship, exact ranges and author/page details (hatem-request point 5)."
  },
  {
   "apa7": "Fédération Internationale de la Précontrainte. (1980). FIP recommendations for the design of flat slabs in post-tensioned concrete (using unbonded and bonded tendons). Cement and Concrete Association.",

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this dataset or estimator, please cite it as below."
+title: "ptaid: design-aid dataset and estimator for two-way post-tensioned flat slabs (ECP 203-2020)"
+type: software
+authors:
+  - family-names: Kotb
+    given-names: Hatem Mohamed
+    affiliation: "Faculty of Engineering, Cairo University"
+  - family-names: Kamsheh
+    given-names: Rashad
+  - family-names: Abdallah
+    given-names: Hany Ahmed Ali
+    affiliation: "Faculty of Engineering, Cairo University"
+version: 1.0.0
+date-released: "2026-07-19"
+license: MIT
+# repository-code and doi: fill in after the public repository is created and
+# the Zenodo deposit is minted (see PUBLISH.md).
+abstract: >-
+  675-case parametric grid (RAM Concept; ECP 203-2020 serviceability limits with
+  ACI 318-based strength checks) of prestressing-steel rates for two-way
+  post-tensioned flat slabs, spans 6-10 m, superimposed dead/live loads
+  2-4 kN/m2 each, fcu 30-40 MPa, with a dependency-free Python estimator and a
+  self-contained web calculator. Derived from the M.Sc. thesis of H. M. Kotb
+  (Cairo University, 2025).
