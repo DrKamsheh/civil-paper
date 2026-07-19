@@ -1,0 +1,6 @@
+# Keep checksummed artifacts byte-stable across platforms: a Windows CRLF
+# checkout must not alter the files covered by SHA256SUMS.
+* text=auto
+software/ptaid/data.json -text
+docs/index.html -text
+SHA256SUMS -text

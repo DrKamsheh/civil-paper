@@ -22,13 +22,17 @@ Public release of the dataset and software accompanying:
 - **`docs/index.html`** — the self-contained web calculator (same data and
   algorithm, generated from `data.json`; live at
   https://kamsheh96.github.io/civil-paper/).
-- **`software/analysis_extras.py`** — reproduces every derived statistic quoted
-  in the paper (leave-one-out and blocked two-axis holdouts, main-effect ranges,
-  screening-equation fit + grouped CV, signed-error tails, curve monotonicity).
+- **`software/analysis_extras.py`** — reproduces the grid-derived statistics
+  quoted in the paper (leave-one-out and blocked two-axis holdouts, main-effect
+  ranges, screening-equation fit + grouped CV, signed-error tails, curve
+  monotonicity). Statistics that rest on external evidence — the scale-model
+  deflections, the RAM/ADAPT cross-software runs, the built-project check — are
+  quoted from the paper's sources and are not recomputable from this repository.
 - **`software/plot_curves.py`** — re-plots the paper's curve figures from the grid.
-- **`software/extract_data.py`** — provenance: regenerates `data.json` from the
-  thesis tables. The thesis PDF itself is not distributed here; the script
-  documents the extraction rules and the single correction (below).
+- **`software/extract_data.py`** — provenance: documents the extraction rules
+  and the single correction (below). This release is a software + data
+  SNAPSHOT: the grid cannot be regenerated from this repository alone (the
+  thesis PDF and the RAM Concept models are not distributed).
 - **`software/tests/`** + CI — grid fidelity, interpolation behaviour, domain
   gating, DL/LL symmetry, and byte-level JS/Python parity of the web calculator.
 
@@ -47,7 +51,7 @@ python -m pytest software/tests/    # 28 tests (needs pytest; node for the parit
 - One documented correction (`KNOWN_CORRECTIONS` in `extract_data.py`): thesis
   Table 5.5 prints 4.58 kg/m² at X=9 m, SDL=LL=3 kN/m², Y=6 m, fcu=40 MPa —
   impossible (exceeds its 35 MPa neighbour 3.77); the as-run value **3.40** was
-  confirmed by the first author from the analysis records (Jul 2026).
+  confirmed by the first author against the source workbook, Sheet1 (Jul 2026).
 - 20 of the 675 stored rates carry more than two decimals (≤0.005 kg/m² from the
   paper's printed two-decimal values).
 - Cross-software context: RAM Concept returned on average ~5% less steel than

@@ -295,7 +295,8 @@ para(
     "Padhiar et al. (2018) examined the effect of load balancing on punching shear and deflection for different "
     "concrete grades; Farouk et al. (2020) compared PT design software and tendon schemes and tabulated recommended "
     "post-tensioning rates against span, loading and span-to-depth ratio, with an economic comparison — the closest "
-    "non-ECP precedent to the present aids, though calibrated to ACI 318M-14, without the full dead/live factorial, "
+    "non-ECP precedent to the present aids, though (per its indexed record; the detailed ranges await "
+    "verification against the full text) calibrated to ACI 318M-14 "
     "and with no accompanying estimation tool; Shende and Patil "
     "(2019) compared RC and PT slab systems under IS and ACI provisions; Abdelaziz and Abdalla (2021) evaluated the "
     "cost of PT slabs in multi-storey buildings considering seismic effects; and Sadek (2022) — the closest prior "
@@ -588,7 +589,7 @@ t3 = [
     ("Loading", "gravity only (no seismic or wind effects)"),
     ("Tendon arrangement", "uniform in X, banded in Y"),
     ("Slab system", "flat plate, no drop panels or capitals; thickness per Table 2"),
-    ("Design basis", "ECP 203-2020 allowable stresses and deflection, service-governed"),
+    ("Design basis", "ECP 203-2020 serviceability limits; RAM/ACI 318 strength checks (Section 2)"),
 ]
 tab3 = doc.add_table(rows=1, cols=2)
 tab3.style = "Light Grid Accent 1"
@@ -768,8 +769,9 @@ for c in [
     "roughly constant rate per 5 MPa); it is a weak lever and not an effective substitute for span and load optimisation.",
     "For span aspect ratios below unity the banded Y-direction tendons govern the steel quantity, while for ratios "
     "above unity the uniform X-direction tendons govern, reflecting the tendon demand over interior columns.",
-    "Load cases with interchanged dead and live loads yield nearly identical prestressing steel rates (within about "
-    "3%) under the governing service-level checks.",
+    "Load cases with interchanged dead and live loads yield nearly identical prestressing steel rates (within "
+    "about 3%), the response being dominated by the total superimposed load; the small residual's governing "
+    "mechanism is unknown (first conclusion).",
     "Tendon orientation — banding the longer versus the shorter span — is a secondary, non-systematic effect across "
     "most of the grid (a few percent, with neither orientation consistently lower), and there it can be decided on "
     "deflection and constructability grounds. At the most rectangular 6.0 m × 10.0 m bays, however, banding the "
@@ -789,7 +791,8 @@ for c in [
 para(
     "The scope of the curves should be respected when applying them: they cover gravity loading only, a single "
     "tendon arrangement (uniform X / banded Y), regular column grids with spans of 6.0–10.0 m, superimposed dead and "
-    "live loads of 2.0–4.0 kN/m² each and fcu of 30–40 MPa, all designed to ECP 203-2020 in a single analysis "
+    "live loads of 2.0–4.0 kN/m² each and fcu of 30–40 MPa, all sized to the ECP 203-2020 serviceability limits "
+    "with ACI 318-based strength checks (Section 2), in a single analysis "
     "package; values outside "
     "these ranges require project-specific analysis, and the released estimator enforces this — outside the domain "
     "it returns no value unless its explicitly labelled, off-by-default research mode is selected (Appendix A). "
@@ -817,8 +820,8 @@ para("The complete 675-case parametric dataset (prestressing-steel-rate and slab
      "675 stored values carry more precision, all within 0.005 kg/m² of the printed figure; (2) one documented "
      "correction is applied and logged in the extraction script: the thesis's Table 5.5 prints 4.58 kg/m² at "
      "X = 9.0 m, SDL = LL = 3.0 kN/m², Y = 6.0 m, fcu = 40 MPa — an impossible value exceeding its 35 MPa "
-     "neighbour — for which the as-run value of 3.40 kg/m², confirmed by the first author from the analysis "
-     "records, is used; and (3) the authors' working spreadsheet contains a small number of internally inconsistent "
+     "neighbour — for which the as-run value of 3.40 kg/m², confirmed by the first author against the source "
+     "workbook (Sheet1), is used; and (3) that same working spreadsheet contains a small number of internally inconsistent "
      "thickness cells, so the published thesis tables were taken as the authoritative source throughout and the "
      "released dataset reproduces them (with the single correction above).")
 heading(None, "CONFLICTS OF INTEREST")
@@ -904,7 +907,7 @@ para(
     "effect of concrete grade is visible directly. Where two load cases with interchanged dead and live loads (for "
     "example 2/3 and 3/2) show identical entries — as they do throughout the X = 8.0 and 9.0 m tables and, to the "
     "tabulated precision, the X = 10.0 m table (five underlying values there differ by at most 0.1%) — this is the "
-    "near-symmetric load response of Section 5.2 (the governing service check responds to the total load), not a "
+    "near-symmetric load response of Section 5.2 (the rate responds to the total superimposed load), not a "
     "repeated row. These values are reproduced without change by the accompanying software and web calculator.")
 
 YS = ["6", "7", "8", "9", "10"]

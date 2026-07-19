@@ -288,7 +288,25 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   SHA256SUMS, PUBLISH.md owner guide). Self-contained: 28/28 tests pass run from inside
   release/. Excludes: thesis PDF, xlsx, /codes, sadek/, external studies, paper drafts,
   CLAUDE.md. After the public repo + Zenodo DOI exist: update the paper's Data Availability
-  URL + Appendix A + CITATION.cff doi (PUBLISH.md step 7).
+  URL + Appendix A + CITATION.cff doi (PUBLISH.md step 8).
+- **Peer-review round 6 (19 Jul 2026, "staging-ready" round — reviewer verified the docx matches
+  b6cd2c9 and both suites pass):** all author-controlled items applied same day — the ECP/ACI
+  sweep's four missed twins fixed (Fig 3 box now "ECP 203-2020 service limits + ACI 318 strength
+  checks" — figures ARE greppable text in plot_curves.py, sweep them too; Table 3 design-basis
+  row; §6 scope "all sized to the ECP 203-2020 serviceability limits with ACI 318-based strength
+  checks"; conclusions bullet 4 + Appendix B intro no longer assert "governing service check" as
+  settled); versions aligned at 1.0.0 (ptaid __version__ + pyproject + CITATION.cff); tool/web
+  now say "applicability domain/range" (matching Table 3) and the last "interpolation-error band"
+  docstring is gone; 3.40 correction attribution harmonized everywhere to "confirmed against the
+  source workbook, Sheet1" (paper DAS previously said "analysis records" while extract_data said
+  Sheet1); Farouk venue = **International Journal of** Advances in Structural and Geotechnical
+  Engineering + §1 comparison qualified "per its indexed record, ranges await the full text";
+  release/ hardened: .gitattributes (CRLF-proofs SHA256SUMS files), CI step `sha256sum -c`,
+  README de-overclaimed ("grid-derived statistics", explicit software+data SNAPSHOT — grid not
+  regenerable without thesis/RAM), PUBLISH.md step 2 = HARD GATE to swap the private-repo link in
+  the About modal + rebuild + re-checksum before first push. Still open (unchanged): Hatem
+  evidence package, public repo + DOI, blank-page/layout polish and MDPI-template conversion at
+  the December condense.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

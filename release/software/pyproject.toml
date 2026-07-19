@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ptaid"
-version = "0.1.0"
+version = "1.0.0"
 description = "Prestressing-steel-rate estimator for two-way post-tensioned flat slabs (ECP 203-2020), from the 675-case parametric grid of Kotb et al."
 readme = "README.md"
 requires-python = ">=3.9"

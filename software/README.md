@@ -64,7 +64,7 @@ such results are flagged `extrapolated` and `research_use_only` (UNVALIDATED —
 indication for research, never a design value), carry an indicative uncertainty
 band, and far-outside inputs raise an error because the design regime changes
 (punching shear, deflection, tendon congestion). The default `estimate()` REFUSES
-out-of-domain inputs with `OutOfDomainError` — the validated domain is spans
+out-of-domain inputs with `OutOfDomainError` — the applicability domain is spans
 6–10 m, dead & live 2–4 kN/m² each, fcu 30–40 MPa (paper Table 3). Feasibility
 estimates only — always verify by detailed design.
 
@@ -77,8 +77,8 @@ estimates only — always verify by detailed design.
 - **Correction log (complete):** one documented override, applied in
   `extract_data.py` (`KNOWN_CORRECTIONS`): thesis Table 5.5 prints 4.58 kg/m² at
   X=9 m, D3L3, Y=6 m, fcu=40 MPa — impossible (exceeds its 35 MPa neighbour
-  3.77); the as-run value **3.40** was confirmed by the first author from the
-  analysis records (Jul 2026). The extraction script fails loudly if the source
+  3.77); the as-run value **3.40** was confirmed by the first author against the
+  source workbook, Sheet1 (Jul 2026). The extraction script fails loudly if the source
   cell ever changes.
 - **Precision:** 20 of the 675 stored rates carry more than two decimals
   (≤0.005 kg/m² from the printed two-decimal values in the paper's Appendix B).

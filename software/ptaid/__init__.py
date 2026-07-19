@@ -15,7 +15,7 @@ import os
 from bisect import bisect_right
 from typing import Callable
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 _DATA: dict | None = None
 _X_GRID = [6.0, 7.0, 8.0, 9.0, 10.0]
@@ -173,7 +173,7 @@ def _orientation(point: list[float], rate: float) -> dict:
 
 
 class OutOfDomainError(ValueError):
-    """Raised by estimate() for inputs outside the validated parametric domain."""
+    """Raised by estimate() for inputs outside the applicability domain (paper Table 3)."""
 
 
 # Cross-software modelling uncertainty, independent of the interpolation band.
@@ -192,7 +192,7 @@ _MODELLING_NOTE = (
 def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     """Estimate the prestressing steel rate for a two-way PT flat slab.
 
-    Inputs must lie inside the validated parametric domain (spans 6-10 m,
+    Inputs must lie inside the applicability domain (spans 6-10 m,
     superimposed dead and live loads 2-4 kN/m² each, fcu 30-40 MPa); outside it
     an OutOfDomainError is raised — per the paper's applicability box (Table 3),
     out-of-domain bays require project-specific analysis. estimate_extended()
@@ -215,7 +215,7 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
         total_kg           — rate × panel area x·y (kg per interior panel)
         inside_grid        — True (guaranteed; out-of-domain inputs raise)
         warnings           — list of advisory notes (e.g. near a curve bend)
-        uncertainty_kg_m2  — local interpolation-error band (± kg/m²); 0 at a grid node
+        uncertainty_kg_m2  — curvature-based interpolation-sensitivity indicator (± kg/m²); 0 at a grid node
         uncertainty_pct    — the same band as a percentage of the rate
         sensitivity        — local kg/m² change per unit of each parameter
         orientation        — rate with the bay transposed (band the other direction)
@@ -223,7 +223,7 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     """
     _TOL = 1e-9
     offending = [
-        f"{name}={v:g} outside the validated range [{grid[0]:g}, {grid[-1]:g}]"
+        f"{name}={v:g} outside the applicability range [{grid[0]:g}, {grid[-1]:g}]"
         for name, v, grid in [("x", x, _X_GRID), ("y", y, _Y_GRID),
                               ("dead", dead, _L_GRID), ("live", live, _L_GRID),
                               ("fcu", fcu, _F_GRID)]

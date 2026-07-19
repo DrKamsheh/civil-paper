@@ -21,3 +21,5 @@ jobs:
         run: python -m pytest software/tests/ -v
       - name: Reproduce derived statistics from data.json
         run: python software/analysis_extras.py
+      - name: Verify artifact checksums
+        run: sha256sum -c SHA256SUMS
