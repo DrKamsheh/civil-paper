@@ -22,7 +22,7 @@ CASES = [(2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (3, 4), (4, 2), (4, 3), (4, 4)]
 
 # Documented source corrections applied after parsing. Thesis Table 5.5 (X = 9)
 # prints the fcu = 40 MPa rate for load case D3L3 at Y = 6 m as 4.58, which is
-# impossible: steel demand must not rise as concrete strength increases, and the
+# physically inconsistent for this workflow: steel demand must not rise as concrete strength increases, and the
 # 35 MPa value for the same cell is 3.77. The correct as-run RAM value is 3.40,
 # confirmed by the author (H. Kotb, Jul 2026) from the workbook (Sheet1). We do NOT
 # infer it from the equal-total-load cases (D2L4/D4L2 = 3.56), because dead and live

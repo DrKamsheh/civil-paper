@@ -88,7 +88,7 @@ def plot_study_plan():
         arrow(cx, 9.6, 5.0, 7.9)
     ax.text(7.2, 8.9, "25 × 9 × 3", ha="center", va="center", fontsize=7.5, style="italic")
     box(5.0, 7.0, 7.6, 1.6, ["675 design models", "RAM Concept · ECP 203-2020 service limits",
-                             "(+ ACI 318 strength checks, Sec. 2)"], fs=7.0, fc="0.93")
+                             "(+ ACI 318 flexural check, Sec. 2)"], fs=7.0, fc="0.93")
 
     arrow(5.0, 6.2, 5.0, 5.0)
     box(5.0, 4.1, 7.6, 1.5, ["Required (minimum passing)", "steel rate (kg/m²)"], fs=8.0, fc="0.86")

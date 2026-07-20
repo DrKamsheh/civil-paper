@@ -14,7 +14,7 @@ Public release of the dataset and software accompanying:
   (prestressing-steel rate, kg/m², and slab thickness, mm): spans 6–10 m in both
   directions × 9 superimposed dead/live load combinations (2–4 kN/m² each) ×
   fcu 30/35/40 MPa; RAM Concept models, ECP 203-2020 serviceability limits with
-  ACI 318-based strength checks (see the paper's Section 2 for the hybrid basis).
+  the ACI 318-based flexural strength check (see the paper's Section 2 for the hybrid basis).
 - **`software/ptaid/`** — `ptaid`, a dependency-free Python estimator
   (5-D multilinear interpolation + derived insights). Out-of-domain queries raise
   `OutOfDomainError`; extrapolation exists only as an explicitly opted-into,
@@ -50,7 +50,7 @@ python -m pytest software/tests/    # 28 tests (needs pytest; node for the parit
 - Authoritative source: the published thesis tables (Tables 5.2–5.6).
 - One documented correction (`KNOWN_CORRECTIONS` in `extract_data.py`): thesis
   Table 5.5 prints 4.58 kg/m² at X=9 m, SDL=LL=3 kN/m², Y=6 m, fcu=40 MPa —
-  impossible (exceeds its 35 MPa neighbour 3.77); the as-run value **3.40** was
+  physically inconsistent (exceeds its 35 MPa neighbour 3.77); the as-run value **3.40** was
   confirmed by the first author against the source workbook, Sheet1 (Jul 2026).
 - 20 of the 675 stored rates carry more than two decimals (≤0.005 kg/m² from the
   paper's printed two-decimal values).

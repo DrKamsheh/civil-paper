@@ -245,7 +245,8 @@ r = pa.add_run(
     "plate with unbonded tendons. Spans in both directions were varied from 6.0 m to 10.0 m in 1.0 m increments; nine dead/live load "
     "combinations (2.0–4.0 kN/m² each) and three concrete compressive strengths (30, 35 and 40 MPa) were analysed, with "
     "tendons distributed uniformly in one direction and banded in the other; all models were sized to the "
-    "ECP 203-2020 serviceability limits with ACI 318-based strength checks. The resulting curves relate span, loading "
+    "ECP 203-2020 serviceability limits with the ACI 318-based flexural strength check (per-model margins pending "
+    "publication). The resulting curves relate span, loading "
     "and concrete strength to the required prestressing steel rate (kg/m²). The span lengths in the two directions and the "
     "total superimposed load (dead plus live, which enter nearly symmetrically) were the dominant parameters, whereas "
     "increasing concrete strength reduced steel demand only marginally. "
@@ -315,8 +316,9 @@ para(
     "deflection formula directly, so differences reflect the analysis software and modelling assumptions rather "
     "than the code edition. In the overlapping 8.0–10.0 m span band the two studies' rates differ by roughly 12%, "
     "the present RAM-based rates being the lower; about half of this is the measured RAM-versus-ADAPT software "
-    "offset reported in Section 3, and the remainder is attributable to modeller-level assumptions (balanced-load "
-    "share, tendon drape and the application of the manual stress limits), which cannot be itemised further "
+    "offset reported in Section 3; the remainder plausibly reflects modeller-level assumptions (balanced-load "
+    "share, tendon drape and the application of the manual stress limits), though this decomposition is "
+    "uncontrolled and cannot be confirmed "
     "without the earlier study's design settings.")
 para(
     "More recent work approaches the quantity question from two directions, neither of which yields a precomputed "
@@ -344,8 +346,8 @@ para(
     "load and concrete strength.")
 para(
     "The objective of this study is therefore to conduct a comprehensive parametric investigation of two-way PT flat "
-    "slabs under gravity loads according to ECP 203-2020 (its serviceability limits governing, with ACI 318-based "
-    "strength checks — Section 2) and to condense its results into primary design aid curves — "
+    "slabs under gravity loads according to ECP 203-2020 (its serviceability limits applied throughout, with the "
+    "ACI 318-based flexural strength check — Section 2) and to condense its results into primary design aid curves — "
     "'primary' here denoting aids for the earliest, pre-modelling design stage, not the primary (direct) prestressing "
     "moments of PT terminology. "
     "The curves give the required prestressing steel rate (kg/m²) as a function of span in each direction, dead and "
@@ -389,10 +391,10 @@ para(
     "set the steel quantity are the permissible-stress and deflection-limit values, which were taken from "
     "ECP 203-2020 throughout; no clause-by-clause equivalence of the two codes beyond these governing provisions is "
     "claimed. In every model the ACI-based flexural ultimate-strength check was reported "
-    "satisfied by the service-sized prestressing without adding steel, so the reported steel rates are "
-    "set by, and reported to, the ECP 203-2020 service checks; the per-model ultimate-strength utilization margins "
-    "were not exported for the released dataset, and tabulating them — particularly at the long-span, high-load "
-    "corners — is identified as a useful addition for a future revision. "
+    "satisfied by the service-sized prestressing without adding steel, so the reported steel rates correspond to "
+    "the ECP 203-2020 service checks; the per-model ultimate-strength utilization margins "
+    "were not exported for the released dataset, and publishing them — particularly at the long-span, high-load "
+    "corners — is the principal outstanding evidence item for the strength-adequacy statement above. "
     "Tendon "
     "design parameters follow the load-balancing method (Lin, 1963), in which the tendon profile is chosen so that "
     "the upward equivalent load of the draped prestress counteracts a selected share of the gravity load, leaving "
@@ -426,8 +428,8 @@ para(
     "cross-software check, independent of the scale-model test, six representative bays (X = 9.0 and 10.0 m at "
     "Y = 8.0, 9.0 and 10.0 m) were re-modelled in ADAPT Builder under three load cases (dead/live of 2/2, 2/3 and "
     "3/3 kN/m²) at fcu = 30 MPa: RAM Concept returned on average about 95% of the ADAPT-Builder prestressing-steel "
-    "quantity (individual bays ranging from 84% to 102%), confirming that the design outputs are not specific to a "
-    "single analysis package. The calibrated modelling procedure was then carried unchanged into the parametric "
+    "quantity (individual bays ranging from 84% to 102%) — a cross-software concordance for the tested subset "
+    "(six long-span bays at one concrete strength), not a general package-independence proof. The calibrated modelling procedure was then carried unchanged into the parametric "
     "study.")
 para(
     "The two checks benchmark different things, and the split is deliberate. The Hemakom comparison tests the "
@@ -510,7 +512,7 @@ para(
     "thicknesses were set from the span-to-depth guidance reviewed in Section 2 and are governed by the longer of the "
     "two spans, as listed in Table 2 (span/depth ≈ 43–45); every model was designed to satisfy the "
     "ECP 203-2020 serviceability limits (concrete and tendon stresses, and deflection) together with the "
-    "RAM Concept/ACI 318 strength checks, on the hybrid basis described in Section 2. The output recorded from each model is the required "
+    "ACI 318-based flexural ultimate-strength check (Section 2; per-model margins pending publication). The output recorded from each model is the required "
     "prestressing steel rate (kg/m²), defined throughout as the lowest rate for which the model passes all of these "
     "checks with the tendon profile and load-balancing practice of Section 2 — a design-iteration minimum under fixed "
     "layout rules, not a formal mathematical optimum.")
@@ -559,8 +561,8 @@ para(
     "and feed cost studies (the curves supply the PT-steel input only; concrete, passive reinforcement and other "
     "cost items are outside their scope) without building a finite-element model.")
 para(
-    "Intermediate cases are read by linear interpolation between adjacent curves, and the grid spacing is fine enough "
-    "for this to be reliable: in a leave-one-out check, every interior grid value was removed and re-predicted from "
+    "Intermediate cases are read by linear interpolation between adjacent curves; two holdout checks characterise "
+    "the interpolation error: in a leave-one-out check, every interior grid value was removed and re-predicted from "
     "its two axis neighbours — a deliberately conservative test, since it interpolates across twice the actual grid "
     "step. Re-predicting across the load axes recovered the held-out values with a median error of 0.9% (maximum "
     "5.8%), and across the concrete-strength axis with a median of 0.7% (maximum 3.5%). Across the span axes the "
@@ -590,7 +592,7 @@ t3 = [
     ("Loading", "gravity only (no seismic or wind effects)"),
     ("Tendon arrangement", "uniform in X, banded in Y"),
     ("Slab system", "flat plate, no drop panels or capitals; thickness per Table 2"),
-    ("Design basis", "ECP 203-2020 serviceability limits; RAM/ACI 318 strength checks (Section 2)"),
+    ("Design basis", "ECP 203-2020 serviceability limits; ACI 318 flexural check (§2, margins pending)"),
 ]
 tab3 = doc.add_table(rows=1, cols=2)
 tab3.style = "Light Grid Accent 1"
@@ -643,7 +645,8 @@ para(
     "orientation is consistently lower, so no single rule is universally optimal there. That average conceals a "
     "wide tail, however: individual pairs reach 27% even within this aspect-ratio range (6.0 m × 9.0 m at "
     "2.0/2.0 kN/m² and 40 MPa: 2.98 kg/m² banding the longer span versus 2.35 banding the shorter — the opposite "
-    "direction to the 6.0 m × 10.0 m behaviour below), so 'non-systematic' means the sign is unpredictable, not that "
+    "direction to the 6.0 m × 10.0 m behaviour below; indeed banding the shorter span is lower in 25 of the 27 "
+    "6.0 m × 9.0 m cases, by 7.7% on average), so 'non-systematic' means the sign is unpredictable, not that "
     "the difference is always negligible. At the most rectangular "
     "geometry studied, however, the effect is large and one-directional: in every 6.0 m × 10.0 m case (all nine load "
     "combinations and three strengths) banding the longer span gave the lower rate, by 24% on average and up to 33% "
@@ -748,15 +751,16 @@ para(
     "was reviewed using the generated graphs. With average spans of 9.0 m (X) and 7.0 m (Y), fcu = 40 MPa and "
     "DL = LL = 4.0 kN/m², the corresponding curve predicts a prestressing steel rate of 5.7 kg/m², against an actual "
     "designed rate of 4.9 kg/m² (the as-designed quantity excludes waste and protrusions). The curve estimate is "
-    "therefore about 16% on the conservative side — adequate for feasibility and cost studies, with the detailed "
-    "design recovering the margin. The full curve grid has additionally been implemented as an open-source "
+    "therefore about 16% on the conservative side in this single, illustrative example — one built project, not a "
+    "statistically representative check; the detailed "
+    "design recovered the margin. The full curve grid has additionally been implemented as an open-source "
     "software estimator with a command-line, Python and web interface (see the Appendix).")
 
 # ---------- 6. Conclusions ----------
 heading("6", "CONCLUSIONS")
 para(
     "A benchmarked parametric study of 675 two-way post-tensioned flat slab design cases — sized by the "
-    "ECP 203-2020 serviceability limits with RAM Concept/ACI 318 strength checks (Section 2) — was condensed "
+    "ECP 203-2020 serviceability limits with the ACI 318-based flexural strength check (Section 2) — was condensed "
     "into primary design aid curves for the prestressing steel rate. The main conclusions "
     "are:")
 for c in [
@@ -776,12 +780,13 @@ for c in [
     "Tendon orientation — banding the longer versus the shorter span — is a secondary, non-systematic effect across "
     "most of the grid (a few percent, with neither orientation consistently lower), and there it can be decided on "
     "deflection and constructability grounds. At the most rectangular 6.0 m × 10.0 m bays, however, banding the "
-    "longer span was consistently and substantially more economical (24% lower on average, up to 33%), so strongly "
-    "rectangular bays should be checked in both orientations.",
+    "longer span was consistently and substantially more economical (24% lower on average, up to 33%) — yet at "
+    "6.0 m × 9.0 m the direction reverses (banding the shorter span is lower in 25 of 27 cases, mean 7.7%, up to "
+    "26.8%). No universal banding preference exists; rectangular bays should be checked in both orientations.",
     "Re-expressed in the governing (longer) and shorter span, the whole grid is captured by a single screening "
     "equation (R² = 0.97, median error 2.6%) and an equivalent one-page design chart with load and strength "
-    "corrections (median error 1.6%); a leave-one-out check further verifies that interpolating between the tabulated "
-    "grid points is reliable (median error 1.5% overall, larger only near the curve minima). The curves, tables and "
+    "corrections (median error 1.6%); leave-one-out and two-axis holdout checks characterise the within-grid "
+    "interpolation error (median 1.5% overall, larger near the curve minima, direction-balanced). The curves, tables and "
     "software remain the authoritative values.",
     "The proposed curves enable rapid comparison of candidate spans and estimation of the prestressing steel "
     "quantity — the PT-steel input to feasibility-stage cost studies, not a whole-floor cost optimisation — without "
@@ -793,7 +798,7 @@ para(
     "The scope of the curves should be respected when applying them: they cover gravity loading only, a single "
     "tendon arrangement (uniform X / banded Y), regular column grids with spans of 6.0–10.0 m, superimposed dead and "
     "live loads of 2.0–4.0 kN/m² each and fcu of 30–40 MPa, all sized to the ECP 203-2020 serviceability limits "
-    "with ACI 318-based strength checks (Section 2), in a single analysis "
+    "with the ACI 318-based flexural strength check (Section 2), in a single analysis "
     "package; values outside "
     "these ranges require project-specific analysis, and the released estimator enforces this — outside the domain "
     "it returns no value unless its explicitly labelled, off-by-default research mode is selected (Appendix A). "
@@ -820,7 +825,7 @@ para("The complete 675-case parametric dataset (prestressing-steel-rate and slab
      "online tool. Three provenance notes for auditability: (1) the printed tables round to two decimals — 20 of the "
      "675 stored values carry more precision, all within 0.005 kg/m² of the printed figure; (2) one documented "
      "correction is applied and logged in the extraction script: the thesis's Table 5.5 prints 4.58 kg/m² at "
-     "X = 9.0 m, SDL = LL = 3.0 kN/m², Y = 6.0 m, fcu = 40 MPa — an impossible value exceeding its 35 MPa "
+     "X = 9.0 m, SDL = LL = 3.0 kN/m², Y = 6.0 m, fcu = 40 MPa — physically inconsistent for this workflow, exceeding its 35 MPa "
      "neighbour — for which the as-run value of 3.40 kg/m², confirmed by the first author against the source "
      "workbook (Sheet1), is used; and (3) that same working spreadsheet contains a small number of internally inconsistent "
      "thickness cells, so the published thesis tables were taken as the authoritative source throughout and the "

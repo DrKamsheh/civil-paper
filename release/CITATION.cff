@@ -18,7 +18,7 @@ license: MIT
 # the Zenodo deposit is minted (see PUBLISH.md).
 abstract: >-
   675-case parametric grid (RAM Concept; ECP 203-2020 serviceability limits with
-  ACI 318-based strength checks) of prestressing-steel rates for two-way
+  ACI 318-based flexural strength check) of prestressing-steel rates for two-way
   post-tensioned flat slabs, spans 6-10 m, superimposed dead/live loads
   2-4 kN/m2 each, fcu 30-40 MPa, with a dependency-free Python estimator and a
   self-contained web calculator. Derived from the M.Sc. thesis of H. M. Kotb

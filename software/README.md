@@ -76,7 +76,7 @@ estimates only — always verify by detailed design.
   thickness entries) and is NOT the source of `data.json`.
 - **Correction log (complete):** one documented override, applied in
   `extract_data.py` (`KNOWN_CORRECTIONS`): thesis Table 5.5 prints 4.58 kg/m² at
-  X=9 m, D3L3, Y=6 m, fcu=40 MPa — impossible (exceeds its 35 MPa neighbour
+  X=9 m, D3L3, Y=6 m, fcu=40 MPa — physically inconsistent (exceeds its 35 MPa neighbour
   3.77); the as-run value **3.40** was confirmed by the first author against the
   source workbook, Sheet1 (Jul 2026). The extraction script fails loudly if the source
   cell ever changes.
