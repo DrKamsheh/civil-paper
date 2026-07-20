@@ -542,7 +542,8 @@ function drawChart(p){
   const famExtrap=(p.x<6||p.x>10||p.dl<2||p.dl>4||p.fcu<30||p.fcu>40);
   if(famExtrap){
     g+=`<rect x="${M.l}" y="${M.t}" width="${pw.toFixed(1)}" height="${ph}" fill="${css('--s3')}" fill-opacity="0.10"/>`;
-    g+=`<text x="${(M.l+pw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">all curves extrapolated (research mode)</text>`;
+    const lbl=(YMAX>10)?'all curves extrapolated · deflection/punching not assessed':'all curves extrapolated (research mode)';
+    g+=`<text x="${(M.l+pw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">${lbl}</text>`;
   }
   if(YMAX>10){
     const x10=sx(10), xe=M.l+pw, bw=xe-x10;

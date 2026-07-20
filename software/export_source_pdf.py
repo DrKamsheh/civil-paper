@@ -28,6 +28,9 @@ FILES = [
     ("software/analysis_extras.py", os.path.join(HERE, "analysis_extras.py")),
     ("software/plot_curves.py", os.path.join(HERE, "plot_curves.py")),
     ("software/build_web.py", os.path.join(HERE, "build_web.py")),
+    # the generator itself is bundled AND fingerprinted, so editing its cover URL
+    # (or anything else) changes the fingerprint and trips the staleness guard
+    ("software/export_source_pdf.py", os.path.join(HERE, "export_source_pdf.py")),
     ("software/tests/test_ptaid.py", os.path.join(HERE, "tests", "test_ptaid.py")),
     ("docs/index.template.html  (web calculator source; docs/index.html is generated from this + data.json)",
      os.path.join(ROOT, "docs", "index.template.html")),

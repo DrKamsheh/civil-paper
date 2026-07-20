@@ -157,12 +157,12 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    does not reconcile — do not "round up").
    Tendon-orientation claim REFINED (Jul 2026, reviewer-prompted gap analysis): the effect is
    aspect-ratio-dependent, NOT one global number. Gaps 1–3 m (ratio ≤ 1.5): non-systematic
-   (band-long lower in 36%/53%/28% of cases), mean |diff| 2.7%, median ~0 — the old "minor,
+   (band-long lower in 36%/53%/28% of cases), mean |diff| 2.5%, median ~0 (percentages are (high−low)/high — the old,
    non-systematic" story holds THERE on average, BUT (added 15 Jul 2026, reviewer-caught) the tail
-   is wide: 6×9 D2L2/40 differs 27% (2.98 band-long vs 2.35 band-short — band-SHORT lower, i.e.
+   is wide: 6×9 D2L2/40 differs 21.1% (2.98 band-long vs 2.35 band-short — band-SHORT lower, i.e.
    opposite sign to the 6×10 anomaly). "Non-systematic" = sign unpredictable, NOT always small;
    paper §5.2 now says so explicitly. Gap 4 m (6×10 only, ratio 1.67): band-LONG lower in 27/27
-   cases, mean 24%, max 32.8% (5.16 vs 6.74 at D4L4/30) — large and one-directional, driven by
+   cases, mean 19.1%, max 24.7% (5.16 vs 6.74 at D4L4/30) — large and one-directional, driven by
    the X=10/Y=6 aspect-ratio anomaly (same kink as the curve dip and the max fcu step 0.51).
    Paper §5.2/conclusions now state both regimes; the blanket thesis claim (p115 "band long is
    lower" as a GENERAL rule) is still wrong (p55 credits band-short) — do NOT reinstate it

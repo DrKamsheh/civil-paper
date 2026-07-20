@@ -422,14 +422,15 @@ para(
     "distributed-tendon slab, whose tendon layout the finite-element model reproduces.")
 para(
     "The same geometry, materials, tendon layout and bonded reinforcement were reproduced in RAM Concept (Fig. 1) "
-    "with a fine quadrilateral mesh (Fig. 2), and the whiffletree loading was converted to equivalent point loads. "
+    "with a quadrilateral finite-element mesh (Fig. 2; mesh density among the design-basis items pending from the "
+    "authors), and the whiffletree loading was converted to equivalent point loads. "
     "Table 1 compares the measured and computed vertical deflections at the 21 instrumented locations: the ratio of "
     "measured to computed values ranged from 71.5% to 98.6% with an average of 84.7%. The model therefore "
     "overestimates the measured service deflections at every location — by 19% of the measured value on average "
     "(mean absolute error 0.015 in, root-mean-square error 0.018 in), and by up to 40% at the worst location — a "
     "consistent over-prediction on this benchmark specimen, erring on the safe side for deflection where it "
     "governs, at the cost of some economy there. As a further "
-    "cross-software check, independent of the scale-model test, six representative bays (X = 9.0 and 10.0 m at "
+    "cross-software check, separate from the scale-model test, six bays at the long-span corners (X = 9.0 and 10.0 m at "
     "Y = 8.0, 9.0 and 10.0 m) were re-modelled in ADAPT Builder under three load cases (dead/live of 2/2, 2/3 and "
     "3/3 kN/m²) at fcu = 30 MPa: RAM Concept returned on average about 95% of the ADAPT-Builder prestressing-steel "
     "quantity (individual bays ranging from 84% to 102%) — a cross-software concordance for the tested subset "
@@ -445,7 +446,7 @@ para(
     "cross-checked, via the same-modeller RAM-versus-ADAPT comparison, against an independent implementation of that "
     "manual-limits workflow. A conservative deflection prediction consequently does not, by itself, establish that "
     "the tabulated tendon quantities are conservative: the steel-rate outputs rest on the code-check workflow, and "
-    "their independent evidence is the cross-software comparison above and the designed-project check of Section 5.4. "
+    "their supporting evidence is the cross-software comparison above and the designed-project check of Section 5.4. "
     "The specimen also differs from the parametric workflow in tendon arrangement — distributed tendons balancing "
     "100% of the dead load, versus the uniform/banded layout balancing 60–80% here — which is acceptable for "
     "benchmarking the response prediction but a further reason the physical test cannot validate the steel "
@@ -522,7 +523,8 @@ para(
     "layout rules, not a formal mathematical optimum.")
 
 # Table 2 — slab thickness vs. governing (longer) span
-caption("TABLE 2. Slab thickness assigned to each governing (longer) span.")
+_cap2 = caption("TABLE 2. Slab thickness assigned to each governing (longer) span.")
+_cap2.paragraph_format.keep_with_next = True   # keep the caption with the table start
 t2 = [(6.0, 140, 42.9), (7.0, 160, 43.8), (8.0, 180, 44.4), (9.0, 200, 45.0), (10.0, 230, 43.5)]
 tab2 = doc.add_table(rows=1, cols=3)
 tab2.style = "Light Grid Accent 1"
@@ -532,6 +534,10 @@ for span, thk, sd in t2:
     cells_ = tab2.add_row().cells
     for c, v in zip(cells_, (f"{span:.1f}", str(thk), f"{sd:.1f}")):
         c.paragraphs[0].add_run(v)
+# this small table must not split across columns (caption/header were stranding)
+for _r in tab2.rows:
+    _trPr = _r._tr.get_or_add_trPr()
+    _cs = OxmlElement("w:cantSplit"); _cs.set(qn("w:val"), "true"); _trPr.append(_cs)
 COL_W2 = [1.20, 1.15, 1.05]
 tab2.autofit = False
 tblPr2 = tab2._tbl.tblPr
@@ -648,7 +654,8 @@ para(
     "deferred (Section 6). Because tendons were banded in the "
     "Y-direction throughout, a rectangular bay can be compared in its two orientations — banding the longer versus "
     "the shorter span — by transposing X and Y. Across most of the grid this choice is minor and non-systematic: for "
-    "span aspect ratios up to 1.5 the two orientations differ by 2.5% on average (median 1.5%), and neither "
+    "span aspect ratios up to 1.5 the two orientations differ by 2.5% on average (median 1.5%; all orientation "
+    "percentages here are (higher − lower) / higher, so they are independent of which orientation is entered), and neither "
     "orientation is consistently lower, so no single rule is universally optimal there. That average conceals a "
     "wide tail, however: individual pairs reach 21% even within this aspect-ratio range (6.0 m × 9.0 m at "
     "2.0/2.0 kN/m² and 40 MPa: 2.98 kg/m² banding the longer span versus 2.35 banding the shorter — the opposite "
@@ -670,7 +677,8 @@ para(
     "spans follow (1.87 and 1.56 kg/m² over 6.0–10.0 m), the dead and live components are individually "
     "interchangeable (1.33 and 1.34 kg/m²), and concrete strength trails far behind (0.39 kg/m² over 30–40 MPa).")
 figure(FIG("fig_5_22_banded_X9.png"), 3.1, "Fig. 7. Total banded prestressing steel (absolute mass, kg) in the "
-    "Y-direction, fcu = 40 MPa, X = 9.0 m, Y varied. This orientation comparison is shown as total mass rather than "
+    "Y-direction, fcu = 40 MPa, X = 9.0 m, Y varied. This shows one banded-Y quantity family (not a transposed-orientation "
+    "comparison), as total mass rather than "
     "the kg/m² rate of Figs 4–6 because it isolates the absolute steel used by the banded tendons alone; here 'D' "
     "denotes the superimposed dead load (SDL).")
 figure(FIG("fig_tornado.png"), 3.1, "Fig. 8. Whole-grid main effects: change in mean prestressing steel rate as each "
@@ -761,7 +769,7 @@ para(
     "designed rate of 4.9 kg/m² (the as-designed quantity excludes waste and protrusions). The curve estimate is "
     "therefore about 16% on the conservative side in this single, illustrative example — one designed project, not a "
     "statistically representative check; the detailed "
-    "design recovered the margin. The full curve grid has additionally been implemented as an open-source "
+    "design produced the lower as-built rate. The full curve grid has additionally been implemented as an open-source "
     "software estimator with a command-line, Python and web interface (see the Appendix).")
 
 # ---------- 6. Conclusions ----------
@@ -817,7 +825,7 @@ para(
     "Future work should extend the curves to additional tendon arrangements (distributed–distributed, banded–banded "
     "and mixed), lateral (seismic and wind) load effects, other analysis packages for cross-verification, and PT slabs "
     "with beams; new finite-element runs beyond 10.0 m would let the released estimator (Appendix A) extrapolate on "
-    "anchored rather than indicative values, and application to further built "
+    "anchored rather than indicative values, and application to further designed "
     "projects would allow correction factors to be calibrated. The openly released 675-case grid also offers a "
     "training dataset for multi-metric-validated surrogate models, responding to the documented shortage of shared "
     "datasets for machine-learning applications in structural design (Málaga-Chuquitaype, 2022).")

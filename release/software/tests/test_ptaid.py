@@ -126,6 +126,7 @@ def test_orientation_magnitude_and_class_are_transpose_invariant():
     # pairs (every geometry x load x fcu), asserting the class TOKEN (not just the
     # significant boolean) is invariant — so the immaterial/minor boundary is covered.
     n = 0
+    worst = 0.0
     for x in (6, 7, 8, 9, 10):
         for y in (6, 7, 8, 9, 10):
             if x >= y:
@@ -133,14 +134,27 @@ def test_orientation_magnitude_and_class_are_transpose_invariant():
             for dl in (2, 3, 4):
                 for ll in (2, 3, 4):
                     for f in (30, 35, 40):
+                        ra = estimate(x, y, dl, ll, f)["rate_kg_m2"]
                         a = estimate(x, y, dl, ll, f)["orientation"]
                         b = estimate(y, x, dl, ll, f)["orientation"]
-                        assert abs(abs(a["diff_pct"]) - abs(b["diff_pct"])) < 1e-9
+                        # PIN the formula: magnitude MUST equal (higher-lower)/higher
+                        # (guards against a coordinated regression to /lower that would
+                        # still be transpose-invariant and pass the class checks).
+                        rt = a["transpose_kg_m2"]           # rate of the transposed bay
+                        hi, lo = max(ra, rt), min(ra, rt)
+                        expected = (hi - lo) / hi * 100.0
+                        assert abs(abs(a["diff_pct"]) - round(expected, 1)) < 0.051
+                        # the two signed differences must be OPPOSITES (one bay's
+                        # transpose is higher, the other's is lower)
+                        assert abs(a["diff_pct"] + b["diff_pct"]) < 0.051
                         assert a["significant"] == b["significant"]
                         assert _orient_class(a["recommendation"]) == _orient_class(b["recommendation"])
                         assert 0.0 <= abs(a["diff_pct"]) <= 100.0
+                        worst = max(worst, abs(a["diff_pct"]))
                         n += 1
     assert n == 270
+    # pin the published maximum orientation difference (6x10 corner, 24.7%)
+    assert worst == pytest.approx(24.7, abs=0.1)
 
 
 def test_source_pdf_fingerprint_matches_current_source():
@@ -165,6 +179,10 @@ def test_source_pdf_fingerprint_matches_current_source():
     assert current in cover, (
         "ptaid-source.pdf is stale: its stamped fingerprint does not match the "
         "current source — regenerate with software/export_source_pdf.py")
+    # every full manifest digest (including data.json) must appear on the cover,
+    # so a change to ANY bundled file — including the generator — is caught
+    for name, digest in esp.file_manifest():
+        assert digest in cover, f"stale/missing manifest digest for {name}"
 
 
 # ---------------- extended (extrapolation) mode ----------------
