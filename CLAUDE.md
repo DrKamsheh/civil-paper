@@ -464,7 +464,7 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   leave-one-out interpolation check (loads 0.9%/5.8%, fcu 0.7%/3.5%, spans median 3.0%,
   p95 15%, worst 21% — conservative 2-step test); Fig 8 tornado = whole-grid ANOVA-style
   main-effect ranges (W 2.67 > X 1.87 > Y 1.56 > L 1.34 ≈ D 1.33 ≫ fcu 0.39 kg/m²);
-  §5.3 governing-span screening equation (Lmax/Lmin form, R² 0.968, median 2.6%, p95 12%,
+  §5.3 Lmax/Lmin screening equation (R² 0.968, median 2.6%, p95 12%,
   max 19.7% at the 6×10 corners — exactly where the orientation asymmetry is largest, see the
   refined orientation note above);
   Fig 9 design chart = exact D3L3/35 contours + corrections (+0.496+0.0195·Lmax per kN/m²,
