@@ -54,7 +54,7 @@ def numbered(code):
 
 
 def build_html():
-    head = short_hash()
+    head = source_fingerprint()
     sections = []
     for display, path in FILES:
         if not os.path.exists(path):
@@ -87,20 +87,31 @@ def build_html():
     (<code>estimate</code> / <code>estimate_extended</code>), its command-line interface,
     the data-extraction and figure-plotting provenance scripts, the automated test suite,
     and the self-contained web calculator. The 675-value data grid is elided where embedded;
-    it lives in <code>software/ptaid/data.json</code> and reproduces the thesis tables exactly.</p>
-    <p class="meta">Repository: github.com/Kamsheh96/civil-paper &nbsp;·&nbsp; commit {head}
+    it lives in <code>software/ptaid/data.json</code> and reproduces the published thesis tables
+    (with one documented correction and two-decimal rounding — see the paper's Data Availability
+    Statement).</p>
+    <p class="meta">Repository: github.com/Kamsheh96/civil-paper &nbsp;·&nbsp; source fingerprint {head}
     &nbsp;·&nbsp; feasibility estimates only — verify by detailed design.</p>
   </div>
   {''.join(sections)}
 </body></html>"""
 
 
-def short_hash():
-    try:
-        return subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
-                              capture_output=True, text=True).stdout.strip() or "n/a"
-    except Exception:
-        return "n/a"
+def source_fingerprint():
+    """A short SHA256 over the bundled source files themselves.
+
+    Deliberately NOT the git HEAD hash: a HEAD stamp is always one commit behind
+    once the regenerated PDF is committed (a self-reference paradox). A content
+    fingerprint identifies the exact source rendered and stays self-consistent
+    regardless of commit ordering.
+    """
+    import hashlib
+    h = hashlib.sha256()
+    for _, path in FILES:
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                h.update(f.read())
+    return "sha256:" + h.hexdigest()[:12]
 
 
 def main():

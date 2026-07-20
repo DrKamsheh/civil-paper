@@ -566,12 +566,14 @@ function drawChart(p){
     // series identity comes from the legend (above), so no right-edge labels here —
     // that keeps the full width for the plot on narrow screens
   });
-  // current query marker on nearest LL series
-  const cl=clamp(p.ll,2,4);
-  const near=SERIES.reduce((a,b)=>Math.abs(b.ll-cl)<Math.abs(a.ll-cl)?b:a);
+  // current query marker at the ACTUAL query (its rate matches the result tiles);
+  // at a noninteger or research-mode LL it floats between the plotted LL curves,
+  // so it is drawn in a neutral colour rather than implying it sits on a series
   const qy=clamp(p.y,6,YMAX);
-  const qv=estimate(p.x,qy,p.dl,near.ll,p.fcu).rate;
-  g+=`<circle cx="${sx(qy)}" cy="${sy(qv)}" r="6" fill="${css(near.var)}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
+  const onFamily=(p.ll===2||p.ll===3||p.ll===4);
+  const qv=estimate(p.x,qy,p.dl,p.ll,p.fcu).rate;
+  const qcol=onFamily?css(SERIES.find(s=>s.ll===p.ll).var):css('--ink-2');
+  g+=`<circle cx="${sx(qy)}" cy="${sy(qv)}" r="6" fill="${qcol}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
   // hover capture
   g+=`<line id="xhair" x1="0" y1="${M.t}" x2="0" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1" style="display:none"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -676,7 +678,7 @@ const READ=3600, HOLD=2600;   // pause to read a new caption / to absorb the res
 // Captions kept short and similar in length so the fixed-height box never overflows.
 const CAP={
   span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel; the rise flattens past about 8&nbsp;m.',
-  load:'<b>2 · Load lifts every curve.</b> Dead and live load count equally; only their <i>total</i> matters.',
+  load:'<b>2 · Load lifts every curve.</b> Dead and live load count nearly equally within this grid; the total dominates.',
   fcu :'<b>3 · Concrete strength barely helps.</b> 30 to 40&nbsp;MPa shifts the curves only slightly.',
   ext :'<b>4 · Research mode (opt-in).</b> By default, beyond the grid there is no number. Opting in shows an unvalidated dashed indication (12–35% model-disagreement band).',
   reset:'<b>↻ Looping back to the start…</b>',

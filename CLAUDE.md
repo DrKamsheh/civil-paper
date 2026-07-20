@@ -345,6 +345,26 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   instructions, exact ADAPT version + matched settings, mesh-convergence study, Hemakom RAM
   model + raw 21-location output + potentiometer mapping, Sadek ~12% matched-case arithmetic.
   ptaid-source.pdf regenerated from the updated sources.
+- **Peer-review round 9 (19 Jul 2026, near-ready round):** applied same day — conclusion now
+  reports the two interpolation checks SEPARATELY (one-axis LOO median 1.5% direction-balanced;
+  blocked two-axis holdout median 5.9%/p95 11.6%/max 12.8%/76% under — never merge them under
+  "1.5%"); Appendix A orientation advice de-blanketed ("band the cheaper orientation only where
+  it matters — favourable direction reverses"); §1 "limits that govern the steel" → "size the
+  steel"; Sadek "about half" → "part, cannot be apportioned precisely (different bay subsets)";
+  "one built project"/"built-project check" → "designed" everywhere (paper + release README, no
+  construction evidence); web demo "count equally; only their total matters" → "nearly equally
+  within this grid; the total dominates". CODE: ptaid extended-mode warnings no longer say
+  "clamped" (the old `.replace()` never matched the real warning text — extended results now say
+  "physics-scaled extrapolation applied"); web chart query-marker uses the ACTUAL query LL (was
+  snapping to nearest integer LL → marker disagreed with the result tiles) and is drawn neutral
+  when off-family; export_source_pdf.py stamps a SOURCE FINGERPRINT (sha256 of bundled files),
+  NOT git HEAD — a HEAD stamp is always one commit behind once the regenerated PDF is committed
+  (self-reference paradox the reviewer caught); its cover no longer claims the grid "reproduces
+  the thesis tables exactly" (now "with one documented correction and 2-dp rounding"). New test
+  `test_orientation_preference_reverses_between_bay_shapes` (29 tests now). PROCESS: all three
+  deliverables (docx, ptaid-source.pdf, hatem-request) re-sent from THIS one commit — the round-8
+  send spanned three commits, which the reviewer flagged; from now, regenerate + re-send every
+  deliverable from the round's final commit, no exceptions.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

@@ -90,6 +90,25 @@ def test_thickness_monotonic_with_y():
         assert ts == sorted(ts)
 
 
+def test_orientation_preference_reverses_between_bay_shapes():
+    # Regression guard for the round-8 finding: there is NO universal banding
+    # preference. At 6x10 m banding the longer span is cheaper; at 6x9 m the
+    # favourable direction reverses (banding the shorter span is cheaper).
+    # 6x10, D4L4, 30 MPa: band-long (Y=10) 5.16 vs band-short (Y=6) 6.74.
+    long_10 = estimate(6, 10, 4, 4, 30)["rate_kg_m2"]
+    short_10 = estimate(10, 6, 4, 4, 30)["rate_kg_m2"]
+    assert long_10 < short_10
+    # 6x9, D2L2, 40 MPa: band-short (Y=6) 2.35 vs band-long (Y=9) 2.98 — reversed.
+    long_9 = estimate(6, 9, 2, 2, 40)["rate_kg_m2"]
+    short_9 = estimate(9, 6, 2, 2, 40)["rate_kg_m2"]
+    assert short_9 < long_9
+    # the orientation insight must not hardcode a direction: it reports the
+    # transpose and grades by the actual difference, so the recommendations differ
+    o10 = estimate(10, 6, 4, 4, 30)["orientation"]
+    o9 = estimate(9, 6, 2, 2, 40)["orientation"]
+    assert o10["significant"] and o9["significant"]
+
+
 # ---------------- extended (extrapolation) mode ----------------
 from ptaid import estimate_extended  # noqa: E402
 

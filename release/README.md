@@ -26,7 +26,7 @@ Public release of the dataset and software accompanying:
   quoted in the paper (leave-one-out and blocked two-axis holdouts, main-effect
   ranges, screening-equation fit + grouped CV, signed-error tails, curve
   monotonicity). Statistics that rest on external evidence — the scale-model
-  deflections, the RAM/ADAPT cross-software runs, the built-project check — are
+  deflections, the RAM/ADAPT cross-software runs, the designed-project check — are
   quoted from the paper's sources and are not recomputable from this repository.
 - **`software/plot_curves.py`** — re-plots the paper's curve figures from the grid.
 - **`software/extract_data.py`** — provenance: documents the extraction rules

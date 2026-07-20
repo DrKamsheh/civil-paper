@@ -394,9 +394,17 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     span_max = max(x, y)
     thick = max(base["thickness_mm"], round(span_max / _SPAN_DEPTH * 1000.0, 0))
 
-    warnings = [w.replace("value clamped — estimate unreliable",
-                          "physics-scaled extrapolation applied")
-                for w in base["warnings"]]
+    # The base (clamped) warnings describe clamping, which does NOT happen in
+    # extended mode — here the out-of-grid axes are physics-scaled, not clamped.
+    # Rewrite each such warning so an extrapolated result never says "clamped".
+    warnings = []
+    for w in base["warnings"]:
+        if "clamped" in w and "outside studied range" in w:
+            name = w.split("=", 1)[0]
+            warnings.append(f"{name} is outside the studied grid — physics-scaled "
+                            "extrapolation applied (unvalidated, research use only)")
+        else:
+            warnings.append(w)
     if fcu > _F_GRID[-1] or fcu < _F_GRID[0]:
         warnings.append("fcu sensitivity is negligible in the studied grid; the "
                         "fcu effect is held at the nearest grid value")
