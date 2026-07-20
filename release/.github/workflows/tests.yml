@@ -23,17 +23,5 @@ jobs:
         run: python software/analysis_extras.py
       - name: Verify artifact checksums
         run: sha256sum -c SHA256SUMS
-      - name: Publication gate — private URL must be replaced (PUBLISH.md step 2)
-        run: |
-          if grep -rn "github.com/Kamsheh96/civil-paper" docs/ software/ README.md CITATION.cff; then
-            echo "::error::Private repository URL still present — complete PUBLISH.md step 2 (replace the link, rebuild the calculator, re-checksum) before publishing."
-            exit 1
-          fi
-          if grep -n "placeholder" CITATION.cff; then
-            echo "::error::CITATION.cff still carries placeholder metadata — set the real date-released and repository-code (PUBLISH.md step 2)."
-            exit 1
-          fi
-          if ! grep -q "^repository-code:" CITATION.cff; then
-            echo "::error::CITATION.cff has no repository-code — set it to the public repo URL (PUBLISH.md step 2)."
-            exit 1
-          fi
+      - name: Publication gate (route-aware — private URL, CITATION, checksums; PUBLISH.md step 2)
+        run: python verify_release.py

@@ -22,26 +22,34 @@ fresh extraction.
 1. **Reserve the DOI first.** Log in to zenodo.org → *New upload* → *Reserve DOI*.
    Zenodo's reserved-DOI flow is the clean one for manual deposits: you get the
    final DOI before publishing, so you can bake it in and avoid a v1.0.1 backfill.
-2. **HARD GATE — swap the private-repo link for the Zenodo record URL** (there is
+2. **HARD GATE — swap the private-repo link for the Zenodo landing page** (there is
    no public GitHub URL in this route). In `docs/index.template.html` AND
    `software/export_source_pdf.py`, replace `https://github.com/Kamsheh96/civil-paper`
    with the reserved Zenodo record URL (`https://doi.org/<reserved-DOI>`); in
-   `CITATION.cff` set `doi:`, `date-released`, and a `repository-code:` line
-   pointing at the same DOI (delete the placeholder comment). Then regenerate and
+   `CITATION.cff` set `doi: <reserved-DOI>` AND `url: <Zenodo record URL>` and
+   the real `date-released` (delete the placeholder comment). Do **not** set
+   `repository-code` to the DOI — that CFF field means a source-code repository
+   URL; a Zenodo-only deposit uses `doi:` + `url:` instead. Then regenerate and
    re-checksum:
    ```bash
    python3 software/build_web.py
    python3 software/export_source_pdf.py
    sha256sum software/ptaid/data.json docs/index.html > SHA256SUMS
    ```
-   The release CI publication gate greps for the private URL and for "placeholder"
-   in CITATION — run `python -m pytest` + `sha256sum -c SHA256SUMS` locally to
-   confirm green before zipping (the same gate that guards Route A guards this).
-3. **Rebuild the zip** from the cleaned directory and verify it standalone:
+   Then run the **local release gate** (a manual zip deposit fires no CI, so run
+   it by hand — it enforces the same private-URL / CITATION / checksum checks the
+   CI gate does, and is route-aware):
+   ```bash
+   python3 verify_release.py        # must print "RELEASE GATE PASSED"
+   PYTHONPATH="$PWD/software" python -m pytest software/tests -q
+   ```
+3. **Rebuild the zip flat** (contents at the archive root, matching the verify
+   command) and verify it standalone:
    ```bash
    cd release && zip -r ../ptaid-v1.0.0.zip . -x '*/__pycache__/*' '*/.pytest_cache/*'
-   # in a fresh temp dir:
-   unzip ptaid-v1.0.0.zip -d /tmp/verify && cd /tmp/verify
+   # in a fresh temp dir — flat extraction, no wrapper folder:
+   rm -rf /tmp/verify && unzip -q ../ptaid-v1.0.0.zip -d /tmp/verify && cd /tmp/verify
+   python3 verify_release.py
    sha256sum -c SHA256SUMS && PYTHONPATH="$PWD/software" python -m pytest software/tests -q
    ```
 4. **Upload and publish** the zip to the reserved Zenodo record; set the authors,

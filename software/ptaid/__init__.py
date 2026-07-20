@@ -10,6 +10,10 @@ Y; spans 6.0–10.0 m in both directions; superimposed dead and live loads
 2.0–4.0 kN/m² each; concrete cube strength fcu 30–40 MPa; regular column grids.
 Feasibility-stage estimates only — not a substitute for project-specific design.
 """
+# Keep annotations lazy so the PEP 604 `X | None` syntax used below does not
+# require Python 3.10 at runtime — the advertised >=3.9 floor stays honest.
+from __future__ import annotations
+
 import json
 import os
 from bisect import bisect_right

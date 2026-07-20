@@ -120,9 +120,15 @@ argued from the code text.
 
 ## 8. Archival items (quick)
 
-- OK to mint a Zenodo DOI for the clean public release repo? (See
-  release/PUBLISH.md — enable the repo in Zenodo BEFORE creating the GitHub
-  release; the whole sequence is ~15 minutes.)
+- Release route decision (needed before we can mint a DOI). Two options in
+  release/PUBLISH.md — please pick one:
+    - **Route A** — create a public GitHub repo from the clean release package,
+      then let Zenodo archive a tagged release (needs the repo made public).
+    - **Route B (keeps the working repo private)** — deposit only the release
+      zip to Zenodo via a reserved DOI; the code becomes openly citable from the
+      DOI landing page while the private repo (thesis PDF, /codes) stays private.
+  Either way the whole sequence is ~15 minutes; if in doubt, Route B is the
+  lowest-exposure path.
 - The `/codes` folder holds copyrighted ECP PDFs in the (private) working repo —
   they are excluded from the public release package; confirm they should also be
   purged from the private repo, or kept private-only.

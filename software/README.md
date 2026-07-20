@@ -39,10 +39,15 @@ print(r["rate_kg_m2"], r["thickness_mm"])
 
 Run from this directory (or put `software/` on `PYTHONPATH`).
 
-## Validation
+## Verification
+
+The tests check the estimator against the **bundled `data.json`** — they verify
+implementation fidelity (the interpolator returns the grid it was given), not an
+independent re-derivation from the thesis. Thesis fidelity of `data.json` itself
+is documented in `extract_data.py` (with the one `KNOWN_CORRECTIONS` override).
 
 `python3 -m pytest tests/` — checks include:
-- all 675 grid points reproduce the thesis tables,
+- all 675 grid points reproduce the bundled `data.json`,
 - the thesis Appendix A worked example (hospital, X=9 m, Y=7 m, fcu=40, DL=LL=4)
   returns 5.71 kg/m² (thesis curve read: ~5.7; actual detailed design: 4.9 —
   the curve estimate was ~16% above the as-designed rate in that one example),

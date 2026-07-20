@@ -76,7 +76,8 @@ def build_html():
     manifest_rows = "\n".join(
         f'<tr><td>{html.escape(name)}</td><td class="h">{digest}</td></tr>'
         for name, digest in manifest)
-    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
+    return f"""<!doctype html><html><head><meta charset="utf-8">
+  <title>ptaid — Source-Code Listing</title><style>
   @page {{ size: A4; margin: 16mm 12mm; }}
   body {{ font-family: -apple-system,"Segoe UI",sans-serif; color:#111; }}
   .cover {{ page-break-after: always; padding-top: 40mm; }}

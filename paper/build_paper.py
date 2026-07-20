@@ -38,10 +38,14 @@ def para(text="", size=10, bold=False, italic=False, align=None, style=None, spa
     return p
 
 def heading(num, text):
-    return para(f"{num}. {text}" if num else text, size=10, bold=True, space_after=6)
+    p = para(f"{num}. {text}" if num else text, size=10, bold=True, space_after=6)
+    p.paragraph_format.keep_with_next = True   # never orphan a heading at a column bottom
+    return p
 
 def subheading(num, text):
-    return para(f"{num} {text}", size=10, italic=True, space_after=4)
+    p = para(f"{num} {text}", size=10, italic=True, space_after=4)
+    p.paragraph_format.keep_with_next = True   # keep the subheading with its first paragraph
+    return p
 
 def caption(text):
     p = para(text, size=8, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8)
@@ -117,7 +121,33 @@ def _link_el(part, rPr, text, url=None, anchor=None, underline=False, color="115
     t = OxmlElement("w:t"); t.set(qn("xml:space"), "preserve"); t.text = text
     r.append(t); hl.append(r); return hl
 
-_URL_RE = re.compile(r"https?://[^\s)]+")
+_URL_RE = re.compile(r"https?://[^\s]+")
+
+def _trim_url(url):
+    """Trim trailing prose punctuation from a matched URL without truncating it.
+
+    Naively excluding ')' from the URL breaks DOIs that legitimately contain
+    parentheses, e.g. https://doi.org/10.1061/(ASCE)0733-9445(1985)111:9(1899)
+    (the Burns & Hemakom 1985 DOI): it would clip to '.../10.1061/(ASCE'. Instead
+    grab everything non-space, then strip trailing sentence punctuation, and drop
+    a trailing ')' only when the URL's parentheses are UNBALANCED — that ')' is
+    prose ("(see https://x.org)"), whereas a balanced DOI keeps its closing ')'.
+    """
+    while url and url[-1] in ".,;:!?":
+        url = url[:-1]
+    while url.endswith(")") and url.count(")") > url.count("("):
+        url = url[:-1]
+        while url and url[-1] in ".,;:!?":
+            url = url[:-1]
+    return url
+
+
+def _selftest_urls():
+    # runs on every build; guards the DOI-parenthesis regression above
+    assert _trim_url("https://doi.org/10.1061/(ASCE)0733-9445(1985)111:9(1899)") \
+        == "https://doi.org/10.1061/(ASCE)0733-9445(1985)111:9(1899)"
+    assert _trim_url("https://example.org/foo).") == "https://example.org/foo"
+    assert _trim_url("https://doi.org/10.1/abc,") == "https://doi.org/10.1/abc"
 _XREF_RE = re.compile(
     r"(Sections?|Figures?|Figs?\.?|Tables?|Appendix)\s+"
     r"((?:B?\d+(?:\.\d+)?|[AB])(?:\s*(?:,|&|and|–|-|to)\s*(?:B?\d+(?:\.\d+)?|[AB]))*)")
@@ -135,7 +165,7 @@ def _xref_anchor(kw, num):
 def _link_spans(text, bookmarks, own_anchor, urls_only):
     spans = []  # [start, end, is_url, payload]
     for m in _URL_RE.finditer(text):
-        url = m.group(0).rstrip(".,);")
+        url = _trim_url(m.group(0))
         spans.append([m.start(), m.start() + len(url), True, url])
     if not urls_only:
         for m in _XREF_RE.finditer(text):        # cross-references (single or enumerated)
@@ -458,7 +488,8 @@ figure(FIG("fig_3_7_model_plan.png"), 3.3, "Fig. 1. Plan geometry of the verific
 figure(FIG("fig_3_11_meshing.png"), 3.3, "Fig. 2. Finite-element floor meshing of the verification model in RAM Concept.")
 
 # Table 1 — verification deflections (native table)
-caption("TABLE 1. Measured (Hemakom, 1975) vs. computed vertical deflections (in) at the 70 psf service-level load stage.")
+_cap1 = caption("TABLE 1. Measured (Hemakom, 1975) vs. computed vertical deflections (in) at the 70 psf service-level load stage.")
+_cap1.paragraph_format.keep_with_next = True   # keep the caption with the table start
 t14 = [
     (5,0.057,0.064,0.007,89.06),(6,0.076,0.078,0.002,97.44),(7,0.115,0.121,0.006,95.04),
     (8,0.090,0.120,0.030,75.00),(9,0.102,0.123,0.021,82.93),(10,0.093,0.130,0.037,71.54),
@@ -767,9 +798,8 @@ para(
     "was reviewed using the generated graphs. With average spans of 9.0 m (X) and 7.0 m (Y), fcu = 40 MPa and "
     "DL = LL = 4.0 kN/m², the corresponding curve predicts a prestressing steel rate of 5.7 kg/m², against an actual "
     "designed rate of 4.9 kg/m² (the as-designed quantity excludes waste and protrusions). The curve estimate is "
-    "therefore about 16% on the conservative side in this single, illustrative example — one designed project, not a "
-    "statistically representative check; the detailed "
-    "design produced the lower as-built rate. The full curve grid has additionally been implemented as an open-source "
+    "therefore about 16% higher than the as-designed rate in this single, illustrative example — one designed project, "
+    "not a statistically representative check. The full curve grid has additionally been implemented as an open-source "
     "software estimator with a command-line, Python and web interface (see the Appendix).")
 
 # ---------- 6. Conclusions ----------
@@ -976,6 +1006,7 @@ for i, xs in enumerate(["6", "7", "8", "9", "10"], start=1):
                 for r in p.runs: r.font.size = Pt(8)
     # (no trailing empty paragraph — it pushed a near-empty final page)
 
+_selftest_urls()
 bookmarks = add_bookmarks_and_links(doc)
 
 out = os.path.join(HERE, "CivilEng-PT-slab-design-aids-draft-v2-IEEE.docx")

@@ -14,8 +14,11 @@ authors:
 version: 1.0.0
 date-released: "2026-07-19"  # placeholder - set the ACTUAL publication date at PUBLISH.md step 6
 license: MIT
-# repository-code and doi: fill in after the public repository is created and
-# the Zenodo deposit is minted (see PUBLISH.md).
+# Identify the release (see PUBLISH.md, and verify_release.py enforces it):
+#   Route A (public repo):  add `repository-code: <public GitHub URL>` (+ optional doi).
+#   Route B (Zenodo only):  add `doi: <Zenodo DOI>` AND `url: <Zenodo record URL>`.
+# repository-code MUST be a source-code repository URL per the CFF 1.2 schema —
+# do NOT set it to a DOI.
 abstract: >-
   675-case parametric grid (RAM Concept; ECP 203-2020 serviceability limits with
   ACI 318-based flexural strength check) of prestressing-steel rates for two-way
