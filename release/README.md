@@ -42,7 +42,7 @@ Public release of the dataset and software accompanying:
 pip install ./software          # installs the dependency-free `ptaid` package
 ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40
 
-python -m pytest software/tests/    # 29 tests (needs pytest; node for the parity test)
+python -m pytest software/tests/    # 31 tests (needs pytest; node for the parity test)
 ```
 
 ## Provenance & corrections (complete log)

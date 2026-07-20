@@ -308,6 +308,29 @@ def signed_errors():
     report("Chart + corrections", ch_pairs)
 
 
+def longer_span_nonmonotonic():
+    """Section 5.2/5.3: the rate is NOT monotonic in the longer span.
+
+    Counts adjacent comparisons where one direction stays STRICTLY the longer at
+    both ends and lengthening it LOWERS the rate (paper's 85 of 324 claim).
+    """
+    print("\n=== 11. Longer-span non-monotonicity (rate falls as the longer span grows) ===")
+    ylong = xlong = ytot = xtot = 0
+    for dl in LOADS:
+        for ll in LOADS:
+            for f in FCUS:
+                for x in SPANS:
+                    for y in SPANS:
+                        if y + 1 in SPANS and y > x:          # Y strictly longer both ends
+                            ytot += 1
+                            ylong += rate(x, dl, ll, y + 1, f) < rate(x, dl, ll, y, f)
+                        if x + 1 in SPANS and x > y:          # X strictly longer both ends
+                            xtot += 1
+                            xlong += rate(x + 1, dl, ll, y, f) < rate(x, dl, ll, y, f)
+    print(f"  Y-long decreasing {ylong}/{ytot}  X-long decreasing {xlong}/{xtot}  "
+          f"total {ylong + xlong}/{ytot + xtot}")
+
+
 def curve_monotonicity():
     """Non-monotonic rate-Y-span curve count (Section 5.3 '130 of the 135')."""
     print("\n=== 7. Rate-Y-span curve monotonicity ===")
@@ -343,6 +366,7 @@ if __name__ == "__main__":
     orientation_by_gap()
     fcu_steps()
     curve_monotonicity()
+    longer_span_nonmonotonic()
     signed_errors()
     multiaxis_holdout()
     equation_cv()

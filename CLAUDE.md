@@ -442,6 +442,25 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   after 8 m"); ptaid warning dropped "before service stresses" (unknown hierarchy). RELEASE:
   PUBLISH step 2 now also swaps the private URL in export_source_pdf.py + regenerates the PDF; the
   release CI URL gate already greps software/ so it enforces this. 30 tests. Deliverables from one commit.
+- **Peer-review round 14 (19 Jul 2026, tail-consistency round):** applied same day — one old-
+  denominator number missed in round 13 corrected (§5.2 aspect≤1.5 "2.7%"→"2.5%"; median 1.5% was
+  right); §2 "released grid establishes only the flexural check" → "the STUDY reports only this
+  flexural check; the released grid contains rates/thicknesses not utilizations, so it does not
+  document margins nor establish punching/one-way-shear adequacy"; Sadek remainder now "may reflect
+  modeller assumptions AND/OR the unisolated edition effect" (was silently excluding the edition
+  effect). CODE: ptaid+web "~30%" orientation warning → "~25%" (true max 24.7%); _EQ comment
+  "Governing-span"→"Lmax/Lmin"; _DEFLECTION comment de-mechanised ("proxy models a service-stress
+  balance", not "governing limit state is service tensile stress"). WEB CHART: famExtrap now judged
+  from the SERIES' shared axes (X, DL, fcu) — NOT query LL (its curves plot at in-grid LL 2/3/4;
+  query LL only annotates the title/marker) — and out-of-grid families are drawn fully DASHED (help
+  says dashed=extrapolated; fixed-axis extrapolated curves were solid). TESTS (31): transpose-
+  invariance expanded to all **270** non-square pairs + asserts the immaterial/minor/significant
+  CLASS token (not just the significant bool); JS/Python parity now also compares the orientation %;
+  new `test_source_pdf_fingerprint_matches_current_source` (fitz reads the PDF cover, asserts its
+  stamped fingerprint == current source_fingerprint() — catches a stale PDF with an old URL). REPRO:
+  `analysis_extras.py longer_span_nonmonotonic` reproduces the 85/324 claim. Hatem 4b: if RAM added
+  passive/punching steel, request amount/type/location/detailing + affected-row mapping. release
+  README 29→31. Deliverables from one commit.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

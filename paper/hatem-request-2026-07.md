@@ -85,7 +85,9 @@ To make the strength-adequacy and service claims fully auditable, for each model
   plus the governing location / design strip / load combination;
 - whether RAM introduced any case-varying passive reinforcement or punching
   shear reinforcement (i.e. is the steel rate purely PT, or does it co-vary with
-  added passive/shear steel in some cases?).
+  added passive/shear steel in some cases?). If it did, its amount, type,
+  location/detailing and the mapping to the affected dataset rows — so a reader
+  can tell whether a given kg/m² value is PT-only or bundles other steel.
 
 ## 5. Hemakom dissertation checks (from round 2, still open)
 

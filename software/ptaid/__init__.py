@@ -298,10 +298,9 @@ _EXT_SPAN = (4.0, 13.0)     # m
 _EXT_LOAD = (0.0, 7.0)      # kN/m2
 _EXT_FCU = (20.0, 60.0)     # MPa
 
-# Beyond this span the governing limit state may shift from service tensile
-# stress (which the proxy models) to deflection and punching shear — modes this
-# tool does not assess — so the load-balancing estimate can understate the true
-# demand. Flagged, not barred.
+# The load-balancing proxy models a service-stress balance. Beyond this span
+# deflection and punching shear — which this tool does not assess — may dominate,
+# so the estimate can understate the true demand. Flagged, not barred.
 _DEFLECTION_SPAN_M = 10.0   # the studied span range; beyond it deflection/punching are not assessed
 
 # Engineering constants used to continue the grid's trends when extrapolating.
@@ -312,7 +311,7 @@ _COVER_MM = 60.0         # tendon cover / drape offset from the soffit (mm)
 _CONC_UNIT_WT = 25.0     # reinforced-concrete unit weight (kN/m3)
 
 
-# Governing-span screening equation (paper Section 5.3), fitted to all 675 cases
+# Lmax/Lmin screening equation (paper Section 5.3), fitted to all 675 cases
 # (R^2 = 0.968). Structurally distinct from the load-balancing proxy (though fitted
 # to the same grid) — a polynomial trend in
 # the longer/shorter span rather than a moment-balance argument — so the two
@@ -429,14 +428,14 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     # Orientation blind spot: both the load-balancing proxy (x^2+y^2) and the
     # Lmax/Lmin screening equation are orientation-symmetric, so out here the estimate
     # is the same either way you band the tendons. Inside the grid the two
-    # orientations can differ by up to ~30% at the most rectangular bays (Section
+    # orientations can differ by up to ~25% at the most rectangular bays (Section
     # 5.2), so flag this for strongly rectangular extrapolations.
     span_min = min(x, y)
     if span_min > 0 and span_max / span_min >= 1.4:
         warnings.append(
             f"strongly rectangular bay (aspect ratio {span_max / span_min:.1f}): the "
             "extrapolation is orientation-symmetric and does not capture which "
-            "direction to band — inside the grid that choice reaches ~30% at the "
+            "direction to band — inside the grid that choice reaches ~25% at the "
             "extreme and the favourable direction reverses between bay shapes, so "
             "evaluate both orientations — no universal preference exists")
 

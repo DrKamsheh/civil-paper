@@ -114,20 +114,57 @@ def test_orientation_preference_reverses_between_bay_shapes():
     assert o_6x10["recommendation"] != o_6x9["recommendation"]
 
 
+def _orient_class(note):
+    # the immaterial / minor / significant token, independent of the direction word
+    return note.split()[0] if note else ""
+
+
 def test_orientation_magnitude_and_class_are_transpose_invariant():
-    # The reported percentage and the immaterial/minor/significant class must not
+    # The reported percentage AND the immaterial/minor/significant class must not
     # depend on which orientation of the same bay was entered (round-13 fix:
-    # magnitude is (high-low)/high, not divided by the as-entered rate).
+    # magnitude is (high-low)/high). Checked over ALL 270 non-square physical bay
+    # pairs (every geometry x load x fcu), asserting the class TOKEN (not just the
+    # significant boolean) is invariant — so the immaterial/minor boundary is covered.
+    n = 0
     for x in (6, 7, 8, 9, 10):
         for y in (6, 7, 8, 9, 10):
             if x >= y:
                 continue
-            a = estimate(x, y, 2, 2, 40)["orientation"]
-            b = estimate(y, x, 2, 2, 40)["orientation"]
-            assert abs(abs(a["diff_pct"]) - abs(b["diff_pct"])) < 1e-9
-            assert a["significant"] == b["significant"]
-            # the invariant magnitude never exceeds 100% and matches (high-low)/high
-            assert 0.0 <= abs(a["diff_pct"]) <= 100.0
+            for dl in (2, 3, 4):
+                for ll in (2, 3, 4):
+                    for f in (30, 35, 40):
+                        a = estimate(x, y, dl, ll, f)["orientation"]
+                        b = estimate(y, x, dl, ll, f)["orientation"]
+                        assert abs(abs(a["diff_pct"]) - abs(b["diff_pct"])) < 1e-9
+                        assert a["significant"] == b["significant"]
+                        assert _orient_class(a["recommendation"]) == _orient_class(b["recommendation"])
+                        assert 0.0 <= abs(a["diff_pct"]) <= 100.0
+                        n += 1
+    assert n == 270
+
+
+def test_source_pdf_fingerprint_matches_current_source():
+    # Guards against shipping a stale source PDF (e.g. someone edits the generator
+    # or a bundled file but forgets to regenerate the PDF, leaving an out-of-date
+    # cover — the round-14 reviewer's concern). The PDF cover stamps the source
+    # fingerprint; it must equal the fingerprint of the current bundled sources.
+    fitz = pytest.importorskip("fitz")
+    import importlib.util
+    here = os.path.dirname(__file__)
+    pdf = os.path.join(here, "..", "ptaid-source.pdf")
+    gen = os.path.join(here, "..", "export_source_pdf.py")
+    if not (os.path.exists(pdf) and os.path.exists(gen)):
+        pytest.skip("source PDF or generator not present")
+    spec = importlib.util.spec_from_file_location("esp", gen)
+    esp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(esp)
+    current = esp.source_fingerprint()          # sha256:xxxxxxxxxxxx
+    doc = fitz.open(pdf)
+    cover = doc[0].get_text()
+    doc.close()
+    assert current in cover, (
+        "ptaid-source.pdf is stale: its stamped fingerprint does not match the "
+        "current source — regenerate with software/export_source_pdf.py")
 
 
 # ---------------- extended (extrapolation) mode ----------------
@@ -221,7 +258,8 @@ def test_js_python_numeric_parity():
         "console.log(JSON.stringify(PTS.map(([x,y,dl,ll,f])=>{const p=[x,y,dl,ll,f];"
         "const b=interpBand(p);return {rate:estimate(x,y,dl,ll,f).rate, band:b.total,"
         "sy:slope(p,1,0.5), load:0.5*(slope(p,2,0.5)+slope(p,3,0.5)), fcu:slope(p,4,2.5)*5,"
-        "transpose:rateAt([y,x,dl,ll,f]), eq:screeningEq(x,y,dl,ll,f)};})));")
+        "transpose:rateAt([y,x,dl,ll,f]), eq:screeningEq(x,y,dl,ll,f),"
+        "orientDiff:orientation(p,estimate(x,y,dl,ll,f).rate).diff};})));")
     out = subprocess.run([node, "-e", driver], capture_output=True, text=True, check=True)
     js = json.loads(out.stdout)
 
@@ -237,6 +275,11 @@ def test_js_python_numeric_parity():
         assert j["fcu"] == pytest.approx(_slope(p, 4, 2.5) * 5, abs=1e-6)
         assert j["transpose"] == pytest.approx(_rate_at([y, x, dl, ll, f]), abs=1e-6)
         assert j["eq"] == pytest.approx(_screening_eq(*p), abs=1e-6)
+        # orientation percentage must also match JS<->Python (transpose-invariant
+        # magnitude); Python rounds diff_pct to 1 dp, so allow that tolerance
+        py_diff = estimate_extended(*p).get("orientation", {}).get("diff_pct")
+        if py_diff is not None:
+            assert j["orientDiff"] == pytest.approx(py_diff, abs=0.06)
 
 
 # ---------------- new derived-insight features ----------------

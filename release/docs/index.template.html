@@ -331,7 +331,7 @@ function estimate(x,y,dl,ll,f){
     if(f>40||f<30)warns.push('f_cu is held at the nearest grid value (its effect is negligible).');
     if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Beyond the studied ${DEFLECTION_SPAN} m span range, deflection and punching shear (not assessed) may govern and this can understate the steel — indicative only.`);
     const mn=Math.min(x,y);
-    if(mn>0 && Math.max(x,y)/mn>=1.4)warns.push(`Strongly rectangular bay (aspect ${(Math.max(x,y)/mn).toFixed(1)}): this extrapolation is orientation-symmetric and cannot tell you which direction to band — inside the grid that choice reaches ~30%. The favourable direction reverses between bay shapes (band-short wins at 6×9, band-long at 6×10) — check both orientations; no universal preference exists.`);
+    if(mn>0 && Math.max(x,y)/mn>=1.4)warns.push(`Strongly rectangular bay (aspect ${(Math.max(x,y)/mn).toFixed(1)}): this extrapolation is orientation-symmetric and cannot tell you which direction to band — inside the grid that choice reaches ~25%. The favourable direction reverses between bay shapes (band-short wins at 6×9, band-long at 6×10) — check both orientations; no universal preference exists.`);
   }
   return {rate,t,panel:rate*x*y,warns,extrapolated};
 }
@@ -536,7 +536,10 @@ function drawChart(p){
   // whole-family extrapolation: if a NON-Y axis (X, DL, LL or fcu) is out of the
   // grid, every plotted curve is extrapolated — tint the entire plot area, not
   // just the Y>10 strip, so extrapolated curves never look solid/in-range.
-  const famExtrap=(p.x<6||p.x>10||p.dl<2||p.dl>4||p.ll<2||p.ll>4||p.fcu<30||p.fcu>40);
+  // family extrapolation is judged from the values the SERIES actually use (X, DL,
+  // fcu shared by all three curves) — NOT the query LL, whose curves plot at the
+  // in-grid LL=2/3/4 (query LL affects only the query marker), and NOT Y (swept).
+  const famExtrap=(p.x<6||p.x>10||p.dl<2||p.dl>4||p.fcu<30||p.fcu>40);
   if(famExtrap){
     g+=`<rect x="${M.l}" y="${M.t}" width="${pw.toFixed(1)}" height="${ph}" fill="${css('--s3')}" fill-opacity="0.10"/>`;
     g+=`<text x="${(M.l+pw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">all curves extrapolated (research mode)</text>`;
@@ -560,10 +563,16 @@ function drawChart(p){
   // series
   data.forEach(s=>{
     const c=css(s.var);
-    const solid=s.pts.filter(q=>q[0]<=10.0001), dash=s.pts.filter(q=>q[0]>=9.9999);
     const path=pts=>pts.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join('');
-    g+=`<path d="${path(solid)}" fill="none" stroke="${c}" stroke-width="2"/>`;
-    if(dash.length>1)g+=`<path d="${path(dash)}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    if(famExtrap){
+      // a shared axis (X, DL or fcu) is out of grid: the WHOLE curve is
+      // extrapolated, so draw it entirely dashed (help text says dashed = extrapolated)
+      g+=`<path d="${path(s.pts)}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    } else {
+      const solid=s.pts.filter(q=>q[0]<=10.0001), dash=s.pts.filter(q=>q[0]>=9.9999);
+      g+=`<path d="${path(solid)}" fill="none" stroke="${c}" stroke-width="2"/>`;
+      if(dash.length>1)g+=`<path d="${path(dash)}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    }
     YG.forEach(y=>{
       const v=s.pts.find(q=>q[0]===y)[1];
       g+=`<circle cx="${sx(y)}" cy="${sy(v)}" r="3" fill="${c}"/>`;
