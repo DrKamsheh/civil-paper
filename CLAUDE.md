@@ -32,7 +32,7 @@ See `conferences-summer-2026.md`.
   helpers are mirrored in `docs/index.template.html` between the `PARITY-CORE-START/END` markers;
   keep them in sync — the automated `test_js_python_numeric_parity` runs that JS block in node and
   asserts it matches Python to the decimal, so any one-sided change to the proxy/equation/constants
-  fails CI. The chart shades the extrapolation region (>10 m) and marks the ~11 m deflection line.
+  fails CI. The chart shades the extrapolation region (>10 m), labelled "deflection/punching not assessed".
 - `docs/index.html` — self-contained web calculator (same data/algorithm as ptaid, embedded);
   deployed by `.github/workflows/pages.yml` to GitHub Pages on push to main.
   **GENERATED — do not hand-edit.** Edit `docs/index.template.html` (markup/JS) or
