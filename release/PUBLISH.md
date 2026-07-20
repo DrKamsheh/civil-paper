@@ -3,6 +3,65 @@
 This directory is a complete, self-contained public release: no thesis PDF, no
 copyrighted code PDFs, no working-draft material, no private history.
 
+There are two ways to publish it. **Route A** makes a public GitHub repository
+and lets Zenodo archive a tagged release automatically. **Route B** keeps the
+GitHub repository **private** and publishes only a zip archive to Zenodo — the
+code becomes citable and openly downloadable from the DOI landing page while the
+repo (with its thesis PDF and copyrighted `/codes`) stays private. If the plan
+is to keep the repo private, use Route B.
+
+---
+
+## Route B — manual Zenodo zip deposit (repo stays private)  ← recommended when keeping the repo private
+
+The archive `ptaid-v1.0.0.zip` is built from this directory
+(`cd release && zip -r ../ptaid-v1.0.0.zip . -x '*/__pycache__/*' '*/.pytest_cache/*'`)
+and is self-contained: `sha256sum -c SHA256SUMS` and the test suite pass from a
+fresh extraction.
+
+1. **Reserve the DOI first.** Log in to zenodo.org → *New upload* → *Reserve DOI*.
+   Zenodo's reserved-DOI flow is the clean one for manual deposits: you get the
+   final DOI before publishing, so you can bake it in and avoid a v1.0.1 backfill.
+2. **HARD GATE — swap the private-repo link for the Zenodo record URL** (there is
+   no public GitHub URL in this route). In `docs/index.template.html` AND
+   `software/export_source_pdf.py`, replace `https://github.com/Kamsheh96/civil-paper`
+   with the reserved Zenodo record URL (`https://doi.org/<reserved-DOI>`); in
+   `CITATION.cff` set `doi:`, `date-released`, and a `repository-code:` line
+   pointing at the same DOI (delete the placeholder comment). Then regenerate and
+   re-checksum:
+   ```bash
+   python3 software/build_web.py
+   python3 software/export_source_pdf.py
+   sha256sum software/ptaid/data.json docs/index.html > SHA256SUMS
+   ```
+   The release CI publication gate greps for the private URL and for "placeholder"
+   in CITATION — run `python -m pytest` + `sha256sum -c SHA256SUMS` locally to
+   confirm green before zipping (the same gate that guards Route A guards this).
+3. **Rebuild the zip** from the cleaned directory and verify it standalone:
+   ```bash
+   cd release && zip -r ../ptaid-v1.0.0.zip . -x '*/__pycache__/*' '*/.pytest_cache/*'
+   # in a fresh temp dir:
+   unzip ptaid-v1.0.0.zip -d /tmp/verify && cd /tmp/verify
+   sha256sum -c SHA256SUMS && PYTHONPATH="$PWD/software" python -m pytest software/tests -q
+   ```
+4. **Upload and publish** the zip to the reserved Zenodo record; set the authors,
+   title, `Software` type, MIT license, and version `1.0.0`. Publishing mints the
+   DOI you reserved.
+5. **Update the paper** (private `civil-paper` repo): point the Data Availability
+   Statement + Appendix A in `paper/build_paper.py` at the Zenodo DOI (not a GitHub
+   URL), rebuild, commit.
+6. GitHub Pages: the calculator can keep serving from the existing private-repo
+   Pages deployment (Pages can be public even while the repo is private), or be
+   hosted anywhere convenient — update the paper QR/link accordingly.
+
+Note: Route B publishes the *code archive* openly on Zenodo; only the GitHub
+*repository* stays private. The Data Availability Statement is satisfied by the
+Zenodo DOI, so it can honestly say "openly available" once the deposit is live.
+
+---
+
+## Route A — public GitHub repository + Zenodo GitHub integration
+
 1. **Create the public repository** (suggested name: `pt-slab-design-aids` or
    `ptaid`) under the appropriate account. Do NOT fork or push the private
    `civil-paper` history — start empty.
