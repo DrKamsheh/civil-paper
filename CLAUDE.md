@@ -24,7 +24,7 @@ See `conferences-summer-2026.md`.
   guarantee, per round-4 review), a local sensitivity readout (the Fig 8
   tornado at the query point), an orientation/transpose comparison — regime-graded
   (immaterial/minor/significant→band the lower-rate orientation) per the §5.2 aspect-ratio finding — and —
-  when extrapolating — a second estimate from the §5.3 governing-span equation whose agreement
+  when extrapolating — a second estimate from the §5.3 Lmax/Lmin screening equation whose agreement
   with the load-balancing proxy sizes the band (divergence is flagged). Because BOTH the proxy
   (x²+y²) and the equation (Lmax/Lmin) are orientation-symmetric, extended mode also warns that a
   strongly rectangular (aspect ≥ 1.4) extrapolation can't resolve which direction to band.
@@ -421,6 +421,27 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   release/software so it tests the release package, not the root-installed one. test_large_span
   updated to the 10 m threshold. Trailing empty para removed (blank-page attempt; verifies in
   Word). 29 tests. Deliverables re-sent from one commit.
+- **Peer-review round 13 (19 Jul 2026):** applied same day — reviewer's orientation-% and
+  classification-flip claims verified EXACT. Orientation magnitude was (high−low)/**low** (or the
+  as-entered rate), so BOTH the % and the immaterial/minor/significant class depended on which
+  orientation was typed — 5 pairs flipped class on transpose. FIXED to transpose-invariant
+  (high−low)/**high** in ptaid `_orientation`, the web `orientation()`, and `analysis_extras`
+  orientation_by_gap; new `test_orientation_magnitude_and_class_are_transpose_invariant` (30 tests).
+  Corrected numbers everywhere: 6×10 band-long lower 19% avg / 25% max (was 24/33); 6×9 band-short
+  lower 7.4% avg / 21.1% max (was 7.7/26.8). ECP sentence had a logic error ("zero effect cannot
+  be excluded" → the tables "appear unchanged; net edition effect on the rate not isolated,
+  unknown pending matched-case calculations"); Hatem §7 upgraded to request the matched-case calc.
+  §2 now explicitly states the grid establishes ONLY the flexural check — punching/one-way shear
+  not established, project-specific. Conclusion LOO split: all-axis pooled 1.5% vs span-only
+  median 3.0%/p95 14.7%/max 21.0%. "governing (longer) span"/"governing-span equation" →
+  "Lmax/Lmin screening equation" EVERYWHERE (paper, ptaid, CLI, web, README, analysis). "reproduces
+  all values exactly"/"without change" → "matches all printed entries to two-decimal precision".
+  Table 3 header "Valid domain" → "Applicability domain". WEB: chart now tints the WHOLE plot when
+  a non-Y axis is extrapolated (was only Y>10 — out-of-range X/load/fcu left curves looking solid);
+  how-to "~11 m marker" text removed; demo caption 1 observation-first (rise-and-fall, not "flatten
+  after 8 m"); ptaid warning dropped "before service stresses" (unknown hierarchy). RELEASE:
+  PUBLISH step 2 now also swaps the private URL in export_source_pdf.py + regenerates the PDF; the
+  release CI URL gate already greps software/ so it enforces this. 30 tests. Deliverables from one commit.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

@@ -22,7 +22,7 @@ Each query also returns four **derived insights** (see paper §5.1–5.3):
   and a graded recommendation (immaterial / minor / significant — band the lower-rate
   orientation; no direction is universally better, per paper §5.2);
 - in `estimate_extended`, `equation_kg_m2` — a second, structurally distinct estimate from
-  the governing-span regression (different functional form, fitted to the same grid); the
+  the Lmax/Lmin screening regression (different functional form, fitted to the same grid); the
   proxy/equation spread is reported as a model-disagreement band, not a confidence interval.
 
 ## Use

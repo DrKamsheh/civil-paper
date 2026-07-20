@@ -310,12 +310,11 @@ para(
     "complementary rather than a repeat: it targets the shorter and mid-range 6.0–10.0 m bays common in Egyptian "
     "residential and commercial floors, resolves dead and live load on a full 3 × 3 factorial (nine load cases, "
     "2.0–4.0 kN/m² each), recalibrates to the current ECP 203-2020 in RAM Concept, and releases the resulting "
-    "675-case grid through an open estimator. Our comparison demonstrated no material code-edition effect between "
-    "the earlier work and this one — the ECP 203 prestressed service-stress limits that size the steel quantity are, "
-    "on our reading of the 2017 and 2020 editions, unchanged, and neither analysis package applies the code's "
-    "deflection formula directly — though a zero edition effect on the final rate cannot be excluded without "
-    "matched-case calculations; the differences we could attribute point to analysis software and modelling "
-    "assumptions rather than the code edition. In the overlapping 8.0–10.0 m span band the two studies' rates differ by roughly 12%, "
+    "675-case grid through an open estimator. The ECP 203 prestressed service-stress tables that size the steel "
+    "quantity appear unchanged between the 2017 and 2020 editions, and neither analysis package applies the code's "
+    "deflection formula directly; the net edition effect on the final steel rate was not isolated and remains "
+    "unknown pending matched-case calculations, and the differences we could attribute point to analysis software "
+    "and modelling assumptions. In the overlapping 8.0–10.0 m span band the two studies' rates differ by roughly 12%, "
     "the present RAM-based rates being the lower; part of this is consistent with the RAM-versus-ADAPT software "
     "offset reported in Section 3, though the two comparisons are on different bay subsets so the split cannot be "
     "apportioned precisely; the remainder plausibly reflects modeller-level assumptions (balanced-load "
@@ -397,6 +396,8 @@ para(
     "the ECP 203-2020 service checks; the per-model ultimate-strength utilization margins "
     "were not exported for the released dataset, and publishing them — particularly at the long-span, high-load "
     "corners — is the principal outstanding evidence item for the strength-adequacy statement above. "
+    "The released grid establishes only this flexural check; it does not establish punching-shear or one-way-shear "
+    "adequacy for any bay, and those checks remain necessary in project-specific design. "
     "Tendon "
     "design parameters follow the load-balancing method (Lin, 1963), in which the tendon profile is chosen so that "
     "the upward equivalent load of the draped prestress counteracts a selected share of the gravity load, leaving "
@@ -598,7 +599,7 @@ t3 = [
 ]
 tab3 = doc.add_table(rows=1, cols=2)
 tab3.style = "Light Grid Accent 1"
-for c, txt in zip(tab3.rows[0].cells, ["Parameter", "Valid domain"]):
+for c, txt in zip(tab3.rows[0].cells, ["Parameter", "Applicability domain"]):
     c.paragraphs[0].add_run(txt).bold = True
 for k, v in t3:
     cells_ = tab3.add_row().cells
@@ -648,13 +649,13 @@ para(
     "the shorter span — by transposing X and Y. Across most of the grid this choice is minor and non-systematic: for "
     "span aspect ratios up to 1.5 the two orientations differ by 2.7% on average (median 1.5%), and neither "
     "orientation is consistently lower, so no single rule is universally optimal there. That average conceals a "
-    "wide tail, however: individual pairs reach 27% even within this aspect-ratio range (6.0 m × 9.0 m at "
+    "wide tail, however: individual pairs reach 21% even within this aspect-ratio range (6.0 m × 9.0 m at "
     "2.0/2.0 kN/m² and 40 MPa: 2.98 kg/m² banding the longer span versus 2.35 banding the shorter — the opposite "
     "direction to the 6.0 m × 10.0 m behaviour below; indeed banding the shorter span is lower in 25 of the 27 "
-    "6.0 m × 9.0 m cases, by 7.7% on average), so 'non-systematic' means the sign is unpredictable, not that "
+    "6.0 m × 9.0 m cases, by 7.4% on average), so 'non-systematic' means the sign is unpredictable, not that "
     "the difference is always negligible. At the most rectangular "
     "geometry studied, however, the effect is large and one-directional: in every 6.0 m × 10.0 m case (all nine load "
-    "combinations and three strengths) banding the longer span gave the lower rate, by 24% on average and up to 33% "
+    "combinations and three strengths) banding the longer span gave the lower rate, by 19% on average and up to 25% "
     "(5.16 versus 6.74 kg/m² at 4.0/4.0 kN/m² and 30 MPa). This is the orientation counterpart of the X = 10.0 m "
     "curve anomaly of Section 5.3 — the short-banded orientation places the bay at the elevated Y = 6.0 m end of the "
     "X = 10.0 m family — so strongly rectangular bays should be checked in both orientations (the accompanying "
@@ -787,13 +788,15 @@ for c in [
     "Tendon orientation — banding the longer versus the shorter span — is a secondary, non-systematic effect across "
     "most of the grid (a few percent, with neither orientation consistently lower), and there it can be decided on "
     "deflection and constructability grounds. At the most rectangular 6.0 m × 10.0 m bays, however, banding the "
-    "longer span consistently gave a substantially lower PT steel rate (24% lower on average, up to 33%) — yet at "
-    "6.0 m × 9.0 m the direction reverses (banding the shorter span is lower in 25 of 27 cases, mean 7.7%, up to "
-    "26.8%). No universal banding preference exists; rectangular bays should be checked in both orientations.",
-    "Re-expressed in the governing (longer) and shorter span, the whole grid is captured by a single screening "
+    "longer span consistently gave a substantially lower PT steel rate (19% lower on average, up to 25%; percentages "
+    "are (higher − lower) / higher) — yet at "
+    "6.0 m × 9.0 m the direction reverses (banding the shorter span is lower in 25 of 27 cases, mean 7.4%, up to "
+    "21.1%). No universal banding preference exists; rectangular bays should be checked in both orientations.",
+    "Re-expressed in the longer (Lmax) and shorter (Lmin) span, the whole grid is captured by a single screening "
     "equation (R² = 0.97, median error 2.6%) and an equivalent one-page design chart with load and strength "
     "corrections (median error 1.6%); the within-grid interpolation error is characterised by a one-axis "
-    "leave-one-out check (median 1.5%, direction-balanced) and a stricter blocked two-axis holdout "
+    "leave-one-out check (all-axis pooled median 1.5%, direction-balanced; span-only median 3.0%, 95% within "
+    "14.7%, worst 21.0%) and a stricter blocked two-axis holdout "
     "(median 5.9%, 95% within 11.6%, worst 12.8%, mostly under-predicting). The curves, tables and "
     "software remain the authoritative values.",
     "The proposed curves enable rapid comparison of candidate spans and estimation of the prestressing steel "
@@ -867,10 +870,11 @@ para(
     "12–35% — an indicator, not a confidence interval), and it is presented as an indication for future validation — "
     "anchoring finite-element runs beyond 10 m are planned — never as a design value. "
     "Beyond the studied 10 m span range the research mode additionally warns that deflection and punching shear are not "
-    "assessed and may govern the design before service stresses, so the load-balancing estimate may understate the demand; far outside the "
+    "assessed and may govern the design, so the load-balancing estimate may understate the demand; far outside the "
     "hard limits the tool declines to estimate entirely — mirroring the range-validity caution attached to "
     "simulation-trained surrogates (Ors et al., 2024) and the code-constraint guarding recommended for data-driven "
-    "quantity estimators (Fei et al., 2024). The implementation reproduces all 675 tabulated values exactly "
+    "quantity estimators (Fei et al., 2024). The implementation matches all 675 printed table entries to their "
+    "displayed two-decimal precision "
     "and returns 5.71 kg/m² for the worked example of Section 5.4, matching the manual curve reading. "
     "Alongside the rate, each query returns four derived quantities that make the estimate self-explaining: a local "
     "interpolation-sensitivity band computed from the curvature of the surrounding grid values (zero at a grid node, "
@@ -881,7 +885,7 @@ para(
     "swapping the spans is exactly the choice of which direction to band — graded by the actual difference into an "
     "immaterial, minor or significant recommendation to band the lower-rate orientation only where it "
     "matters — the favourable direction is not fixed and reverses between bay shapes (Section 5.2); and, when extrapolating, a second, structurally distinct "
-    "estimate from the governing-span equation of Section 5.3 (distinct in functional form, though fitted to the "
+    "estimate from the Lmax/Lmin screening equation of Section 5.3 (distinct in functional form, though fitted to the "
     "same grid), whose agreement with the load-balancing "
     "proxy sets the reported band and whose divergence is flagged. Because both that equation and the load-balancing "
     "proxy are orientation-symmetric, the tool additionally warns that a strongly rectangular extrapolated bay cannot "
@@ -922,7 +926,8 @@ para(
     "example 2/3 and 3/2) show identical entries — as they do throughout the X = 8.0 and 9.0 m tables and, to the "
     "tabulated precision, the X = 10.0 m table (five underlying values there differ by at most 0.1%) — this is the "
     "near-symmetric load response of Section 5.2 (the rate responds to the total superimposed load), not a "
-    "repeated row. These values are reproduced without change by the accompanying software and web calculator.")
+    "repeated row. The accompanying software and web calculator reproduce every printed entry to the displayed "
+    "two-decimal precision.")
 
 YS = ["6", "7", "8", "9", "10"]
 CASES = ["D2L2", "D2L3", "D2L4", "D3L2", "D3L3", "D3L4", "D4L2", "D4L3", "D4L4"]

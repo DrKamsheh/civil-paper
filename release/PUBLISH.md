@@ -9,11 +9,13 @@ copyrighted code PDFs, no working-draft material, no private history.
 2. **HARD GATE — remove the private-repo link before pushing.** The web
    calculator's About modal ("code & paper") still points at the private
    `civil-paper` repository, because the public URL did not exist when this
-   package was built. In `docs/index.template.html`, replace
-   `https://github.com/Kamsheh96/civil-paper` with the new public URL, then
-   regenerate and re-checksum:
+   package was built. Replace `https://github.com/Kamsheh96/civil-paper` with
+   the new public URL in BOTH `docs/index.template.html` AND
+   `software/export_source_pdf.py` (its cover carries the same link), then
+   regenerate the calculator and the source PDF, and re-checksum:
    ```bash
    python3 software/build_web.py
+   python3 software/export_source_pdf.py    # if you distribute the source PDF
    sha256sum software/ptaid/data.json docs/index.html > SHA256SUMS
    ```
    In the same pass, set the real metadata in `CITATION.cff`: today's date in

@@ -4,7 +4,7 @@
 Prints, from ptaid/data.json alone:
   1. Leave-one-out interpolation errors per axis (Section 5.1 paragraph).
   2. Whole-grid main-effect ranges (Fig. 8 tornado values).
-  3. The governing-span screening equation, its coefficients and residual
+  3. The Lmax/Lmin screening equation, its coefficients and residual
      statistics (Section 5.3).
   4. The design-chart accuracy: reference-case contours (Fig. 9) plus the
      regression-derived load/fcu corrections, evaluated against all 675 cases.
@@ -88,7 +88,7 @@ def main_effects():
 
 # ------------------------------------------- 3. screening equation (S 5.3) --
 def equation():
-    print("\n=== 3. Governing-span screening equation (Section 5.3) ===")
+    print("\n=== 3. Lmax/Lmin screening equation (Section 5.3) ===")
     A = np.array([(x, y, dl + ll, f, q) for x, y, dl, ll, f, q in cells()], dtype=float)
     X, Y, W, F, Q = A[:, 0], A[:, 1], A[:, 2], A[:, 3], A[:, 4]
     Lx, Ln = np.maximum(X, Y), np.minimum(X, Y)
@@ -137,13 +137,13 @@ def orientation_by_gap():
                     for f in FCUS:
                         bl = rate(a, dl, ll, b, f)   # band the longer span
                         bs = rate(b, dl, ll, a, f)   # band the shorter span
-                        diffs.append(abs(bs - bl) / min(bs, bl) * 100)
+                        diffs.append(abs(bs - bl) / max(bs, bl) * 100)
                         longwins += bl < bs
                         n += 1
         print(f"  gap {gap} m: n={n:3}  band-long lower {longwins}/{n}  "
               f"mean|diff|={st.mean(diffs):.1f}%  max={max(diffs):.1f}%")
     sub = [abs(rate(b, dl, ll, a, f) - rate(a, dl, ll, b, f))
-           / min(rate(b, dl, ll, a, f), rate(a, dl, ll, b, f)) * 100
+           / max(rate(b, dl, ll, a, f), rate(a, dl, ll, b, f)) * 100
            for a in SPANS for b in SPANS if a < b and b - a <= 3
            for dl in LOADS for ll in LOADS for f in FCUS]
     print(f"  gaps 1-3 pooled: mean={st.mean(sub):.1f}%  median={st.median(sub):.1f}%")

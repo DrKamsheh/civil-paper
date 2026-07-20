@@ -103,16 +103,18 @@ paper cites and compares it. The only open question for you: **the relationship
 to the 2018 "…Slabs BEHAVIOR…" item** (ResearchGate 328809237) — earlier
 version of the same work, or a separate companion paper?
 
-## 7. ECP edition cross-check (round-11, low priority)
+## 7. ECP edition matched-case calculation
 
-§2/§1 state that the governing ECP 203 prestressed service-stress limits are
-unchanged between the 2017 and 2020 editions and that neither RAM nor ADAPT
-applies the ECP deflection formula directly (the comparison lives in
-`paper/ecp-edition-comparison.md`). The manuscript now attributes this to "our
-comparison of the editions." A one-line confirmation from you — that the 2017
-and 2020 prestressed service-stress tables you worked from are indeed identical,
-and that ECP deflection was applied as a manual limit not a solver formula —
-would let us state it without the hedge.
+§2/§1 now state only that the prestressed service-stress TABLES appear unchanged
+between the 2017 and 2020 editions and that the net edition effect on the final
+steel rate is unknown pending matched-case calculations (the code comparison
+lives in `paper/ecp-edition-comparison.md`). To move from "unknown" to a
+quantified statement we need: (a) confirmation that the 2017 and 2020 prestressed
+service-stress tables you worked from are identical and that ECP deflection was
+applied as a manual limit, not a solver formula; and (b) at least one MATCHED-CASE
+calculation — the same bay sized under the 2017 vs 2020 provisions — so the net
+edition effect on the reported kg/m² rate can actually be measured, not just
+argued from the code text.
 
 ## 8. Archival items (quick)
 

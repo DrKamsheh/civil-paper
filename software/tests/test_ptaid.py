@@ -114,6 +114,22 @@ def test_orientation_preference_reverses_between_bay_shapes():
     assert o_6x10["recommendation"] != o_6x9["recommendation"]
 
 
+def test_orientation_magnitude_and_class_are_transpose_invariant():
+    # The reported percentage and the immaterial/minor/significant class must not
+    # depend on which orientation of the same bay was entered (round-13 fix:
+    # magnitude is (high-low)/high, not divided by the as-entered rate).
+    for x in (6, 7, 8, 9, 10):
+        for y in (6, 7, 8, 9, 10):
+            if x >= y:
+                continue
+            a = estimate(x, y, 2, 2, 40)["orientation"]
+            b = estimate(y, x, 2, 2, 40)["orientation"]
+            assert abs(abs(a["diff_pct"]) - abs(b["diff_pct"])) < 1e-9
+            assert a["significant"] == b["significant"]
+            # the invariant magnitude never exceeds 100% and matches (high-low)/high
+            assert 0.0 <= abs(a["diff_pct"]) <= 100.0
+
+
 # ---------------- extended (extrapolation) mode ----------------
 from ptaid import estimate_extended  # noqa: E402
 

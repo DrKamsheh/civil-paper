@@ -48,7 +48,7 @@ def main():
     if r.get("mode") == "extrapolated":
         print(f"Mode                    : EXTRAPOLATED, RESEARCH USE ONLY — {r['uncertainty']}")
         print(f"Second estimate (eqn)   : {r['equation_kg_m2']:.2f} kg/m2 "
-              "(governing-span regression)")
+              "(Lmax/Lmin screening regression)")
     for w in r["warnings"]:
         print(f"WARNING: {w}")
     print("Note: feasibility estimate per ECP 203-2020 parametric grid "

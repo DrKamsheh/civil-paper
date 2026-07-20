@@ -150,9 +150,15 @@ def _orientation(point: list[float], rate: float) -> dict:
     """
     x, y, dead, live, fcu = point
     other = _rate_at((y, x, dead, live, fcu))
-    diff = (other - rate) / rate * 100.0 if rate else 0.0
+    # Transpose-invariant magnitude: percent the lower orientation sits BELOW the
+    # higher, (high-low)/high. Using the lower rate as denominator (or the
+    # as-entered rate) made both the percentage and its immaterial/minor/
+    # significant class depend on which orientation was typed in (round-13 fix).
+    hi = max(rate, other)
+    lo = min(rate, other)
+    d = (hi - lo) / hi * 100.0 if hi else 0.0
+    diff = d if other >= rate else -d    # sign only: + transpose higher, - lower
     aspect = max(x, y) / min(x, y) if min(x, y) else 1.0
-    d = abs(diff)
     lower_entered = rate <= other
     # the banded (Y) span in the lower orientation: y as entered, x transposed
     banded_longer = (y if lower_entered else x) >= max(x, y) - 1e-9
@@ -321,7 +327,7 @@ _EQ = {
 
 
 def _screening_eq(x: float, y: float, dead: float, live: float, fcu: float) -> float:
-    """Steel rate from the governing-span regression (kg/m²); see paper Eq. in §5.3."""
+    """Steel rate from the Lmax/Lmin screening regression (kg/m²); see paper Eq. in §5.3."""
     lmax, lmin, w, e = max(x, y), min(x, y), dead + live, _EQ
     return (e["const"] + e["Lmax"] * lmax + e["Lmax2"] * lmax ** 2
             + e["Lmin"] * lmin + e["Lmin2"] * lmin ** 2 + e["LmaxLmin"] * lmax * lmin
@@ -416,12 +422,12 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     if span_max > _DEFLECTION_SPAN_M:
         warnings.append(
             f"span {span_max:g} m is beyond the studied {_DEFLECTION_SPAN_M:g} m range: deflection and "
-            "punching shear are not assessed and may govern before service stresses at this scale, "
+            "punching shear are not assessed and may govern at this scale, "
             "so this load-balancing estimate may understate the required steel — "
             "treat as strongly indicative and confirm by detailed analysis")
 
     # Orientation blind spot: both the load-balancing proxy (x^2+y^2) and the
-    # governing-span equation are orientation-symmetric, so out here the estimate
+    # Lmax/Lmin screening equation are orientation-symmetric, so out here the estimate
     # is the same either way you band the tendons. Inside the grid the two
     # orientations can differ by up to ~30% at the most rectangular bays (Section
     # 5.2), so flag this for strongly rectangular extrapolations.
@@ -434,8 +440,8 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
             "extreme and the favourable direction reverses between bay shapes, so "
             "evaluate both orientations — no universal preference exists")
 
-    # Ensemble check: a second, structurally distinct estimate from the governing-span
-    # equation. When the two methods agree the reported model-disagreement band
+    # Ensemble check: a second, structurally distinct estimate from the Lmax/Lmin
+    # screening equation. When the two methods agree the reported model-disagreement band
     # is smaller; when they diverge, the spread itself becomes the band (12-35%).
     eq = _screening_eq(x, y, dead, live, fcu)
     spread = abs(rate - eq)
@@ -444,7 +450,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     if rel > 0.15:
         warnings.append(
             f"the two estimators (structurally distinct, both grid-derived) disagree by about {rel * 100:.0f}% "
-            f"(load-balancing proxy {rate:.2f} vs governing-span equation {eq:.2f} kg/m²); "
+            f"(load-balancing proxy {rate:.2f} vs Lmax/Lmin screening equation {eq:.2f} kg/m²); "
             "the spread is reported as the uncertainty — confirm by project-specific analysis")
     return {
         "rate_kg_m2": round(rate, 3),
@@ -458,7 +464,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
         "uncertainty_pct": round(unc_pct * 100.0, 1),
         "uncertainty": (f"UNVALIDATED screening extrapolation (research use only) — "
                         f"expect roughly ±{unc_pct * 100:.0f}% (from agreement of the "
-                        "load-balancing proxy and the governing-span equation); bias "
+                        "load-balancing proxy and the Lmax/Lmin screening equation); bias "
                         "direction unvalidated outside the grid, and beyond the studied 10 m span range "
                         "deflection/punching may govern and this may understate"),
         "warnings": warnings,

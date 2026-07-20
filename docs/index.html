@@ -170,7 +170,7 @@
         this applicability domain the calculator returns <b>no value</b> — the study's applicability box
         requires project-specific analysis there. An optional <b>research mode</b> (off by default)
         exposes an <b>unvalidated</b> physics-scaled screening extrapolation (spans to 13 m, loads to
-        7 kN/m², shown dashed and cross-checked against a structurally distinct governing-span equation fitted to the same grid); it is
+        7 kN/m², shown dashed and cross-checked against a structurally distinct Lmax/Lmin screening equation fitted to the same grid); it is
         an indication for research, never a design value.
         The rates come from models sized by the ECP 203-2020 allowable-stress and deflection
         checks; the source study reports the ACI-based flexural strength checks satisfied without added
@@ -215,9 +215,8 @@
         <p><b>Out of range?</b> Beyond the studied grid (spans 6–10 m, loads 2–4 kN/m²,
         f<sub>cu</sub> 30–40 MPa) the calculator shows no number — those bays need project-specific
         analysis. Ticking <b>Research mode</b> opts into an <b>unvalidated</b> screening extrapolation
-        (dashed; the chart shades that region and marks the ~11 m span where deflection and punching
-        shear typically start to govern). Research indication only — never use it as a design
-        value.</p>
+        (dashed; the chart shades that region and labels it "deflection/punching not assessed").
+        Research indication only — never use it as a design value.</p>
       </div>
     </div>
   </div>
@@ -363,10 +362,13 @@ function sensitivity(pt){
   return {sy:slope(pt,1,0.5), load:0.5*(slope(pt,2,0.5)+slope(pt,3,0.5)), fcu:slope(pt,4,2.5)*5};
 }
 function orientation(pt,rate){
+  // transpose-invariant magnitude (high-low)/high, signed by direction (mirrors ptaid _orientation)
   const other=rateAt([pt[1],pt[0],pt[2],pt[3],pt[4]]);
-  return {other, diff: rate? (other-rate)/rate*100 : 0};
+  const hi=Math.max(rate,other), lo=Math.min(rate,other);
+  const mag=hi? (hi-lo)/hi*100 : 0;
+  return {other, diff: other>=rate? mag : -mag};
 }
-// Governing-span screening equation (paper §5.3, R²=0.968) — a structurally
+// Lmax/Lmin screening equation (paper §5.3, R²=0.968) — a structurally
 // distinct second estimate (same grid) used out-of-grid to size the model-disagreement band.
 const EQ={c:-6.7534,Lmax:0.5376,Lmax2:0.0882,Lmin:1.0564,Lmin2:0.1677,LmaxLmin:-0.3028,w:0.4959,wLmax:0.0195,fcu:-0.0387};
 function screeningEq(x,y,dl,ll,f){
@@ -478,9 +480,9 @@ function update(){
     warns.unshift('RESEARCH MODE — unvalidated screening extrapolation; an indication for research, never a design value.');
     const eq=screeningEq(p.x,p.y,p.dl,p.ll,p.fcu);
     const rel=r.rate?Math.abs(r.rate-eq)/r.rate:0, unc=Math.min(0.35,Math.max(0.12,rel));
-    if(rel>0.15) warns.push(`The two estimators (structurally distinct, both grid-derived) disagree by about ${Math.round(rel*100)}% (load-balancing proxy ${r.rate.toFixed(2)} vs governing-span equation ${eq.toFixed(2)} kg/m²) — the spread is a model-disagreement band, not a confidence interval; confirm by analysis.`);
+    if(rel>0.15) warns.push(`The two estimators (structurally distinct, both grid-derived) disagree by about ${Math.round(rel*100)}% (load-balancing proxy ${r.rate.toFixed(2)} vs Lmax/Lmin screening equation ${eq.toFixed(2)} kg/m²) — the spread is a model-disagreement band, not a confidence interval; confirm by analysis.`);
     bandTxt=' · ±'+Math.round(unc*100)+'%';
-    ins=`<span>Second estimate (governing-span equation): <b>${eq.toFixed(2)}</b> kg/m² · <span class="ins-lo">research use only</span></span>`;
+    ins=`<span>Second estimate (Lmax/Lmin screening equation): <b>${eq.toFixed(2)}</b> kg/m² · <span class="ins-lo">research use only</span></span>`;
   }
   $('rateunit').innerHTML='kg/m²'+bandTxt;
   $('insights').innerHTML=ins;
@@ -531,10 +533,18 @@ function drawChart(p){
   // 10 m grid edge is tinted 'extrapolated' and labelled that deflection/punching
   // are not assessed there (the load-balancing estimate may then understate the
   // steel) — a visual echo of the text warnings.
+  // whole-family extrapolation: if a NON-Y axis (X, DL, LL or fcu) is out of the
+  // grid, every plotted curve is extrapolated — tint the entire plot area, not
+  // just the Y>10 strip, so extrapolated curves never look solid/in-range.
+  const famExtrap=(p.x<6||p.x>10||p.dl<2||p.dl>4||p.ll<2||p.ll>4||p.fcu<30||p.fcu>40);
+  if(famExtrap){
+    g+=`<rect x="${M.l}" y="${M.t}" width="${pw.toFixed(1)}" height="${ph}" fill="${css('--s3')}" fill-opacity="0.10"/>`;
+    g+=`<text x="${(M.l+pw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">all curves extrapolated (research mode)</text>`;
+  }
   if(YMAX>10){
     const x10=sx(10), xe=M.l+pw, bw=xe-x10;
     g+=`<rect x="${x10.toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${ph}" fill="${css('--s3')}" fill-opacity="0.10"/>`;
-    if(bw>52) g+=`<text x="${(x10+bw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">extrapolated — deflection/punching not assessed</text>`;
+    if(bw>52 && !famExtrap) g+=`<text x="${(x10+bw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">extrapolated — deflection/punching not assessed</text>`;
   }
   // gridlines + y ticks
   for(let v=Math.ceil(lo);v<=hi;v+=1){
@@ -677,7 +687,7 @@ const DEMO_SPEED=1.6;         // >1 slows the whole demo uniformly (tweens + pau
 const READ=3600, HOLD=2600;   // pause to read a new caption / to absorb the result
 // Captions kept short and similar in length so the fixed-height box never overflows.
 const CAP={
-  span:'<b>1 · Span drives demand.</b> Longer Y-spans need more steel; the rise flattens past about 8&nbsp;m.',
+  span:'<b>1 · Span moves the rate.</b> Sweeping the Y-span changes the steel rate — the curves rise and fall rather than climb steadily.',
   load:'<b>2 · Load lifts every curve.</b> Dead and live load count nearly equally within this grid; the total dominates.',
   fcu :'<b>3 · Concrete strength barely helps.</b> 30 to 40&nbsp;MPa shifts the curves only slightly.',
   ext :'<b>4 · Research mode (opt-in).</b> By default, beyond the grid there is no number. Opting in shows an unvalidated dashed indication (12–35% model-disagreement band).',
