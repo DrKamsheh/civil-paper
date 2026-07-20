@@ -385,6 +385,22 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   ~16% conservative" → "~16% above the as-designed rate in that one example" (removes the
   contradiction with the direction-balanced signed-error note). Hatem request header de-dated
   ("current through the latest round"). 29 tests. Deliverables re-sent from one commit.
+- **Peer-review round 11 (19 Jul 2026, representation-consistency closeout):** applied same day —
+  §5.3 "the direction that governs switches at the square bay" → observation-only ("longer/shorter
+  roles swap; which tendon direction this reflects is not identifiable from the released total-rate
+  grid"); the LAST directional-mechanism claim in the paper. ptaid: extended docstring + the
+  _DEFLECTION_SPAN comment "typically govern" → "not assessed here … may govern"; _EQ comment
+  "Independent of the load-balancing proxy" → "Structurally distinct … (though fitted to the same
+  grid)". PAPER: Hemakom "consistent conservative bias" → "consistent over-prediction on this
+  benchmark specimen"; "calibrated modelling procedure" → "benchmarked"; two-axis holdout
+  "deliberately conservative test" → "coarser (double-step) stress test" (not a proven bound);
+  "efficient span lengths" → "PT-steel-efficient"/"candidate" (study compares steel rate, not cost);
+  ECP-edition claim "unchanged across 2017–2020" → "on our comparison of the 2017 and 2020 editions,
+  unchanged" + new Hatem item 7 to confirm (soften-or-verify, did both). REPRO: analysis_extras.py
+  ADDED to export_source_pdf FILES bundle (it generates the two-axis holdout, grouped CV, signed
+  errors — was missing from the "full source" PDF, now 730 KB); its docstring drops stale
+  "significance" (p-values were removed round-4); release README "28 tests" → "29". Deliverables
+  re-sent from one commit.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

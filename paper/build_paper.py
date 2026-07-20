@@ -238,7 +238,7 @@ r = pa.add_run(
     "yet preliminary sizing and estimation of prestressing steel typically require iterative finite-element modelling, "
     "and design aids calibrated to the Egyptian Code of Practice (ECP 203) remain scarce — none covers the common "
     "6.0–10.0 m span range with full load-grid resolution or is paired with an open estimation tool. "
-    "This paper develops design aid curves that allow designers to select efficient span lengths and estimate "
+    "This paper develops design aid curves that allow designers to select PT-steel-efficient span lengths and estimate "
     "the required prestressing steel rate directly. A parametric study covering a full factorial grid of 675 design cases "
     "was performed using "
     "RAM Concept, first benchmarked against published measurements from a one-third-scale test of a post-tensioned flat "
@@ -275,7 +275,7 @@ para(
     "thickness without drop panels or column capitals — for which the terms 'flat slab' and 'flat plate' are used "
     "interchangeably, following common practice.")
 para(
-    "At the feasibility stage, however, engineers must estimate slab thickness, efficient span lengths and the quantity "
+    "At the feasibility stage, however, engineers must estimate slab thickness, candidate span lengths and the quantity "
     "of prestressing steel before any detailed model exists. International guidance offers span-to-depth "
     "recommendations for PT floors (The Concrete Society, 2005; Goodchild et al., 2009; Fédération Internationale de la "
     "Précontrainte, 1980; Post-Tensioning Institute, 2006), but design aids calibrated to the Egyptian Code of "
@@ -287,7 +287,7 @@ para(
     "develops design aids for two-way PT flat slabs to the current ECP 203-2020 — covering the 6.0–10.0 m bays and the "
     "full dead/live load factorial that no existing ECP-based aid resolves, as the literature review below details — "
     "and pairs them with an openly released dataset and estimation "
-    "tool, so that efficient span lengths and the required prestressing steel can be read off at the feasibility stage "
+    "tool, so that PT-steel-efficient span lengths and the required prestressing steel can be read off at the feasibility stage "
     "without project-specific modelling.")
 para(
     "Several studies have examined PT flat slabs numerically. Hufnagel and Kang (2012) assessed secondary (hyperstatic) "
@@ -312,7 +312,7 @@ para(
     "2.0–4.0 kN/m² each), recalibrates to the current ECP 203-2020 in RAM Concept, and releases the resulting "
     "675-case grid through an open estimator. The change of code edition is not itself a source of numerical "
     "difference from that earlier work: the ECP 203 prestressed service-stress limits that size the steel "
-    "quantity are unchanged across the 2017–2020 editions, and neither analysis package applies the code's "
+    "quantity are, on our comparison of the 2017 and 2020 editions, unchanged, and neither analysis package applies the code's "
     "deflection formula directly, so differences reflect the analysis software and modelling assumptions rather "
     "than the code edition. In the overlapping 8.0–10.0 m span band the two studies' rates differ by roughly 12%, "
     "the present RAM-based rates being the lower; part of this is consistent with the RAM-versus-ADAPT software "
@@ -424,13 +424,13 @@ para(
     "measured to computed values ranged from 71.5% to 98.6% with an average of 84.7%. The model therefore "
     "overestimates the measured service deflections at every location — by 19% of the measured value on average "
     "(mean absolute error 0.015 in, root-mean-square error 0.018 in), and by up to 40% at the worst location — a "
-    "consistent conservative bias that errs on the safe side for deflection-governed design, at the cost of some "
-    "economy where deflection controls. As a further "
+    "consistent over-prediction on this benchmark specimen, erring on the safe side for deflection where it "
+    "governs, at the cost of some economy there. As a further "
     "cross-software check, independent of the scale-model test, six representative bays (X = 9.0 and 10.0 m at "
     "Y = 8.0, 9.0 and 10.0 m) were re-modelled in ADAPT Builder under three load cases (dead/live of 2/2, 2/3 and "
     "3/3 kN/m²) at fcu = 30 MPa: RAM Concept returned on average about 95% of the ADAPT-Builder prestressing-steel "
     "quantity (individual bays ranging from 84% to 102%) — a cross-software concordance for the tested subset "
-    "(six long-span bays at one concrete strength), not a general package-independence proof. The calibrated modelling procedure was then carried unchanged into the parametric "
+    "(six long-span bays at one concrete strength), not a general package-independence proof. The benchmarked modelling procedure was then carried unchanged into the parametric "
     "study.")
 para(
     "The two checks benchmark different things, and the split is deliberate. The Hemakom comparison tests the "
@@ -564,7 +564,7 @@ para(
 para(
     "Intermediate cases are read by linear interpolation between adjacent curves; two holdout checks characterise "
     "the interpolation error: in a leave-one-out check, every interior grid value was removed and re-predicted from "
-    "its two axis neighbours — a deliberately conservative test, since it interpolates across twice the actual grid "
+    "its two axis neighbours — a coarser (double-step) stress test, since it interpolates across twice the actual grid "
     "step. Re-predicting across the load axes recovered the held-out values with a median error of 0.9% (maximum "
     "5.8%), and across the concrete-strength axis with a median of 0.7% (maximum 3.5%). Across the span axes the "
     "median error is 3.0% with 95% of cases within 15% (worst 21%); the larger span-axis errors concentrate where a "
@@ -708,8 +708,8 @@ para(
     "interpolation over the grid.")
 para(
     "Much of the non-monotonicity disappears, however, when the spans are re-expressed as the governing (longer) and "
-    "shorter span rather than the fixed X and Y directions, because the direction that governs switches at the square "
-    "bay (Section 5.2). In these variables a single screening equation captures the whole grid:")
+    "shorter span rather than the fixed X and Y directions (the longer and shorter roles swap at the square bay; "
+    "which tendon direction this reflects is not identifiable from the released total-rate grid, Section 5.2). In these variables a single screening equation captures the whole grid:")
 para(
     "q = −6.75 + 0.538·Lmax + 0.0882·Lmax² + 1.056·Lmin + 0.168·Lmin² − 0.303·Lmax·Lmin "
     "+ (0.496 + 0.0195·Lmax)·w − 0.0388·fcu  (1)",

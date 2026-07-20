@@ -4,8 +4,8 @@
 Prints, from ptaid/data.json alone:
   1. Leave-one-out interpolation errors per axis (Section 5.1 paragraph).
   2. Whole-grid main-effect ranges (Fig. 8 tornado values).
-  3. The governing-span screening equation, its coefficients, significance and
-     residual statistics (Section 5.3).
+  3. The governing-span screening equation, its coefficients and residual
+     statistics (Section 5.3).
   4. The design-chart accuracy: reference-case contours (Fig. 9) plus the
      regression-derived load/fcu corrections, evaluated against all 675 cases.
 

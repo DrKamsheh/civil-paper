@@ -292,9 +292,10 @@ _EXT_SPAN = (4.0, 13.0)     # m
 _EXT_LOAD = (0.0, 7.0)      # kN/m2
 _EXT_FCU = (20.0, 60.0)     # MPa
 
-# Beyond this span the governing limit state typically shifts from service
-# tensile stress (which the proxy models) to deflection and punching shear, so
-# the load-balancing estimate can understate the true demand. Flagged, not barred.
+# Beyond this span the governing limit state may shift from service tensile
+# stress (which the proxy models) to deflection and punching shear — modes this
+# tool does not assess — so the load-balancing estimate can understate the true
+# demand. Flagged, not barred.
 _DEFLECTION_SPAN_M = 11.0
 
 # Engineering constants used to continue the grid's trends when extrapolating.
@@ -306,7 +307,8 @@ _CONC_UNIT_WT = 25.0     # reinforced-concrete unit weight (kN/m3)
 
 
 # Governing-span screening equation (paper Section 5.3), fitted to all 675 cases
-# (R^2 = 0.968). Independent of the load-balancing proxy — a polynomial trend in
+# (R^2 = 0.968). Structurally distinct from the load-balancing proxy (though fitted
+# to the same grid) — a polynomial trend in
 # the longer/shorter span rather than a moment-balance argument — so the two
 # disagree in different ways outside the grid. Their spread is used as an
 # out-of-grid uncertainty signal, NOT to shift the central estimate (the proxy
@@ -367,8 +369,8 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     (the thicker slab's larger drape partly offsets the L^2 moment growth, so a
     10->13 m square bay rises ~1.4x, not the 1.7x of pure L^2), and the direction
     of the bias is not validated outside the grid — beyond ~11 m span, deflection
-    and punching shear typically govern and the load-balancing estimate may in
-    fact understate the steel (see warnings). Far outside the hard bounds a
+    and punching shear (not assessed here) may govern and the load-balancing
+    estimate may then understate the steel (see warnings). Far outside the hard bounds a
     ValueError is raised.
     """
     for name, v, (lo, hi) in [("x", x, _EXT_SPAN), ("y", y, _EXT_SPAN),
