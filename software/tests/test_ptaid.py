@@ -296,9 +296,11 @@ def test_extended_divergence_widens_band_and_warns():
 
 
 def test_large_span_flags_deflection_governing():
-    # spans past ~11 m: warn that deflection/punching likely govern
+    # any span beyond the studied 10 m range: warn that deflection/punching
+    # (not assessed) may govern — the threshold is the studied range, not an
+    # invented ~11 m transition (round-12 correction)
     assert any("deflection" in w for w in estimate_extended(9, 12, 3, 3, 35)["warnings"])
-    # a 10.5 m span (extrapolated but modest) does not trip the deflection flag
-    assert not any("deflection" in w for w in estimate_extended(9, 10.5, 3, 3, 35)["warnings"])
-    # in-grid queries carry no such warning
-    assert not any("deflection" in w for w in estimate_extended(9, 10, 3, 3, 35)["warnings"])
+    assert any("deflection" in w for w in estimate_extended(9, 10.5, 3, 3, 35)["warnings"])
+    # in-grid spans (<=10 m) carry no such warning, even when another axis
+    # is extrapolated (here the load is out of range, spans are in-grid)
+    assert not any("deflection" in w for w in estimate_extended(9, 10, 3, 5, 35)["warnings"])

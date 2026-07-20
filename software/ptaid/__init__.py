@@ -296,7 +296,7 @@ _EXT_FCU = (20.0, 60.0)     # MPa
 # stress (which the proxy models) to deflection and punching shear — modes this
 # tool does not assess — so the load-balancing estimate can understate the true
 # demand. Flagged, not barred.
-_DEFLECTION_SPAN_M = 11.0
+_DEFLECTION_SPAN_M = 10.0   # the studied span range; beyond it deflection/punching are not assessed
 
 # Engineering constants used to continue the grid's trends when extrapolating.
 # Mirrored in docs/index.template.html (T_MIN_MM, SPAN_DEPTH, COVER_MM, CONC_UNIT_WT).
@@ -368,9 +368,9 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     (typically 12-35%, not a flat figure). The proxy grows sub-quadratically with span
     (the thicker slab's larger drape partly offsets the L^2 moment growth, so a
     10->13 m square bay rises ~1.4x, not the 1.7x of pure L^2), and the direction
-    of the bias is not validated outside the grid — beyond ~11 m span, deflection
-    and punching shear (not assessed here) may govern and the load-balancing
-    estimate may then understate the steel (see warnings). Far outside the hard bounds a
+    of the bias is not validated outside the grid — beyond the studied 10 m span
+    range, deflection and punching shear (not assessed here) may govern and the
+    load-balancing estimate may then understate the steel (see warnings). Far outside the hard bounds a
     ValueError is raised.
     """
     for name, v, (lo, hi) in [("x", x, _EXT_SPAN), ("y", y, _EXT_SPAN),
@@ -415,7 +415,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
                         "fcu effect is held at the nearest grid value")
     if span_max > _DEFLECTION_SPAN_M:
         warnings.append(
-            f"span {span_max:g} m exceeds ~{_DEFLECTION_SPAN_M:g} m: deflection and "
+            f"span {span_max:g} m is beyond the studied {_DEFLECTION_SPAN_M:g} m range: deflection and "
             "punching shear are not assessed and may govern before service stresses at this scale, "
             "so this load-balancing estimate may understate the required steel — "
             "treat as strongly indicative and confirm by detailed analysis")
@@ -459,7 +459,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
         "uncertainty": (f"UNVALIDATED screening extrapolation (research use only) — "
                         f"expect roughly ±{unc_pct * 100:.0f}% (from agreement of the "
                         "load-balancing proxy and the governing-span equation); bias "
-                        "direction unvalidated outside the grid, and beyond ~11 m span "
+                        "direction unvalidated outside the grid, and beyond the studied 10 m span range "
                         "deflection/punching may govern and this may understate"),
         "warnings": warnings,
         "modelling_note": _MODELLING_NOTE,

@@ -24,5 +24,5 @@ jobs:
       - name: Release package — tests and checksums
         run: |
           cd release
-          python -m pytest software/tests/ -q
+          PYTHONPATH="$PWD/software" python -m pytest software/tests/ -q
           sha256sum -c SHA256SUMS

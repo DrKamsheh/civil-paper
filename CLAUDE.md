@@ -401,6 +401,26 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   errors — was missing from the "full source" PDF, now 730 KB); its docstring drops stale
   "significance" (p-values were removed round-4); release README "28 tests" → "29". Deliverables
   re-sent from one commit.
+- **Peer-review round 12 (19 Jul 2026):** applied same day — reviewer's 85/324 claim verified
+  EXACT (in 85 of 324 comparisons where one direction stays strictly the longer, lengthening it
+  LOWERS the rate — 37 Y-long, 48 X-long; e.g. X=7 D2L3/30 Y=9→10: 4.10→3.97). So the rate is
+  NOT a monotonic function of the longer span — §5.2/§5.3/conclusions no longer say "tracks the
+  longer span"; §5.3 "arise from" → "coincide with", "acts alone" → "cannot be isolated";
+  re-expression "reduces aggregate non-monotonicity, does not identify a controlling tendon
+  direction". ECP edition: "not itself a source" → "demonstrated no material edition effect …
+  though a zero effect cannot be excluded without matched-case calculations" (+ Hatem item 7).
+  Wording sweep: "valid domain" → "applicability domain"; **11 m threshold KILLED** (unsupported)
+  — _DEFLECTION_SPAN_M 11→10, DEFLECTION_SPAN 11→10, all "beyond ~11 m" → "beyond the studied
+  10 m range", chart red 11 m line removed (folded into the "extrapolated — deflection/punching
+  not assessed" region label); "ANOVA-style" docstring dropped; "none covers"/"no existing ECP
+  aid" → "to the authors' knowledge none…"; "PT-steel-efficient span lengths" → "compare candidate
+  spans by estimated PT-steel rate". PDF: retitled "Source-Code Listing" (not "full source" — it
+  elides data.json + rounds appendix), now prints a FULL per-file SHA-256 manifest INCLUDING
+  data.json (fingerprint stays source-only, labelled so); exporter resolves Chromium via
+  PTAID_CHROME/PATH and exits 1 (not 0) if none found; root CI release step sets PYTHONPATH to
+  release/software so it tests the release package, not the root-installed one. test_large_span
+  updated to the 10 m threshold. Trailing empty para removed (blank-page attempt; verifies in
+  Word). 29 tests. Deliverables re-sent from one commit.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

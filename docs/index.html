@@ -285,7 +285,7 @@ const XG=[6,7,8,9,10], YG=[6,7,8,9,10], LG=[2,3,4], FG=[30,35,40];
 const SERIES=[{ll:2,var:'--s1',name:'LL = 2 kN/m²'},{ll:3,var:'--s2',name:'LL = 3 kN/m²'},{ll:4,var:'--s3',name:'LL = 4 kN/m²'}];
 
 // Engineering constants for the extrapolation proxy (mirror ptaid/__init__.py).
-const T_MIN_MM=140, SPAN_DEPTH=43, COVER_MM=60, CONC_UNIT_WT=25, DEFLECTION_SPAN=11;
+const T_MIN_MM=140, SPAN_DEPTH=43, COVER_MM=60, CONC_UNIT_WT=25, DEFLECTION_SPAN=10;
 
 function gridRate(x,y,dl,ll,f){ return DATA[x]['D'+dl+'L'+ll][y][String(f)]; }
 function gridThick(x,y,dl,ll){ return DATA[x]['D'+dl+'L'+ll][y]['t_mm']; }
@@ -330,7 +330,7 @@ function estimate(x,y,dl,ll,f){
     rate*=mechProxy(x,y,dl,ll)/mechProxy(xClamp,yClamp,deadClamp,liveClamp);
     t=Math.max(t,Math.max(x,y)/SPAN_DEPTH*1000);
     if(f>40||f<30)warns.push('f_cu is held at the nearest grid value (its effect is negligible).');
-    if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Beyond ~${DEFLECTION_SPAN} m, deflection and punching shear may govern and this can understate the steel — indicative only.`);
+    if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Beyond the studied ${DEFLECTION_SPAN} m span range, deflection and punching shear (not assessed) may govern and this can understate the steel — indicative only.`);
     const mn=Math.min(x,y);
     if(mn>0 && Math.max(x,y)/mn>=1.4)warns.push(`Strongly rectangular bay (aspect ${(Math.max(x,y)/mn).toFixed(1)}): this extrapolation is orientation-symmetric and cannot tell you which direction to band — inside the grid that choice reaches ~30%. The favourable direction reverses between bay shapes (band-short wins at 6×9, band-long at 6×10) — check both orientations; no universal preference exists.`);
   }
@@ -528,18 +528,13 @@ function drawChart(p){
   const YMAX=chartYMax(p); const sx=y=>M.l+(y-6)/(YMAX-6)*pw, sy=v=>M.t+(hi-v)/(hi-lo)*ph;
   let g='';
   // boundary shading (drawn first, so curves paint on top): the region past the
-  // 10 m grid edge is tinted 'extrapolated', and past ~11 m a red line marks where
-  // deflection/punching typically start to govern (the load-balancing estimate may
-  // then understate the steel) — a visual echo of the text warnings.
+  // 10 m grid edge is tinted 'extrapolated' and labelled that deflection/punching
+  // are not assessed there (the load-balancing estimate may then understate the
+  // steel) — a visual echo of the text warnings.
   if(YMAX>10){
     const x10=sx(10), xe=M.l+pw, bw=xe-x10;
     g+=`<rect x="${x10.toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${ph}" fill="${css('--s3')}" fill-opacity="0.10"/>`;
-    if(bw>52) g+=`<text x="${(x10+bw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">extrapolated</text>`;
-    if(YMAX>=11){
-      const x11=sx(11);
-      g+=`<line x1="${x11.toFixed(1)}" y1="${M.t}" x2="${x11.toFixed(1)}" y2="${M.t+ph}" stroke="#e5484d" stroke-width="1.2" stroke-dasharray="4 3"/>`;
-      g+=`<text transform="translate(${(x11-5).toFixed(1)} ${(M.t+ph/2).toFixed(1)}) rotate(-90)" text-anchor="middle" fill="#e5484d" font-size="9">deflection may govern ≥ 11 m</text>`;
-    }
+    if(bw>52) g+=`<text x="${(x10+bw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">extrapolated — deflection/punching not assessed</text>`;
   }
   // gridlines + y ticks
   for(let v=Math.ceil(lo);v<=hi;v+=1){

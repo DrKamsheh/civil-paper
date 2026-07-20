@@ -33,7 +33,13 @@ FILES = [
      os.path.join(ROOT, "docs", "index.template.html")),
 ]
 
-CHROME = "/opt/pw-browsers/chromium"
+# Chromium path: env override first, then common locations (headless PDF render).
+CHROME = next((c for c in [
+    os.environ.get("PTAID_CHROME"),
+    "/opt/pw-browsers/chromium",
+    shutil.which("chromium"), shutil.which("chromium-browser"),
+    shutil.which("google-chrome"), shutil.which("chrome"),
+] if c and os.path.exists(c)), None)
 
 
 def load(path, display):
@@ -56,6 +62,7 @@ def numbered(code):
 
 def build_html():
     head = source_fingerprint()
+    manifest = file_manifest()
     sections = []
     for display, path in FILES:
         if not os.path.exists(path):
@@ -63,6 +70,9 @@ def build_html():
         sections.append(
             f'<section><h2>{html.escape(display)}</h2>'
             f'<pre>{numbered(load(path, display))}</pre></section>')
+    manifest_rows = "\n".join(
+        f'<tr><td>{html.escape(name)}</td><td class="h">{digest}</td></tr>'
+        for name, digest in manifest)
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
   @page {{ size: A4; margin: 16mm 12mm; }}
   body {{ font-family: -apple-system,"Segoe UI",sans-serif; color:#111; }}
@@ -77,22 +87,28 @@ def build_html():
          white-space: pre-wrap; word-break: break-word; margin:8px 0 0; }}
   .ln {{ display:inline-block; width:34px; color:#aab; text-align:right;
          margin-right:10px; user-select:none; }}
+  table.man {{ border-collapse:collapse; font-size:9px; margin-top:8px; }}
+  table.man td {{ border-bottom:1px solid #ddd; padding:3px 8px; vertical-align:top; }}
+  table.man td.h {{ font-family:monospace; word-break:break-all; }}
 </style></head><body>
   <div class="cover">
-    <h1>PT Slab Design Aid (ptaid) — Source Code</h1>
+    <h1>PT Slab Design Aid (ptaid) — Source-Code Listing</h1>
     <p>Open-source estimator of prestressing-steel rate and preliminary thickness for
     two-way post-tensioned flat slabs per the Egyptian Code of Practice (ECP&nbsp;203-2020),
     by multilinear interpolation over the 675-case parametric grid of Kotb (2025),
     Cairo University, with physics-scaled extrapolation beyond the studied ranges.</p>
-    <p>This document bundles the full source for independent review: the Python package
+    <p>This document is a <b>source-code listing</b> for independent review: the Python package
     (<code>estimate</code> / <code>estimate_extended</code>), its command-line interface,
-    the data-extraction and figure-plotting provenance scripts, the automated test suite,
-    and the self-contained web calculator. The 675-value data grid is elided where embedded;
-    it lives in <code>software/ptaid/data.json</code> and reproduces the published thesis tables
-    (with one documented correction and two-decimal rounding — see the paper's Data Availability
-    Statement).</p>
-    <p class="meta">Repository: github.com/Kamsheh96/civil-paper &nbsp;·&nbsp; source fingerprint {head}
-    &nbsp;·&nbsp; feasibility estimates only — verify by detailed design.</p>
+    the data-extraction, figure-plotting and statistics provenance scripts, the automated test suite,
+    and the self-contained web calculator. It is <b>not</b> the full distributable: the 675-value
+    data grid (<code>software/ptaid/data.json</code>) is elided from the listing and the appendix
+    tables are two-decimal-rounded, so the grid cannot be reconstructed from this PDF — obtain it
+    from the release archive. The grid reproduces the published thesis tables (with one documented
+    correction and two-decimal rounding — see the paper's Data Availability Statement).</p>
+    <p class="meta">Repository: github.com/Kamsheh96/civil-paper &nbsp;·&nbsp; listing fingerprint {head}
+    (source files, LF-normalized; excludes data.json) &nbsp;·&nbsp; feasibility estimates only — verify by detailed design.</p>
+    <p class="meta">Full SHA-256 manifest (including <code>data.json</code>):</p>
+    <table class="man">{manifest_rows}</table>
   </div>
   {''.join(sections)}
 </body></html>"""
@@ -118,14 +134,35 @@ def source_fingerprint():
     return "sha256:" + h.hexdigest()[:12]
 
 
+def file_manifest():
+    """Full SHA-256 per bundled file PLUS data.json (LF-normalized).
+
+    data.json is elided from the rendered listing but included here so the
+    manifest covers the actual grid the estimator depends on.
+    """
+    import hashlib
+    entries = list(FILES) + [
+        ("software/ptaid/data.json", os.path.join(HERE, "ptaid", "data.json"))]
+    out = []
+    for display, path in entries:
+        name = display.split("  ")[0]   # drop any trailing annotation
+        if not os.path.exists(path):
+            continue
+        with open(path, "rb") as f:
+            data = f.read().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        out.append((name, hashlib.sha256(data).hexdigest()))
+    return out
+
+
 def main():
     html_path = os.path.join(HERE, "_source_bundle.html")
     pdf_path = os.path.join(HERE, "ptaid-source.pdf")
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(build_html())
-    if not os.path.exists(CHROME):
-        print(f"Chromium not found at {CHROME}; wrote {html_path} only", file=sys.stderr)
-        return
+    if not CHROME:
+        print("No Chromium/Chrome found (set PTAID_CHROME to its path); "
+              f"wrote {html_path} only, no PDF produced.", file=sys.stderr)
+        sys.exit(1)   # fail loudly rather than silently succeeding without a PDF
     subprocess.run([CHROME, "--headless", "--disable-gpu", "--no-sandbox",
                     "--no-pdf-header-footer", f"--print-to-pdf={pdf_path}",
                     f"file://{html_path}"], check=True,

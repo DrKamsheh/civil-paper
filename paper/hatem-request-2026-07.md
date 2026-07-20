@@ -73,8 +73,19 @@ first — but the target is all 675):
 
 ## 4. The ~75 excluded runs
 
-A short manifest: what the ~750 total runs were, which ~75 were excluded and by
-what objective criterion ("duplicative" — duplicative of what, exactly?).
+A per-run manifest, not just a count: model/report ID, the parameter vector
+(X, Y, SDL, LL, fcu) and the specific exclusion reason for every discarded run
+("duplicative" — duplicative of which retained run, and by what measure?).
+
+## 4b. Per-case check details (round-12 additions)
+
+To make the strength-adequacy and service claims fully auditable, for each model:
+
+- for flexure, punching and one-way shear: the demand, capacity and utilization,
+  plus the governing location / design strip / load combination;
+- whether RAM introduced any case-varying passive reinforcement or punching
+  shear reinforcement (i.e. is the steel rate purely PT, or does it co-vary with
+  added passive/shear steel in some cases?).
 
 ## 5. Hemakom dissertation checks (from round 2, still open)
 

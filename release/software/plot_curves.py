@@ -101,7 +101,7 @@ def plot_study_plan():
 
 
 def plot_tornado():
-    """Main-effect ranges (ANOVA-style): mean steel rate at each level of one
+    """Main-effect ranges: mean steel rate at each level of one
     parameter, averaged over all other cases; the bar is the range of those
     means across the parameter's studied span. Whole-grid, so it is robust to
     the non-monotonic span curves (a one-factor sweep at a single reference
