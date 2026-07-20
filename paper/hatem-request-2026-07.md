@@ -1,8 +1,8 @@
-# Consolidated request to Hatem (post round-7 review) — July 2026
+# Consolidated request to Hatem (July 2026, current through the latest review round)
 
 Everything below needs your RAM models, analysis records, or local-literature
 knowledge. It is the complete remaining critical path for the paper: with this
-package all seven external review rounds are fully answered. The unifying
+package all external review rounds to date are fully answered. The unifying
 principle the reviewers converged on: move each claim from "trust me" to
 "audit me" — every number should trace to an identifiable, hashable artifact.
 

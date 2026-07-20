@@ -19,7 +19,7 @@ Each query also returns four **derived insights** (see paper §5.1–5.3):
   with the paper's leave-one-out errors, but no coverage guarantee is fitted or claimed;
 - `sensitivity` — local kg/m² change per metre of span, per kN/m² of load, per 5 MPa fcu;
 - `orientation` — the rate with the bay transposed (band the other direction), the aspect ratio,
-  and a graded recommendation (immaterial / minor / significant — band the cheaper
+  and a graded recommendation (immaterial / minor / significant — band the lower-rate
   orientation; no direction is universally better, per paper §5.2);
 - in `estimate_extended`, `equation_kg_m2` — a second, structurally distinct estimate from
   the governing-span regression (different functional form, fitted to the same grid); the
@@ -45,7 +45,7 @@ Run from this directory (or put `software/` on `PYTHONPATH`).
 - all 675 grid points reproduce the thesis tables,
 - the thesis Appendix A worked example (hospital, X=9 m, Y=7 m, fcu=40, DL=LL=4)
   returns 5.71 kg/m² (thesis curve read: ~5.7; actual detailed design: 4.9 —
-  the curves are deliberately ~16% conservative for feasibility use),
+  the curve estimate was ~16% above the as-designed rate in that one example),
 - interchanged DL/LL cases agree (median difference 0%, max 3.2% in the source data),
 - out-of-domain inputs RAISE `OutOfDomainError` in `estimate()` (no silent clamping);
   `estimate_extended()` is the explicit research-use-only opt-in,
@@ -56,7 +56,8 @@ Run from this directory (or put `software/` on `PYTHONPATH`).
 
 Gravity loads only; one tendon arrangement (uniform X / banded Y); regular grids;
 ECP 203-2020; single analysis package (RAM Concept). Inside the studied grid
-(spans 6–10 m, loads 2–4 kN/m², fcu 30–40 MPa) results reproduce the thesis exactly.
+(spans 6–10 m, loads 2–4 kN/m², fcu 30–40 MPa) results reproduce the published thesis
+tables (with the one documented correction below and two-decimal rounding).
 `estimate_extended()` (CLI: `--extended`) additionally handles inputs moderately
 beyond the grid — spans to 13 m, loads to 7 kN/m² — by scaling the nearest grid
 value with a load-balancing physics proxy (w·L²/8a with span-continued thickness);

@@ -202,8 +202,10 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     Parameters
     ----------
     x, y : float — span in metres in the X (uniform tendons) and Y (banded
-        tendons) directions. The parametric study places banded tendons along Y;
-        for lowest steel rates the longer span should be Y.
+        tendons) directions. The parametric study bands tendons along Y throughout;
+        which orientation gives the lower rate depends on the bay shape and is
+        reported per query by the orientation insight (no universal rule — the
+        favourable direction reverses between bay shapes, paper Section 5.2).
     dead, live : float — superimposed dead and live load in kN/m²
         (slab self-weight is accounted for separately in the source models).
     fcu : float — concrete cube compressive strength in MPa.
@@ -360,7 +362,8 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     Outside (within hard bounds): the nearest grid value is scaled by the
     ratio of a load-balancing physics proxy at the requested point vs. at the
     grid boundary. Results are flagged mode='extrapolated' with an expected
-    uncertainty of roughly +/-20%. The proxy grows sub-quadratically with span
+    uncertainty reported as the proxy-vs-equation model-disagreement band
+    (typically 12-35%, not a flat figure). The proxy grows sub-quadratically with span
     (the thicker slab's larger drape partly offsets the L^2 moment growth, so a
     10->13 m square bay rises ~1.4x, not the 1.7x of pure L^2), and the direction
     of the bias is not validated outside the grid — beyond ~11 m span, deflection
@@ -411,7 +414,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     if span_max > _DEFLECTION_SPAN_M:
         warnings.append(
             f"span {span_max:g} m exceeds ~{_DEFLECTION_SPAN_M:g} m: deflection and "
-            "punching shear typically govern before service stresses at this scale, "
+            "punching shear are not assessed and may govern before service stresses at this scale, "
             "so this load-balancing estimate may understate the required steel — "
             "treat as strongly indicative and confirm by detailed analysis")
 
@@ -430,8 +433,8 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
             "evaluate both orientations — no universal preference exists")
 
     # Ensemble check: a second, structurally distinct estimate from the governing-span
-    # equation. When the two methods agree the band tightens below the flat
-    # ±20%; when they diverge, the spread itself becomes the reported band.
+    # equation. When the two methods agree the reported model-disagreement band
+    # is smaller; when they diverge, the spread itself becomes the band (12-35%).
     eq = _screening_eq(x, y, dead, live, fcu)
     spread = abs(rate - eq)
     rel = spread / rate if rate else 0.0

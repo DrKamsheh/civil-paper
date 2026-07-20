@@ -23,7 +23,7 @@ See `conferences-summer-2026.md`.
   V-minima; a sensitivity INDICATOR consistent in magnitude with the §5.1 LOO errors — no coverage
   guarantee, per round-4 review), a local sensitivity readout (the Fig 8
   tornado at the query point), an orientation/transpose comparison — regime-graded
-  (immaterial/minor/significant→band the longer span) per the §5.2 aspect-ratio finding — and —
+  (immaterial/minor/significant→band the lower-rate orientation) per the §5.2 aspect-ratio finding — and —
   when extrapolating — a second estimate from the §5.3 governing-span equation whose agreement
   with the load-balancing proxy sizes the band (divergence is flagged). Because BOTH the proxy
   (x²+y²) and the equation (Lmax/Lmin) are orientation-symmetric, extended mode also warns that a
@@ -365,6 +365,26 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   deliverables (docx, ptaid-source.pdf, hatem-request) re-sent from THIS one commit — the round-8
   send spanned three commits, which the reviewer flagged; from now, regenerate + re-send every
   deliverable from the round's final commit, no exceptions.
+- **Peer-review round 10 (19 Jul 2026, consistency-sweep round):** applied same day — API docstring
+  no longer says "for lowest steel rates the longer span should be Y" (no universal rule; the
+  favourable orientation reverses); orientation regression test STRENGTHENED to assert the two
+  regimes recommend OPPOSITE bands ("longer" vs "shorter"), not merely both significant (a weak
+  test would let a universal-rule prose regression stay green). PAPER: Sec 2 "governed by/set" →
+  "sized to/size" the steel (service-governance not claimed while margins pending); directional
+  mechanism DEFERRED (§5.2/§5.3/conclusions no longer say "banded Y / uniform X tendons govern" —
+  released grid is total kg/m² only, so which direction drives it is future work; keep the
+  empirical transpose-rate finding); Appendix A "deflection/punching likely to govern >11 m" →
+  "not assessed and may govern"; "more economical"/"cheaper orientation" → "lower PT steel rate"/
+  "lower-rate orientation" (study compares steel rate, not floor cost). CODE: ptaid extended
+  warning "typically govern" → "not assessed and may govern"; ±20% docstring/comment → "12-35%
+  model-disagreement band"; web proxy comment observation-only (196/225, mechanism unknown — no
+  service-check causation); web chart marker now HIDDEN when the query is off-frame (Y<6 or rate
+  outside the vertical scale) instead of clamping X to 6 m or vanishing; source_fingerprint()
+  normalizes CRLF→LF so a Windows checkout fingerprints identically. README: "reproduce the thesis
+  exactly" → "published thesis tables (one documented correction + 2-dp rounding)"; "deliberately
+  ~16% conservative" → "~16% above the as-designed rate in that one example" (removes the
+  contradiction with the direction-balanced signed-error note). Hatem request header de-dated
+  ("current through the latest round"). 29 tests. Deliverables re-sent from one commit.
 - **Ask Hatem next round:** check the Hemakom 1975 dissertation (his ref [25]) — confirm Slab I
   scale (one-third), as-built vs nominal thickness (2.9 vs 2.75 in), and that the 70-psf stage is
   the dissertation's service level (Burns & Hemakom 1985's banded companion slab reports 50 psf);

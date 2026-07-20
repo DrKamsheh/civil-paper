@@ -110,7 +110,10 @@ def source_fingerprint():
     for _, path in FILES:
         if os.path.exists(path):
             with open(path, "rb") as f:
-                h.update(f.read())
+                # normalize CRLF/CR -> LF so a Windows checkout fingerprints
+                # identically to a Unix one (hash content, not line-ending bytes)
+                data = f.read().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+            h.update(data)
     return "sha256:" + h.hexdigest()[:12]
 
 

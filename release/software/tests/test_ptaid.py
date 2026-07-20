@@ -102,11 +102,16 @@ def test_orientation_preference_reverses_between_bay_shapes():
     long_9 = estimate(6, 9, 2, 2, 40)["rate_kg_m2"]
     short_9 = estimate(9, 6, 2, 2, 40)["rate_kg_m2"]
     assert short_9 < long_9
-    # the orientation insight must not hardcode a direction: it reports the
-    # transpose and grades by the actual difference, so the recommendations differ
-    o10 = estimate(10, 6, 4, 4, 30)["orientation"]
-    o9 = estimate(9, 6, 2, 2, 40)["orientation"]
-    assert o10["significant"] and o9["significant"]
+    # the orientation insight must not hardcode a direction: the two regimes must
+    # recommend OPPOSITE bands (one "longer", one "shorter"), not merely both be
+    # significant — otherwise a prose regression to a universal rule stays green.
+    # Enter each bay in its higher-rate orientation so a recommendation is emitted.
+    o_6x10 = estimate(6, 10, 4, 4, 30)["orientation"]   # band-long (lower); advice: stay = band longer
+    o_6x9 = estimate(6, 9, 2, 2, 40)["orientation"]     # band-long (higher); advice: switch = band shorter
+    assert o_6x10["significant"] and o_6x9["significant"]
+    assert "longer" in o_6x10["recommendation"]
+    assert "shorter" in o_6x9["recommendation"]
+    assert o_6x10["recommendation"] != o_6x9["recommendation"]
 
 
 # ---------------- extended (extrapolation) mode ----------------

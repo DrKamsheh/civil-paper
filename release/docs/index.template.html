@@ -305,9 +305,9 @@ function interp(axes,fn,pt){
 }
 const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
 function mechProxy(x,y,dl,ll){
-  // Dead and live weighted equally: the service-level check responds to total
-  // load (self-weight + SDL + live); interchanging DL/LL leaves the grid rate
-  // unchanged, so they must be weighted equally here too.
+  // Dead and live weighted equally — an empirical choice: interchanging DL/LL
+  // leaves the grid rate unchanged in 196 of 225 comparisons (mechanism unknown),
+  // so equal weighting reproduces the observed near-symmetry.
   const spanMax=Math.max(x,y);
   const t=Math.max(T_MIN_MM, spanMax/SPAN_DEPTH*1000);  // slab thickness, mm
   const sw=CONC_UNIT_WT*t/1000;                          // self-weight, kN/m²
@@ -568,12 +568,17 @@ function drawChart(p){
   });
   // current query marker at the ACTUAL query (its rate matches the result tiles);
   // at a noninteger or research-mode LL it floats between the plotted LL curves,
-  // so it is drawn in a neutral colour rather than implying it sits on a series
-  const qy=clamp(p.y,6,YMAX);
-  const onFamily=(p.ll===2||p.ll===3||p.ll===4);
-  const qv=estimate(p.x,qy,p.dl,p.ll,p.fcu).rate;
-  const qcol=onFamily?css(SERIES.find(s=>s.ll===p.ll).var):css('--ink-2');
-  g+=`<circle cx="${sx(qy)}" cy="${sy(qv)}" r="6" fill="${qcol}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
+  // so it is drawn in a neutral colour rather than implying it sits on a series.
+  // It is drawn ONLY when the query point is actually inside the plotted frame:
+  // a Y below the 6 m axis start, or a rate outside the vertical scale, would
+  // otherwise misrepresent the query (clamped X-position) or vanish silently.
+  const qv=estimate(p.x,p.y,p.dl,p.ll,p.fcu).rate;
+  const onChart=(p.y>=6 && p.y<=YMAX && qv>=lo && qv<=hi);
+  if(onChart){
+    const onFamily=(p.ll===2||p.ll===3||p.ll===4);
+    const qcol=onFamily?css(SERIES.find(s=>s.ll===p.ll).var):css('--ink-2');
+    g+=`<circle cx="${sx(p.y)}" cy="${sy(qv)}" r="6" fill="${qcol}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
+  }
   // hover capture
   g+=`<line id="xhair" x1="0" y1="${M.t}" x2="0" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1" style="display:none"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
