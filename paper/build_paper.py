@@ -619,9 +619,9 @@ para(
     "simultaneous-interpolation behaviour the one-axis test cannot see; actual single-step interpolation is finer "
     "than both tests. Table 3 "
     "summarises the applicability domain of the curves and every derived product of this study.")
-figure(FIG("fig_curves_X6_fcu30.png"), 3.1, "Fig. 4. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 6.0 m; panels by superimposed dead load (SDL), curves by live load (LL). The three panels share one value axis, so the upward shift with SDL can be read directly off the page. Plotted from the parametric results.")
+figure(FIG("fig_curves_X6_fcu30.png"), 3.1, "Fig. 4. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 6.0 m; panels by superimposed dead load (SDL), curves by live load (LL). Panels share one value axis, so the shift with SDL is read directly.")
 figure(FIG("fig_curves_X8_fcu30.png"), 3.1, "Fig. 5. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 8.0 m; panels by SDL, curves by LL, sharing one value axis (also shared with Fig. 10).")
-figure(FIG("fig_curves_X10_fcu30.png"), 3.1, "Fig. 6. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 10.0 m; panels by SDL, curves by LL, sharing one value axis. The interior dip at Y = 7.0 m is the two-regime shape discussed in Section 5.3.")
+figure(FIG("fig_curves_X10_fcu30.png"), 3.1, "Fig. 6. Prestressing steel rate vs. Y-direction span, fcu = 30 MPa, X = 10.0 m; panels by SDL, curves by LL, one shared value axis. The interior dip at Y = 7.0 m is the two-regime shape of Section 5.3.")
 
 # Table 3 — applicability domain of the design aids
 caption("TABLE 3. Applicability domain of the design aids (outside it, a project-specific analysis is required).")
@@ -955,7 +955,7 @@ _qr = doc.add_paragraph(); _qr.alignment = WD_ALIGN_PARAGRAPH.CENTER
 _qr.add_run().add_picture(FIG("qr_calculator.png"), width=Inches(0.95))
 para("Scan to open the web calculator.", size=8, italic=True,
      align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8)
-figure(FIG("fig_curves_X8_fcu40.png"), 3.1, "Fig. 10. Prestressing steel rate vs. Y-direction span at fcu = 40 MPa, X = 8.0 m; panels by SDL, curves by LL. Plotted on the same value axis as Fig. 5 (fcu = 30 MPa) so the two can be overlaid by eye: the curves sit slightly lower throughout, showing that raising the concrete grade lowers the steel rate only marginally.")
+figure(FIG("fig_curves_X8_fcu40.png"), 3.1, "Fig. 10. Prestressing steel rate vs. Y-direction span at fcu = 40 MPa, X = 8.0 m; panels by SDL, curves by LL. Same value axis as Fig. 5 (30 MPa): the curves sit slightly lower throughout, so the higher grade lowers the steel rate only marginally.")
 
 # ---------- Appendix B: complete parametric dataset (full page width) ----------
 # Generated directly from ptaid/data.json so the tabulated grid stays byte-identical

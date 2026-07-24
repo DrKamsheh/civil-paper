@@ -53,8 +53,13 @@ def family_ylim(x, fcus, pad=0.5):
 
 
 def plot_family(x, fcu=30, ylim=None):
-    # sharey: the SDL panels are meant to be compared with each other
-    fig, axes = plt.subplots(3, 1, figsize=(3.3, 6.4), sharex=True, sharey=True)
+    # sharey: the SDL panels are meant to be compared with each other.
+    # Height matters for the page, not just the plot: printed 3.1 in wide in a
+    # 9.25 in column, the old 6.4 in figure stood 6.0 in tall (65% of the column),
+    # so it could share a column with neither body text nor another figure and
+    # stranded whatever space was left. At 4.4 in a figure prints 4.13 in tall, so
+    # two of them plus captions fit one column with room to spare.
+    fig, axes = plt.subplots(3, 1, figsize=(3.3, 4.4), sharex=True, sharey=True)
     for ax, dl in zip(axes, (2, 3, 4)):
         for ll in LL:
             rates = [DATA[str(x)][f"D{dl}L{ll}"][str(y)][str(fcu)] for y in YS]
@@ -66,21 +71,26 @@ def plot_family(x, fcu=30, ylim=None):
                 fontsize=8, va="top",
                 bbox=dict(boxstyle="square,pad=0.15", facecolor="white",
                           edgecolor="none"))
-        ax.grid(True, which="both", color="0.85", linewidth=0.5)
-        ax.yaxis.set_major_locator(MultipleLocator(1))
+        # shorter panels: label every 2 kg/m2 and keep a 1 kg/m2 minor gridline,
+        # so the value grid is unchanged but the labels do not crowd
+        ax.yaxis.set_major_locator(MultipleLocator(2))
+        ax.yaxis.set_minor_locator(MultipleLocator(1))
+        ax.grid(True, which="major", color="0.80", linewidth=0.5)
+        ax.grid(True, which="minor", color="0.90", linewidth=0.4)
         ax.set_ylabel("Steel rate (kg/m²)", fontsize=8)
         ax.tick_params(labelsize=7)
         ax.set_xlim(6, 10)
         ax.set_ylim(*(ylim or family_ylim(x, [fcu])))
-    # one legend for the figure: the live-load styling is identical in all three
-    # panels, and on a shared axis a per-panel legend lands on top of the curves
-    # "best" rather than a fixed corner: the free corner differs between families
-    # (the X = 10 m curves dip then climb steeply, filling the lower right)
-    axes[0].legend(fontsize=6.5, loc="best", framealpha=0.9,
-                   handlelength=2.4, borderpad=0.3)
     axes[-1].set_xlabel("Span in the Y-direction (m)", fontsize=8)
     axes[0].set_title(f"$f_{{cu}}$ = {fcu} MPa,  X = {x}.0 m", fontsize=9)
-    fig.tight_layout(h_pad=0.6)
+    # One legend for the figure, in a single row beneath the axis. The live-load
+    # styling is identical in all three panels, and at this (page-efficient) panel
+    # height no in-axes corner stays clear of the curves in every family.
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=6.5,
+               frameon=False, handlelength=2.2, columnspacing=1.4,
+               borderaxespad=0.1)
+    fig.tight_layout(h_pad=0.5, rect=(0, 0.035, 1, 1))
     out = os.path.join(OUTDIR, f"fig_curves_X{x}_fcu{fcu}.png")
     fig.savefig(out, dpi=220)
     plt.close(fig)
