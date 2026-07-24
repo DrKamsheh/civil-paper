@@ -381,3 +381,45 @@ def test_large_span_flags_deflection_governing():
     # in-grid spans (<=10 m) carry no such warning, even when another axis
     # is extrapolated (here the load is out of range, spans are in-grid)
     assert not any("deflection" in w for w in estimate_extended(9, 10, 3, 5, 35)["warnings"])
+
+
+def test_recovered_banded_figure_data_is_consistent_with_the_grid():
+    """Guard the values behind paper Fig. 7 (recovered from the thesis chart).
+
+    The released grid holds only the TOTAL kg/m2 rate, so the banded-only masses
+    plotted in Fig. 7 cannot be re-derived from it. They are recovered from the
+    thesis chart's vector geometry by digitize_thesis_fig.py and shipped as
+    thesis_fig_data.json. This pins the properties that make them credible, so a
+    silent change to the recovery (or a hand-edit of the JSON) fails CI:
+      * the load-case grid is complete (9 cases x 5 spans);
+      * dead/live interchange pairs coincide exactly, as the source chart shows;
+      * every value is a physically possible SUBSET of the total steel implied by
+        data.json for the same case, on the thesis's 3x3-panel model;
+      * the banded share rises with the banded (Y) span, which is why the banded
+        tendons are the ones being plotted.
+    """
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "thesis_fig_data.json")
+    if not os.path.exists(path):
+        pytest.skip("thesis_fig_data.json not present in this package")
+    with open(path) as f:
+        rec = json.load(f)
+    x, fcu = rec["x_span_m"], rec["fcu_mpa"]
+    ys = rec["y_spans_m"]
+    by_case = {(s["sdl_kn_m2"], s["ll_kn_m2"]): s["kg"] for s in rec["series"]}
+    assert len(by_case) == 9
+    assert all(len(v) == len(ys) == 5 for v in by_case.values())
+
+    # interchange pairs coincide exactly in this family
+    for a, b in [(2, 3), (2, 4), (3, 4)]:
+        assert by_case[(a, b)] == by_case[(b, a)], f"pair ({a},{b}) no longer coincides"
+
+    # banded mass is a subset of the total, and its share grows with the Y span
+    PANELS = 3 * 3
+    for (sdl, ll), kgs in by_case.items():
+        shares = []
+        for y, kg in zip(ys, kgs):
+            total = estimate(x, y, sdl, ll, fcu)["rate_kg_m2"] * PANELS * x * y
+            assert 0 < kg < total, f"banded {kg} kg not a subset of total {total:.0f} kg"
+            shares.append(kg / total)
+        assert shares == sorted(shares), f"banded share not rising with Y for D{sdl}L{ll}"

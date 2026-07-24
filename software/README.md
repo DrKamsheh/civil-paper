@@ -98,6 +98,11 @@ estimates only — always verify by detailed design.
 - `ptaid/__init__.py` — `estimate()` (5-D multilinear interpolation)
 - `ptaid/__main__.py` — CLI
 - `extract_data.py` — regenerates `data.json` from the thesis PDF (provenance; sanity-checked)
+- `digitize_thesis_fig.py` — recovers the plotted values of the thesis's absolute-mass
+  chart (paper Fig. 7) from its vector geometry, calibrated on the chart's own axis
+  labels, and cross-checks them against `data.json`; writes `thesis_fig_data.json`
+- `thesis_fig_data.json` — those recovered values (the released grid holds only the
+  total kg/m² rate, not the uniform/banded split)
 - `plot_curves.py` — re-plots the paper's design-aid curve figures from `data.json`
 - `build_web.py` — generates `../docs/index.html` from `index.template.html` + `data.json`
   (single source of truth; run after editing either). `export_source_pdf.py` bundles the

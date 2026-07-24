@@ -192,6 +192,65 @@ def plot_design_chart():
     return out
 
 
+def plot_banded_absolute():
+    """Native replacement for the thesis's banded-quantity crop (Fig. 7).
+
+    Values come from `thesis_fig_data.json`, recovered from the vector geometry of
+    the thesis chart by `digitize_thesis_fig.py` (the spreadsheet behind the
+    absolute-mass charts was not preserved, and the released grid holds only the
+    total kg/m² rate, not the uniform/banded split).
+
+    Two deliberate changes from the crop it replaces. The value axis stops just
+    above the largest plotted quantity instead of running to 4500 kg, so the
+    curves use the full height. And the nine legend entries collapse to the six
+    curves actually drawn: the dead/live interchange pairs coincide exactly here,
+    which the original chart hid by overplotting them.
+    """
+    src = os.path.join(HERE, "thesis_fig_data.json")
+    if not os.path.exists(src):
+        print("skip banded figure: thesis_fig_data.json not present "
+              "(regenerate with digitize_thesis_fig.py, needs the thesis PDF)")
+        return None
+    rec = json.load(open(src))
+    ys = rec["y_spans_m"]
+    by_case = {(s["sdl_kn_m2"], s["ll_kn_m2"]): s["kg"] for s in rec["series"]}
+
+    # one entry per DISTINCT curve; interchange pairs are named in the label
+    CURVES = [((2, 2), "2 + 2", "-", "D"),
+              ((2, 3), "2 + 3  (= 3 + 2)", "--", "s"),
+              ((2, 4), "2 + 4  (= 4 + 2)", "-.", "^"),
+              ((3, 3), "3 + 3", ":", "o"),
+              ((3, 4), "3 + 4  (= 4 + 3)", "-", "v"),
+              ((4, 4), "4 + 4", "--", "*")]
+
+    fig, ax = plt.subplots(figsize=(3.3, 3.0))
+    for case, lab, ls, mk in CURVES:
+        ax.plot(ys, by_case[case], ls, marker=mk, color="black", markersize=4.2,
+                markerfacecolor="white", linewidth=1.1, label=lab)
+    top = max(max(s["kg"]) for s in rec["series"])
+    ax.set_ylim(0, top * 1.03)
+    ax.yaxis.set_major_locator(MultipleLocator(500))
+    ax.grid(True, color="0.85", linewidth=0.5)
+    ax.set_xlim(6, 10)
+    ax.xaxis.set_major_locator(MultipleLocator(1))   # models exist only at whole metres
+    ax.set_xlabel("Span in the Y-direction (m)", fontsize=8)
+    ax.set_ylabel("Banded prestressing steel (kg)", fontsize=8)
+    ax.tick_params(labelsize=7)
+    ax.set_title(f"$f_{{cu}}$ = {rec['fcu_mpa']} MPa,  X = {rec['x_span_m']} m"
+                 f"  ({PANEL_NOTE})", fontsize=8)
+    ax.legend(fontsize=6.3, loc="upper left", framealpha=0.9, handlelength=2.6,
+              borderpad=0.3, labelspacing=0.3,
+              title="SDL + LL (kN/m²)", title_fontsize=6.5)
+    fig.tight_layout()
+    out = os.path.join(OUTDIR, "fig_banded_absolute_X9.png")
+    fig.savefig(out, dpi=220)
+    plt.close(fig)
+    return out
+
+
+PANEL_NOTE = "3 × 3 panels"
+
+
 if __name__ == "__main__":
     for x in (6, 8, 10):
         print("wrote", plot_family(x))
@@ -201,3 +260,4 @@ if __name__ == "__main__":
     print("wrote", plot_study_plan())
     print("wrote", plot_tornado())
     print("wrote", plot_design_chart())
+    print("wrote", plot_banded_absolute())

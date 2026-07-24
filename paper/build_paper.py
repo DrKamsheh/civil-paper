@@ -699,7 +699,9 @@ para(
     "curve anomaly of Section 5.3 — the short-banded orientation places the bay at the elevated Y = 6.0 m end of the "
     "X = 10.0 m family — so strongly rectangular bays should be checked in both orientations (the accompanying "
     "software reports both automatically) rather than decided on constructability grounds alone. Figure 7 shows the absolute banded-steel "
-    "quantity increasing with the banded (Y) span for X = 9.0 m. Averaged over the studied cases, each additional "
+    "quantity increasing with the banded (Y) span for X = 9.0 m; its nine load cases resolve into six distinct curves, "
+    "the dead/live interchange pairs coinciding, which is the same near-symmetry reported above seen in absolute "
+    "quantities rather than rates. Averaged over the studied cases, each additional "
     "1 kN/m² of superimposed load raised the post-tensioning steel rate by roughly 0.5–0.7 kg/m² (about 10–15% of the "
     "rate), the sensitivity growing with the fixed span (Section 5.3). Figure 8 condenses these sensitivities into a "
     "single whole-grid comparison: for each parameter, the change in the mean steel rate as that parameter sweeps its "
@@ -707,11 +709,13 @@ para(
     "non-monotonic span curves). The total superimposed load leads (2.67 kg/m² over its 4.0–8.0 kN/m² range), the two "
     "spans follow (1.87 and 1.56 kg/m² over 6.0–10.0 m), the dead and live components are individually "
     "interchangeable (1.33 and 1.34 kg/m²), and concrete strength trails far behind (0.39 kg/m² over 30–40 MPa).")
-figure(FIG("fig_5_22_banded_X9.png"), 3.1, "Fig. 7. Total banded prestressing steel (absolute mass, kg) in the "
-    "Y-direction, fcu = 40 MPa, X = 9.0 m, Y varied. This shows one banded-Y quantity family (not a transposed-orientation "
-    "comparison), as total mass rather than "
-    "the kg/m² rate of Figs 4–6 because it isolates the absolute steel used by the banded tendons alone; here 'D' "
-    "denotes the superimposed dead load (SDL).")
+figure(FIG("fig_banded_absolute_X9.png"), 3.1, "Fig. 7. Total banded prestressing steel (absolute mass, kg) in the "
+    "Y-direction for the three-by-three-panel model, fcu = 40 MPa, X = 9.0 m, Y varied. This shows one banded-Y "
+    "quantity family (not a transposed-orientation comparison), as total mass rather than "
+    "the kg/m² rate of Figs 4–6 because it isolates the absolute steel used by the banded tendons alone. Nine load "
+    "cases produce six distinct curves because the dead/live interchange pairs coincide in this family; each such pair "
+    "is named in the legend. Re-plotted from the values recovered from the source chart of Kotb (2025), Fig. 5.22 "
+    "(see Data Availability).")
 figure(FIG("fig_tornado.png"), 3.1, "Fig. 8. Whole-grid main effects: change in mean prestressing steel rate as each "
     "parameter sweeps its studied range, averaged over all other cases (675 design cases).")
 subheading("5.3", "Statistical analysis")
@@ -879,7 +883,13 @@ para("The complete 675-case parametric dataset (prestressing-steel-rate and slab
      "neighbour — for which the as-run value of 3.40 kg/m², confirmed by the first author against the source "
      "workbook (Sheet1), is used; and (3) that same working spreadsheet contains a small number of internally inconsistent "
      "thickness cells, so the published thesis tables were taken as the authoritative source throughout and the "
-     "released dataset reproduces them (with the single correction above).")
+     "released dataset reproduces them (with the single correction above). Figure 7 is the one quantity in this paper "
+     "that the released grid does not contain: the grid holds the total steel rate in kg/m² and not the split between "
+     "the uniform and banded tendons, and the spreadsheet behind the thesis's absolute-mass charts was not preserved. "
+     "Its values were therefore recovered from the vector geometry of the published chart itself, calibrated on that "
+     "chart's own printed axis labels, by the released script digitize_thesis_fig.py; the recovered numbers are "
+     "released alongside it, and they satisfy the expected consistency check against the grid (the banded tendons "
+     "account for 12% to 60% of the total steel mass, the share rising with the banded span).")
 heading(None, "CONFLICTS OF INTEREST")
 para("The authors declare no conflict of interest.")
 

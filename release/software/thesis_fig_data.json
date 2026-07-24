@@ -1,0 +1,116 @@
+{
+ "chart": "fig_5_22_banded_X9",
+ "description": "Banded (Y) prestressing steel, fcu=40 MPa, X=9.0 m",
+ "x_span_m": 9.0,
+ "fcu_mpa": 40,
+ "y_spans_m": [
+  6.0,
+  7.0,
+  8.0,
+  9.0,
+  10.0
+ ],
+ "units": "kg (total mass of banded tendons in the Y-direction)",
+ "provenance": "recovered from the vector chart geometry of the thesis PDF (page 112); calibrated on the chart's printed axis labels",
+ "series": [
+  {
+   "sdl_kn_m2": 2,
+   "ll_kn_m2": 2,
+   "kg": [
+    134.0,
+    470.8,
+    908.7,
+    1632.8,
+    2107.8
+   ]
+  },
+  {
+   "sdl_kn_m2": 2,
+   "ll_kn_m2": 3,
+   "kg": [
+    218.2,
+    608.9,
+    1137.7,
+    1925.9,
+    2394.1
+   ]
+  },
+  {
+   "sdl_kn_m2": 2,
+   "ll_kn_m2": 4,
+   "kg": [
+    275.4,
+    811.0,
+    1400.4,
+    2222.3,
+    2781.4
+   ]
+  },
+  {
+   "sdl_kn_m2": 3,
+   "ll_kn_m2": 2,
+   "kg": [
+    218.2,
+    608.9,
+    1137.7,
+    1925.9,
+    2394.1
+   ]
+  },
+  {
+   "sdl_kn_m2": 3,
+   "ll_kn_m2": 3,
+   "kg": [
+    302.4,
+    743.6,
+    1363.4,
+    2222.3,
+    2781.4
+   ]
+  },
+  {
+   "sdl_kn_m2": 3,
+   "ll_kn_m2": 4,
+   "kg": [
+    332.7,
+    844.7,
+    1629.5,
+    2515.3,
+    3259.7
+   ]
+  },
+  {
+   "sdl_kn_m2": 4,
+   "ll_kn_m2": 2,
+   "kg": [
+    275.4,
+    811.0,
+    1400.4,
+    2222.3,
+    2781.4
+   ]
+  },
+  {
+   "sdl_kn_m2": 4,
+   "ll_kn_m2": 3,
+   "kg": [
+    332.7,
+    844.7,
+    1629.5,
+    2515.3,
+    3259.7
+   ]
+  },
+  {
+   "sdl_kn_m2": 4,
+   "ll_kn_m2": 4,
+   "kg": [
+    443.8,
+    1016.4,
+    1781.0,
+    2852.2,
+    3498.9
+   ]
+  }
+ ]
+}
