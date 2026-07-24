@@ -7,9 +7,15 @@ ptaid/data.json — the same 675-case grid that reproduces the thesis tables
 exactly. One figure per fixed X-span (6, 8, 10 m) at fcu = 30 MPa; three stacked
 panels per figure (SDL = 2, 3, 4 kN/m²), each showing the live-load family.
 
+Every panel of a family shares one value axis, and the two X = 8 m figures (30 and
+40 MPa, paper Figs 5 and 10) share theirs with each other. Per-panel autoscaling
+would make each panel fill its box identically and so hide the very effects the
+figures exist to show -- see family_ylim().
+
 Run from the repo root:  python3 software/plot_curves.py
 """
 import json
+import math
 import os
 
 import matplotlib
@@ -28,8 +34,27 @@ LL = [2, 3, 4]
 STYLE = {2: ("-", "D"), 3: ("-.", "s"), 4: ("--", "^")}
 
 
-def plot_family(x, fcu=30):
-    fig, axes = plt.subplots(3, 1, figsize=(3.3, 6.4), sharex=True)
+def family_ylim(x, fcus, pad=0.5):
+    """Common value-axis limits covering every panel of an X family.
+
+    Letting each panel autoscale is actively misleading here: the three SDL
+    panels then fill their boxes identically and the ~1 kg/m2 shift between load
+    levels becomes invisible, and two figures of the same X family at different
+    fcu land on different axes, so the concrete-grade effect cannot be read off
+    the page either. One range per family fixes both.
+    """
+    vals = [DATA[str(x)][f"D{dl}L{ll}"][str(y)][str(f)]
+            for f in fcus for dl in (2, 3, 4) for ll in LL for y in YS]
+    lo = math.floor(min(vals) / pad) * pad
+    # one extra half-step of headroom so the corner "SDL = ..." label always sits
+    # clear of the topmost curve (at X = 6 m it otherwise lands on it)
+    hi = math.ceil(max(vals) / pad) * pad + pad
+    return lo, hi
+
+
+def plot_family(x, fcu=30, ylim=None):
+    # sharey: the SDL panels are meant to be compared with each other
+    fig, axes = plt.subplots(3, 1, figsize=(3.3, 6.4), sharex=True, sharey=True)
     for ax, dl in zip(axes, (2, 3, 4)):
         for ll in LL:
             rates = [DATA[str(x)][f"D{dl}L{ll}"][str(y)][str(fcu)] for y in YS]
@@ -37,15 +62,22 @@ def plot_family(x, fcu=30):
             ax.plot(YS, rates, ls, marker=mk, color="black", markersize=4.5,
                     markerfacecolor="white", linewidth=1.2,
                     label=f"LL = {ll} kN/m²")
-        ax.text(0.03, 0.9, f"SDL = {dl} kN/m²", transform=ax.transAxes,
-                fontsize=8, va="top")
+        ax.text(0.03, 0.94, f"SDL = {dl} kN/m²", transform=ax.transAxes,
+                fontsize=8, va="top",
+                bbox=dict(boxstyle="square,pad=0.15", facecolor="white",
+                          edgecolor="none"))
         ax.grid(True, which="both", color="0.85", linewidth=0.5)
         ax.yaxis.set_major_locator(MultipleLocator(1))
         ax.set_ylabel("Steel rate (kg/m²)", fontsize=8)
         ax.tick_params(labelsize=7)
         ax.set_xlim(6, 10)
-        ax.legend(fontsize=6.5, loc="lower right", framealpha=0.9,
-                  handlelength=2.4, borderpad=0.3)
+        ax.set_ylim(*(ylim or family_ylim(x, [fcu])))
+    # one legend for the figure: the live-load styling is identical in all three
+    # panels, and on a shared axis a per-panel legend lands on top of the curves
+    # "best" rather than a fixed corner: the free corner differs between families
+    # (the X = 10 m curves dip then climb steeply, filling the lower right)
+    axes[0].legend(fontsize=6.5, loc="best", framealpha=0.9,
+                   handlelength=2.4, borderpad=0.3)
     axes[-1].set_xlabel("Span in the Y-direction (m)", fontsize=8)
     axes[0].set_title(f"$f_{{cu}}$ = {fcu} MPa,  X = {x}.0 m", fontsize=9)
     fig.tight_layout(h_pad=0.6)
@@ -172,7 +204,10 @@ def plot_design_chart():
     cf = ax.contourf(xs, xs, Z, levels=levels, cmap="Greys", vmin=Z.min() - 1.2,
                      alpha=0.85, extend="neither")
     cs = ax.contour(xs, xs, Z, levels=levels, colors="black", linewidths=0.7)
-    ax.clabel(cs, inline=True, fontsize=6.5, fmt="%.1f", inline_spacing=3)
+    # label every whole kg/m2 only: labelling all 0.5 steps crowded the contours
+    # and pushed labels onto the axes, where they were clipped mid-digit
+    ax.clabel(cs, levels=[lv for lv in levels if lv % 1 == 0],
+              inline=True, fontsize=6.5, fmt="%.1f", inline_spacing=3)
     ax.plot(*np.meshgrid(xs, xs), marker=".", color="black", markersize=2.5,
             linestyle="none")
     ax.set_xlabel("Span in the X-direction (m)", fontsize=8)
@@ -252,11 +287,16 @@ PANEL_NOTE = "3 × 3 panels"
 
 
 if __name__ == "__main__":
+    # Figs 5 and 10 are the same X = 8 m family at 30 and 40 MPa and the paper
+    # invites the reader to compare them directly, so they must share one value
+    # axis covering both grades -- otherwise each autoscales and the concrete-grade
+    # effect the pair exists to show is scaled away.
+    X8_YLIM = family_ylim(8, [30, 40])
     for x in (6, 8, 10):
-        print("wrote", plot_family(x))
+        print("wrote", plot_family(x, ylim=X8_YLIM if x == 8 else None))
     # strength-comparison figure for the appendix: same X = 8.0 m family at 40 MPa,
     # to sit beside the 30 MPa Fig. 5 and show the marginal effect of concrete grade
-    print("wrote", plot_family(8, fcu=40))
+    print("wrote", plot_family(8, fcu=40, ylim=X8_YLIM))
     print("wrote", plot_study_plan())
     print("wrote", plot_tornado())
     print("wrote", plot_design_chart())
