@@ -240,8 +240,15 @@
         banded the other direction — tap <b>⇄ swap</b> to apply it; <i>Local</i> shows how much the
         rate moves per metre of span, per kN/m² of load and per 5 MPa of strength.</p>
         <p><b>4. Explore the chart.</b> Hover or drag across it to read every curve at that span.
-        Each curve is a live-load level; the panels/labels track your current dead load and f<sub>cu</sub>.</p>
-        <p><b>5. Buttons.</b> <b>▶ Demo</b> plays a short guided tour; <b>Table</b> lists the numbers;
+        Each curve is a live-load level; the panels/labels track your current dead load and f<sub>cu</sub>.
+        The chart sweeps <b>one</b> span and holds the other — the heading says which, e.g.
+        "vs. span Y, at X&nbsp;=&nbsp;9.0&nbsp;m". Moving the held span's slider reshapes the whole
+        family.</p>
+        <p><b>5. Buttons.</b> <b>Sweep X / Sweep Y</b> chooses which span runs along the bottom —
+        a change of <i>view</i> only, leaving your bay alone (unlike <b>⇄ swap</b> above, which
+        transposes the bay itself and changes the design). Worth trying both: across this grid the
+        X span moves the rate slightly more than the Y span does.
+        <b>▶ Demo</b> plays a short guided tour; <b>Table</b> lists the numbers;
         <b>↺</b> resets to the worked example. The address bar keeps your inputs, so you can bookmark
         or share a specific query.</p>
         <p><b>Out of range?</b> Beyond the studied grid (spans 6–10 m, loads 2–4 kN/m²,
@@ -284,6 +291,8 @@
         </div>
         <div class="btns">
           <button class="toggle" id="demobtn" aria-pressed="false">▶ Demo</button>
+          <button class="toggle" id="sweepbtn" aria-pressed="false"
+                  title="Plot the rate against the X span instead, holding Y (a change of view, not of the bay)">Sweep X</button>
           <button class="toggle" id="tbtn" aria-pressed="false">Table</button>
           <button class="toggle" id="resetbtn" title="Restore the worked-example defaults">↺</button>
         </div>
@@ -435,6 +444,11 @@ function readHash(){
   const h=new URLSearchParams(location.hash.slice(1));
   IDS.forEach(id=>{ const v=parseFloat(h.get(id)); if(!isNaN(v)) $(id).value=v; });
   if(h.get('research')==='1') $('research').checked=true;
+  if(h.get('sweep')==='x'){
+    sweep='x';
+    $('sweepbtn').textContent='Sweep Y';
+    $('sweepbtn').setAttribute('aria-pressed',true);
+  }
 }
 let hashT=0;
 function writeHash(){
@@ -442,7 +456,8 @@ function writeHash(){
   hashT=setTimeout(()=>{
     const p=readInputs();
     history.replaceState(null,'','#'+IDS.map(id=>id+'='+p[id]).join('&')
-      +($('research').checked?'&research=1':''));
+      +($('research').checked?'&research=1':'')
+      +(sweep==='x'?'&sweep=x':''));
   },250);
 }
 
@@ -461,10 +476,11 @@ const inHardLimits=p=>p.x>=4&&p.x<=13&&p.y>=4&&p.y<=13&&p.dl>=0&&p.dl<=7&&p.ll>=
 // label the rest as held vs queried.
 function setChartTitle(p, extra){
   const ns=v=>`<span class="num">${(Math.round(v*10)/10).toFixed(1)}</span>`;
+  const sw=AXLABEL[sweep], hd=AXLABEL[heldAxis()];
   let sub=`also held: DL ${ns(p.dl)} · f<sub>cu</sub> ${ns(p.fcu)}`
-        + ` · curves LL 2/3/4 — query at Y ${ns(p.y)} m`;
+        + ` · curves LL 2/3/4 — query at ${sw} ${ns(p[sweep])} m`;
   if(extra) sub+=extra;
-  $('ctitle').innerHTML=`Steel rate vs. span Y, at X = ${ns(p.x)} m`
+  $('ctitle').innerHTML=`Steel rate vs. span ${sw}, at ${hd} = ${ns(p[heldAxis()])} m`
     +`<br><span class="ctitle-sub">${sub}</span>`;
 }
 function refuse(p,msg){
@@ -551,14 +567,27 @@ function chartGeom(){
   const svg=$('chart'), W=svg.clientWidth||900, H=svg.clientHeight||320;
   return {svg,W,H,pw:W-M.l-M.r,ph:H-M.t-M.b};
 }
+// Which span the chart sweeps along its horizontal axis; the other one is held.
+// The estimator is symmetric in the two spans, so this is purely a change of view —
+// no different physics. It matters because the X span carries the LARGER main effect
+// of the two (paper Fig. 8: 1.87 vs 1.56 kg/m² over 6-10 m), so a Y-only chart hides
+// the more influential axis.
+let sweep='y';
+const heldAxis=()=>sweep==='y'?'x':'y';
+const AXLABEL={x:'X',y:'Y'};
+// rate at sweep-axis value v, holding the other span at its query value
+// (named sweepRate: rateAt is the parity-core grid interpolator, do not shadow it)
+const sweepRate=(p,v,ll)=>sweep==='y' ? estimate(p.x,v,p.dl,ll,p.fcu).rate
+                                      : estimate(v,p.y,p.dl,ll,p.fcu).rate;
+
 // Right edge of the span axis: follows the query span CONTINUOUSLY (no integer
 // stepping), so it stays at 10 m for in-grid work and extends smoothly only when
 // the span itself goes beyond 10 m (the scene-4 extrapolation sweep).
-function chartYMax(p){ return Math.max(10, Math.min(13, (+p.y||10))); }
+function chartYMax(p){ return Math.max(10, Math.min(13, (+p[sweep]||10))); }
 function seriesData(p){
   const ymax=chartYMax(p);
   const xs=[]; for(let y=6;y<=ymax+0.001;y+=0.1)xs.push(Math.round(y*10)/10);
-  return SERIES.map(s=>({...s,pts:xs.map(y=>[y,estimate(p.x,y,p.dl,s.ll,p.fcu).rate])}));
+  return SERIES.map(s=>({...s,pts:xs.map(v=>[v,sweepRate(p,v,s.ll)])}));
 }
 function drawChart(p){
   const {svg,W,H,pw,ph}=chartGeom();
@@ -581,7 +610,8 @@ function drawChart(p){
   // family extrapolation is judged from the values the SERIES actually use (X, DL,
   // fcu shared by all three curves) — NOT the query LL, whose curves plot at the
   // in-grid LL=2/3/4 (query LL affects only the query marker), and NOT Y (swept).
-  const famExtrap=(p.x<6||p.x>10||p.dl<2||p.dl>4||p.fcu<30||p.fcu>40);
+  const held=p[heldAxis()];
+  const famExtrap=(held<6||held>10||p.dl<2||p.dl>4||p.fcu<30||p.fcu>40);
   // Band labels must stay inside the plot. On a phone the plot is ~250 px wide and
   // the full wording is wider than that, so it used to run off the right edge and
   // get cut mid-word ("...deflection/punching not"). Measure, fall back to shorter
@@ -618,7 +648,7 @@ function drawChart(p){
   g+=`<line x1="${M.l}" y1="${M.t+ph}" x2="${M.l+pw}" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1"/>`;
   for(let y=6;y<=YMAX;y++)
     g+=`<text x="${sx(y)}" y="${M.t+ph+18}" text-anchor="middle">${y}</text>`;
-  g+=`<text x="${M.l+pw/2}" y="${H-4}" text-anchor="middle">Span Y (m)</text>`;
+  g+=`<text x="${M.l+pw/2}" y="${H-4}" text-anchor="middle">Span ${AXLABEL[sweep]} (m)</text>`;
   g+=`<text transform="translate(12 ${M.t+ph/2}) rotate(-90)" text-anchor="middle">Steel rate (kg/m²)</text>`;
   // series
   data.forEach(s=>{
@@ -647,11 +677,12 @@ function drawChart(p){
   // a Y below the 6 m axis start, or a rate outside the vertical scale, would
   // otherwise misrepresent the query (clamped X-position) or vanish silently.
   const qv=estimate(p.x,p.y,p.dl,p.ll,p.fcu).rate;
-  const onChart=(p.y>=6 && p.y<=YMAX && qv>=lo && qv<=hi);
+  const qs=p[sweep];
+  const onChart=(qs>=6 && qs<=YMAX && qv>=lo && qv<=hi);
   if(onChart){
     const onFamily=(p.ll===2||p.ll===3||p.ll===4);
     const qcol=onFamily?css(SERIES.find(s=>s.ll===p.ll).var):css('--ink-2');
-    g+=`<circle cx="${sx(p.y)}" cy="${sy(qv)}" r="6" fill="${qcol}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
+    g+=`<circle cx="${sx(qs)}" cy="${sy(qv)}" r="6" fill="${qcol}" stroke="${css('--surface-1')}" stroke-width="2"/>`;
   }
   // hover capture
   g+=`<line id="xhair" x1="0" y1="${M.t}" x2="0" y2="${M.t+ph}" stroke="${css('--axis')}" stroke-width="1" style="display:none"/>`;
@@ -679,7 +710,7 @@ function onChartMove(e){
     const q=s.pts.find(q=>Math.abs(q[0]-y)<1e-6)||s.pts[s.pts.length-1];
     return `<div class="ttrow"><span class="chip" style="background:${css(s.var)};display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px"></span>LL=${s.ll}: <b class="ttn">${q[1].toFixed(2)}</b> kg/m²</div>`;
   }).join('');
-  tt.innerHTML=`<div style="margin-bottom:3px">Y = <b class="ttn">${y.toFixed(1)}</b> m</div>${rows}`;
+  tt.innerHTML=`<div style="margin-bottom:3px">${AXLABEL[sweep]} = <b class="ttn">${y.toFixed(1)}</b> m</div>${rows}`;
   tt.style.display='block';
   // keep the tooltip fully inside the card: clamp horizontally, flip above the
   // cursor near the bottom edge so it never runs off-screen (it can't be scrolled to).
@@ -714,12 +745,21 @@ $('resetbtn').onclick=()=>{
   setF('x',9); setF('y',7); setF('dl',4); setF('ll',4); setF('fcu',40); update();
 };
 function drawTable(p){
-  const rows=YG.map(y=>{
-    const cells=SERIES.map(s=>estimate(p.x,y,p.dl,s.ll,p.fcu).rate.toFixed(2)).map(v=>`<td>${v}</td>`).join('');
-    return `<tr><td>Y = ${y} m</td>${cells}</tr>`;
+  const rows=YG.map(v=>{
+    const cells=SERIES.map(s=>sweepRate(p,v,s.ll).toFixed(2)).map(c=>`<td>${c}</td>`).join('');
+    return `<tr><td>${AXLABEL[sweep]} = ${v} m</td>${cells}</tr>`;
   }).join('');
   $('tablewrap').innerHTML=`<table><thead><tr><th>Span</th>${SERIES.map(s=>`<th>${s.name} (kg/m²)</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 }
+// Swap which span the chart sweeps. Distinct from the insights "swap" button:
+// that TRANSPOSES the bay (a different design), this only changes the view.
+$('sweepbtn').onclick=()=>{
+  if(demo.running) return;                     // the tour narrates a Y sweep
+  sweep = sweep==='y' ? 'x' : 'y';
+  $('sweepbtn').textContent = 'Sweep '+AXLABEL[heldAxis()];
+  $('sweepbtn').setAttribute('aria-pressed', sweep==='x');
+  update();
+};
 $('tbtn').onclick=()=>{
   const t=$('tablewrap'),c=$('chartwrap'),on=t.style.display!=='block';
   t.style.display=on?'block':'none'; c.style.display=on?'none':'block';
@@ -832,12 +872,16 @@ function setControlsLocked(on){
   inputs.forEach(el=>{ el.disabled=on; el.title=why; });
   IDS.forEach(id=>{ const r=$(id+'r'); if(r){ r.disabled=on; r.title=why; } });
   const rs=$('research'); rs.disabled=on; rs.title=why;
+  const sb=$('sweepbtn'); sb.disabled=on; if(on) sb.title=why;
   document.querySelector('.controlscard').classList.toggle('demolock',on);
 }
 
 function stopDemo(restore){
   demo.running=false; demo.frame=null; cancelAnimationFrame(demo.raf); clearTimeout(demo.timer);
   setControlsLocked(false);
+  sweep=demo.sweep0||'y';
+  $('sweepbtn').textContent='Sweep '+AXLABEL[heldAxis()];
+  $('sweepbtn').setAttribute('aria-pressed', sweep==='x');
   $('research').checked=demo.research0||false;   // demo never leaves research mode on
   $('demobtn').textContent='▶ Demo'; $('demobtn').classList.remove('active');
   $('demobtn').setAttribute('aria-pressed',false);
@@ -848,6 +892,9 @@ function stopDemo(restore){
 $('demobtn').onclick=()=>{
   if(demo.running){ stopDemo(true); return; }
   demo.running=true; demo.research0=$('research').checked;
+  // the tour's captions narrate a Y-span sweep, so it takes the Y view and gives
+  // back whichever the reader had chosen
+  demo.sweep0=sweep; sweep='y';
   setControlsLocked(true);
   $('demobtn').textContent='■ Stop'; $('demobtn').classList.add('active');
   $('demobtn').setAttribute('aria-pressed',true);
