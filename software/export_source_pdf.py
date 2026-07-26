@@ -100,16 +100,19 @@ def build_html():
     <h1>PT Slab Design Aid (ptaid) — Source-Code Listing</h1>
     <p>Open-source estimator of prestressing-steel rate and preliminary thickness for
     two-way post-tensioned flat slabs per the Egyptian Code of Practice (ECP&nbsp;203-2020),
-    by multilinear interpolation over the 675-case parametric grid of Kotb (2025),
-    Cairo University, with physics-scaled extrapolation beyond the studied ranges.</p>
+    by multilinear interpolation over the 675-case parametric grid of Kotb, Kamsheh
+    &amp; Abdallah, &ldquo;Design Aid Curves for Two-Way Post-Tensioned Flat Slabs
+    (ECP&nbsp;203)&rdquo; (IOCCI 2026, MDPI Engineering Proceedings; in press), with
+    physics-scaled extrapolation beyond the studied ranges. Please cite that paper.</p>
     <p>This document is a <b>source-code listing</b> for independent review: the Python package
     (<code>estimate</code> / <code>estimate_extended</code>), its command-line interface,
     the data-extraction, figure-plotting and statistics provenance scripts, the automated test suite,
     and the self-contained web calculator. It is <b>not</b> the full distributable: the 675-value
     data grid (<code>software/ptaid/data.json</code>) is elided from the listing and the appendix
     tables are two-decimal-rounded, so the grid cannot be reconstructed from this PDF — obtain it
-    from the release archive. The grid reproduces the published thesis tables (with one documented
-    correction and two-decimal rounding — see the paper's Data Availability Statement).</p>
+    from the release archive. The grid reproduces the tables published in the paper's Appendix B
+    (with one documented correction and two-decimal rounding — see its Data Availability
+    Statement).</p>
     <p class="meta">Repository: github.com/Kamsheh96/civil-paper &nbsp;·&nbsp; listing fingerprint {head}
     (source files, LF-normalized; excludes data.json) &nbsp;·&nbsp; feasibility estimates only — verify by detailed design.</p>
     <p class="meta">Full SHA-256 manifest (including <code>data.json</code>):</p>

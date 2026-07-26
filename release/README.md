@@ -3,10 +3,12 @@
 Public release of the dataset and software accompanying:
 
 > Kotb, H. M., Kamsheh, R., & Abdallah, H. A. A. — *Design Aid Curves for Two-Way
-> Post-Tensioned Flat Slabs (ECP 203)*, derived from Kotb, H. M. (2025),
-> "Design Aids for Post-Tensioned Concrete Slabs According to the Egyptian Code",
-> M.Sc. thesis, Cairo University. Conference paper: IOCCI 2026 (MDPI *Engineering
-> Proceedings*, submission in preparation).
+> Post-Tensioned Flat Slabs (ECP 203)*, IOCCI 2026 (MDPI *Engineering Proceedings*;
+> in press).
+
+**Cite the paper above.** The 675-case grid was produced for the first author's
+M.Sc. research and is published in full as Appendix B of that paper, which is the
+authoritative printed source for every value here.
 
 ## What this contains
 
@@ -32,7 +34,7 @@ Public release of the dataset and software accompanying:
 - **`software/extract_data.py`** — provenance: documents the extraction rules
   and the single correction (below). This release is a software + data
   SNAPSHOT: the grid cannot be regenerated from this repository alone (the
-  thesis PDF and the RAM Concept models are not distributed).
+  source PDF and the RAM Concept models are not distributed).
 - **`software/tests/`** + CI — grid fidelity, interpolation behaviour, domain
   gating, DL/LL symmetry, and byte-level JS/Python parity of the web calculator.
 
@@ -47,8 +49,8 @@ python -m pytest software/tests/    # 31 tests (needs pytest; node for the parit
 
 ## Provenance & corrections (complete log)
 
-- Authoritative source: the published thesis tables (Tables 5.2–5.6).
-- One documented correction (`KNOWN_CORRECTIONS` in `extract_data.py`): thesis
+- Authoritative source: the grid as published in the paper (Appendix B, Tables B1–B5).
+- One documented correction (`KNOWN_CORRECTIONS` in `extract_data.py`): the source
   Table 5.5 prints 4.58 kg/m² at X=9 m, SDL=LL=3 kN/m², Y=6 m, fcu=40 MPa —
   physically inconsistent (exceeds its 35 MPa neighbour 3.77); the as-run value **3.40** was
   confirmed by the first author against the source workbook, Sheet1 (Jul 2026).

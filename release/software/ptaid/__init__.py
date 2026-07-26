@@ -3,7 +3,9 @@
 Estimates the prestressing steel rate (kg/m²) and a preliminary slab thickness
 for two-way post-tensioned flat slabs designed to the Egyptian Code of Practice
 (ECP 203-2020), by multilinear interpolation over the 675-case parametric grid
-of Kotb (2025), M.Sc. thesis, Cairo University.
+of Kotb, Kamsheh & Abdallah, "Design Aid Curves for Two-Way Post-Tensioned Flat
+Slabs (ECP 203)" — the accompanying paper, which tabulates the complete grid in
+its Appendix B. Cite that paper, not this docstring.
 
 Scope (do not extrapolate): gravity loads only; uniform tendons in X, banded in
 Y; spans 6.0–10.0 m in both directions; superimposed dead and live loads

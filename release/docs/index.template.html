@@ -195,7 +195,7 @@
       <div class="modal-body">
         <p><b>PT Slab Design Aid</b>: a prestressing-steel estimator for two-way post-tensioned flat
         slabs per the Egyptian Code of Practice (ECP&nbsp;203-2020), interpolating the 675-case
-        parametric grid of Kotb (2025), Cairo University.</p>
+        parametric grid of the accompanying paper (Appendix B).</p>
         <p><b>Scope:</b> gravity loads only · uniform tendons in X, banded in Y · regular column grids ·
         spans 6–10 m · superimposed dead &amp; live load 2–4 kN/m² · f<sub>cu</sub> 30–40 MPa. Outside
         this applicability domain the calculator returns <b>no value</b> — the study's applicability box
@@ -216,8 +216,9 @@
         analysis with ECP 203-2020 limits); in a cross-software check RAM returned on average ~5%
         less steel than ADAPT Builder (individual bays −16% to +2%), so every value carries
         cross-software modelling uncertainty of that order on top of the interpolation band.</p>
-        <p><b>Source:</b> Kotb, H. M. (2025), <i>Design Aids for Post-Tensioned Concrete Slabs
-        According to the Egyptian Code</i>, M.Sc. thesis, Cairo University ·
+        <p><b>Please cite:</b> Kotb, H. M., Kamsheh, R. &amp; Abdallah, H. A. A.,
+        <i>Design Aid Curves for Two-Way Post-Tensioned Flat Slabs (ECP&nbsp;203)</i>,
+        IOCCI 2026 (MDPI <i>Engineering Proceedings</i>; in press) ·
         <a href="https://github.com/Kamsheh96/civil-paper">code &amp; paper</a> ·
         <code>python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40</code></p>
       </div>

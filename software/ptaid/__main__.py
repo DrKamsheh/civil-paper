@@ -8,7 +8,8 @@ def main():
     ap = argparse.ArgumentParser(
         prog="ptaid",
         description="Prestressing steel rate estimator for two-way PT flat slabs "
-                    "(ECP 203-2020 parametric design aids, Kotb 2025).")
+                    "(ECP 203-2020 parametric design aids; cite Kotb, Kamsheh & "
+                    "Abdallah, IOCCI 2026).")
     ap.add_argument("--x", type=float, required=True, help="span in X direction, m (uniform tendons)")
     ap.add_argument("--y", type=float, required=True, help="span in Y direction, m (banded tendons)")
     ap.add_argument("--dead", type=float, required=True, help="superimposed dead load, kN/m2")
