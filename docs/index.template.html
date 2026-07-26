@@ -108,6 +108,9 @@
   .research{display:flex;gap:8px;align-items:flex-start;margin-top:12px;
             font-size:11.5px;line-height:1.45;color:var(--ink-2);cursor:pointer}
   .research input{margin-top:2px;accent-color:#e5484d}
+  /* the demo drives the inputs itself; dim them so they do not look editable */
+  .controlscard.demolock{opacity:.55}
+  .controlscard.demolock .ctl label,.controlscard.demolock .research{cursor:not-allowed}
   .provnote{margin-top:8px;font-size:10.5px;line-height:1.45;color:var(--ink-muted)}
   /* collapsible: open on the desktop dashboard, collapsed on a phone where four
      lines of caveat crowd out the controls (state set in script, so a reader who
@@ -808,8 +811,23 @@ function runTimeline(tl, i){
   else if(step.tween){ tweenTo(step.tween, step.ms*DEMO_SPEED, next); }
   else if('research' in step){ $('research').checked=step.research; update(); next(); }
 }
+// While the tour runs it drives every input itself, so edits made during it were
+// silently overwritten on the next frame and thrown away at the end. Worse, the
+// research checkbox could be unticked during the tour's own out-of-grid sweep,
+// leaving the tour rendering an out-of-domain refusal instead of the extrapolation
+// it is narrating. Lock the controls for the duration and say so, rather than
+// leaving live-looking widgets that do nothing.
+function setControlsLocked(on){
+  const why=on?'Paused while the demo is running — press Stop to edit':'';
+  inputs.forEach(el=>{ el.disabled=on; el.title=why; });
+  IDS.forEach(id=>{ const r=$(id+'r'); if(r){ r.disabled=on; r.title=why; } });
+  const rs=$('research'); rs.disabled=on; rs.title=why;
+  document.querySelector('.controlscard').classList.toggle('demolock',on);
+}
+
 function stopDemo(restore){
   demo.running=false; demo.frame=null; cancelAnimationFrame(demo.raf); clearTimeout(demo.timer);
+  setControlsLocked(false);
   $('research').checked=demo.research0||false;   // demo never leaves research mode on
   $('demobtn').textContent='▶ Demo'; $('demobtn').classList.remove('active');
   $('demobtn').setAttribute('aria-pressed',false);
@@ -820,6 +838,7 @@ function stopDemo(restore){
 $('demobtn').onclick=()=>{
   if(demo.running){ stopDemo(true); return; }
   demo.running=true; demo.research0=$('research').checked;
+  setControlsLocked(true);
   $('demobtn').textContent='■ Stop'; $('demobtn').classList.add('active');
   $('demobtn').setAttribute('aria-pressed',true);
   if($('tablewrap').style.display==='block') $('tbtn').onclick();  // ensure chart view

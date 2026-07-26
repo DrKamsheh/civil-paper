@@ -423,3 +423,34 @@ def test_recovered_banded_figure_data_is_consistent_with_the_grid():
             assert 0 < kg < total, f"banded {kg} kg not a subset of total {total:.0f} kg"
             shares.append(kg / total)
         assert shares == sorted(shares), f"banded share not rising with Y for D{sdl}L{ll}"
+
+
+def test_demo_locks_the_controls_it_drives():
+    """Wiring guard for the web demo's ownership of the inputs.
+
+    While the guided demo runs it drives every input itself, so a mid-demo edit is
+    overwritten on the next frame. Two concrete failures came out of that: a reader
+    could tick "Research mode" during the tour and have the click silently thrown
+    away at the end, and unticking it during the tour's own out-of-grid sweep left
+    the tour rendering an out-of-domain refusal instead of the extrapolation it was
+    narrating. The fix locks the controls for the duration.
+
+    This is a structural check on the template (the behaviour itself was verified in
+    a headless browser); it fails if the lock/unlock wiring is dropped or the
+    research checkbox stops being covered.
+    """
+    tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), "docs", "index.template.html")
+    if not os.path.exists(tpl):
+        pytest.skip("template not present in this package")
+    with open(tpl, encoding="utf-8") as f:
+        src = f.read()
+    assert "function setControlsLocked(" in src
+    # the research checkbox and both input flavours are covered by the lock
+    body = src.split("function setControlsLocked(")[1].split("\n}")[0]
+    for needed in ("inputs.forEach", "$(id+'r')", "$('research')", "demolock"):
+        assert needed in body, f"setControlsLocked no longer covers {needed}"
+    # engaged when the demo starts, released when it stops
+    assert "setControlsLocked(true)" in src and "setControlsLocked(false)" in src
+    stop = src.split("function stopDemo(")[1].split("\n}")[0]
+    assert "setControlsLocked(false)" in stop, "stopDemo must release the lock"
