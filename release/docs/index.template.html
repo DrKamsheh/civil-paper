@@ -109,6 +109,15 @@
             font-size:11.5px;line-height:1.45;color:var(--ink-2);cursor:pointer}
   .research input{margin-top:2px;accent-color:#e5484d}
   .provnote{margin-top:8px;font-size:10.5px;line-height:1.45;color:var(--ink-muted)}
+  /* collapsible: open on the desktop dashboard, collapsed on a phone where four
+     lines of caveat crowd out the controls (state set in script, so a reader who
+     opens it keeps it open) */
+  .provnote summary{cursor:pointer;list-style:none;color:var(--ink-2);
+                    padding:2px 0;font-size:11px}
+  .provnote summary::-webkit-details-marker{display:none}
+  .provnote summary::before{content:"▸ ";color:var(--ink-muted)}
+  .provnote[open] summary::before{content:"▾ "}
+  .provnote[open] summary{margin-bottom:2px}
   #tablewrap{display:none;overflow:auto;margin-top:8px;flex:1;min-height:0}
   table{border-collapse:collapse;width:100%;font-size:12.5px}
   th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid);
@@ -122,6 +131,23 @@
   /* fixed-width number slots so the rows never reflow as the values change */
   .tt .ttn{display:inline-block;min-width:4.4ch;text-align:right;font-variant-numeric:tabular-nums}
   .tt .ttrow{margin-top:1px}
+  /* The dashboard above pins .wrap to the viewport (height:100dvh; overflow:hidden)
+     and lets the chart flex to fill it. That only works while the viewport is tall
+     enough to hold the header, chart card and controls. On a phone it is not: the
+     cards were squeezed past their intrinsic height and their text spilled out of
+     the clipped container, so the modelling note landed on top of the sliders and
+     the out-of-domain banner was cut mid-sentence. Below that threshold, stop
+     pinning to the viewport and let the page scroll normally. */
+  @media (max-width:520px), (max-height:640px){
+    .wrap{height:auto;min-height:100dvh;overflow:visible}
+    .dash{flex:none}
+    .chartcard{flex:none}
+    /* the chart no longer gets its height from the flex fill, so give it one */
+    #chartwrap{flex:none;height:240px;min-height:0}
+    #tablewrap{flex:none;max-height:60vh}
+    /* never clip a refusal or warning mid-sentence: the page scrolls now */
+    .warns{max-height:none;overflow-y:visible}
+  }
   /* Mobile: condense vertically so the whole tool fits with minimal scrolling */
   @media (max-width:520px){
     .wrap{padding:8px;gap:7px}
@@ -135,10 +161,12 @@
     .controlscard .controls{gap:8px 10px}   /* a touch more room now that it's the thumb bar */
     .ctl input[type=range]{height:16px}      /* taller track for easier thumb dragging */
     .controls{gap:5px 10px}
-    /* narrower number box on mobile (~half) so the slider gets the extra width */
-    .ctl{row-gap:1px;grid-template-columns:1fr 34px}
+    /* number box: wide enough for the 4-character values the sliders produce
+       ("8.65", "10.0") without clipping, but still leaving the slider most of
+       the row */
+    .ctl{row-gap:1px;grid-template-columns:1fr 46px}
     .ctl label{font-size:10.5px;line-height:1.2}
-    .ctl input[type=number]{width:34px;padding:4px 3px;font-size:11.5px}
+    .ctl input[type=number]{width:46px;padding:4px 4px;font-size:11.5px}
     .ctl input[type=range]{height:12px}
     #chartwrap{min-height:160px;margin-top:6px}
     .tiles{margin-top:8px;padding-top:8px;gap:10px}
@@ -266,10 +294,11 @@
         <div class="tile"><div class="k">Steel / panel</div><div class="v" id="panel">–</div><div class="u">kg</div></div>
       </div>
       <div class="warns" id="warns"></div>
-      <div class="provnote">Grid computed in RAM Concept (ACI-based analysis, ECP 203-2020 limits);
+      <details class="provnote" id="provnote"><summary>Modelling uncertainty</summary>
+        Grid computed in RAM Concept (ACI-based analysis, ECP 203-2020 limits);
         in a cross-software check RAM returned on average ~5% less steel than ADAPT Builder
         (individual bays −16% to +2%) — treat every value as carrying cross-software modelling
-        uncertainty of that order, mostly one-sided, in addition to the ± interpolation band.</div>
+        uncertainty of that order, mostly one-sided, in addition to the ± interpolation band.</details>
       <div class="tt" id="tt"></div>
     </section>
   </div>
@@ -540,15 +569,32 @@ function drawChart(p){
   // fcu shared by all three curves) — NOT the query LL, whose curves plot at the
   // in-grid LL=2/3/4 (query LL affects only the query marker), and NOT Y (swept).
   const famExtrap=(p.x<6||p.x>10||p.dl<2||p.dl>4||p.fcu<30||p.fcu>40);
+  // Band labels must stay inside the plot. On a phone the plot is ~250 px wide and
+  // the full wording is wider than that, so it used to run off the right edge and
+  // get cut mid-word ("...deflection/punching not"). Measure, fall back to shorter
+  // wording, drop the label entirely if even that will not fit, and clamp the
+  // centre so a label for a narrow band cannot overhang the axes.
+  const textW=(s)=>s.length*5.7;              // ~11 px system-ui average advance
+  const bandLabel=(cx,texts)=>{
+    const pick=texts.find(t=>textW(t)<=pw-6);
+    if(!pick) return '';
+    const half=textW(pick)/2;
+    const x=Math.min(Math.max(cx,M.l+half+3),M.l+pw-half-3);
+    return `<text x="${x.toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">${pick}</text>`;
+  };
   if(famExtrap){
     g+=`<rect x="${M.l}" y="${M.t}" width="${pw.toFixed(1)}" height="${ph}" fill="${css('--s3')}" fill-opacity="0.10"/>`;
-    const lbl=(YMAX>10)?'all curves extrapolated · deflection/punching not assessed':'all curves extrapolated (research mode)';
-    g+=`<text x="${(M.l+pw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">${lbl}</text>`;
+    const texts=(YMAX>10)
+      ?['all curves extrapolated · deflection/punching not assessed','all curves extrapolated','extrapolated']
+      :['all curves extrapolated (research mode)','all curves extrapolated','extrapolated'];
+    g+=bandLabel(M.l+pw/2,texts);
   }
   if(YMAX>10){
     const x10=sx(10), xe=M.l+pw, bw=xe-x10;
     g+=`<rect x="${x10.toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${ph}" fill="${css('--s3')}" fill-opacity="0.10"/>`;
-    if(bw>52 && !famExtrap) g+=`<text x="${(x10+bw/2).toFixed(1)}" y="${M.t+12}" text-anchor="middle" fill="${css('--warn-ink')}">extrapolated — deflection/punching not assessed</text>`;
+    if(bw>28 && !famExtrap)
+      g+=bandLabel(x10+bw/2,['extrapolated — deflection/punching not assessed',
+                             'extrapolated — not assessed','extrapolated']);
   }
   // gridlines + y ticks
   for(let v=Math.ceil(lo);v<=hi;v+=1){
@@ -782,6 +828,18 @@ $('demobtn').onclick=()=>{
   demo.frame=computeFrame(); update();
   runTimeline(buildTimeline(), 0);
 };
+
+// Modelling note: expanded on the wide dashboard, collapsed on a phone where its
+// four lines push the controls off-screen. Once the reader touches it, their choice
+// sticks -- a viewport change must not reopen or re-collapse it under them.
+(function(){
+  const note=$('provnote'), wide=matchMedia('(min-width:521px)');
+  let touched=false;
+  const apply=()=>{ if(!touched) note.open=wide.matches; };
+  note.addEventListener('toggle',()=>{ touched=true; });
+  apply();
+  wide.addEventListener('change',()=>{ if(!touched) note.open=wide.matches; });
+})();
 
 readHash();   // restore a shared/bookmarked query before first render
 update();
