@@ -3,12 +3,17 @@
 This directory is a complete, self-contained public release: no thesis PDF, no
 copyrighted code PDFs, no working-draft material, no private history.
 
-There are two ways to publish it. **Route A** makes a public GitHub repository
-and lets Zenodo archive a tagged release automatically. **Route B** keeps the
-GitHub repository **private** and publishes only a zip archive to Zenodo — the
-code becomes citable and openly downloadable from the DOI landing page while the
-repo (with its thesis PDF and copyrighted `/codes`) stays private. If the plan
-is to keep the repo private, use Route B.
+Three ways to publish it, all leaving the paper with a citable DOI:
+
+- **Route A** — public GitHub repository, Zenodo archives a tagged release.
+- **Route B** — repo stays private, zip deposited to Zenodo via a reserved DOI.
+- **Route C** — repo stays private, archived on OSF (osf.io) as a **registration**.
+
+A/B keep the working repo private except where noted; all three keep the thesis PDF
+and copyrighted `/codes` out of the published archive. Pick by where you want the
+record to live: Zenodo freezes files on publication and gives you a concept DOI that
+always resolves to the latest version; OSF needs a *registration* to freeze anything,
+and has no concept-DOI equivalent.
 
 ---
 
@@ -65,6 +70,48 @@ fresh extraction.
 Note: Route B publishes the *code archive* openly on Zenodo; only the GitHub
 *repository* stays private. The Data Availability Statement is satisfied by the
 Zenodo DOI, so it can honestly say "openly available" once the deposit is live.
+
+---
+
+## Route C — OSF (osf.io), repo stays private
+
+OSF has one trap that Zenodo does not: an OSF **project** is a living workspace, so
+its files stay editable after you mint a project DOI. A fixed identifier over
+mutable content is the wrong anchor for a paper — a reader cannot tell which state
+produced the published numbers. OSF's answer is a **registration**: "a frozen
+version of your project that can never be edited or deleted", and public
+registrations get their own DOI automatically.
+
+So: upload to a project, then **register it**, and cite the registration DOI.
+
+1. Create an OSF project, keep it private for now.
+2. **Reserve nothing** — unlike Zenodo there is no pre-publication DOI to bake in,
+   so the private-URL swap (step 2 of the other routes) has to point somewhere that
+   will exist. Use the OSF project URL (`https://osf.io/<id>/`), which is stable and
+   is created before you make anything public.
+   Apply it in `docs/index.template.html`, `software/export_source_pdf.py` and
+   `CITATION.cff` (`url:`), then regenerate and re-checksum:
+   ```bash
+   python3 software/build_web.py
+   python3 software/export_source_pdf.py
+   sha256sum software/ptaid/data.json docs/index.html > SHA256SUMS
+   python3 verify_release.py        # must print "RELEASE GATE PASSED"
+   ```
+3. Upload the release contents (or the flat zip) to the project's OSF Storage.
+4. Make the project public, then **Register** it (Registrations → New registration,
+   e.g. "Open-Ended Registration"). The registration freezes the files and is issued
+   its own DOI.
+5. Put the **registration** DOI in `CITATION.cff` (`doi:`) and in the paper's Data
+   Availability Statement and Appendix A. Cite the registration, not the project.
+6. For a later version, register the project again — each registration is a separate
+   frozen snapshot with its own DOI, so keep the paper pointing at the one whose
+   files produced its numbers.
+
+Caveats worth knowing: a registration cannot be edited or deleted, only *withdrawn*,
+which leaves a tombstone retaining the title, contributors and DOI. And unlike
+Zenodo's concept DOI there is no parent identifier that auto-resolves to the newest
+version, so if you expect to publish updates, say in the paper which snapshot it
+describes and link the project page for the current one.
 
 ---
 

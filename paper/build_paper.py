@@ -949,7 +949,9 @@ para(
     "The tool is available as a Python package with a command-line interface "
     "(python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40) and as a dependency-free web calculator that plots "
     "the interpolated curve family for the selected parameters and offers an animated demonstration of the span, "
-    "load and concrete-strength effects, at https://kamsheh96.github.io/civil-paper/. "
+    "load and concrete-strength effects, at https://kamsheh96.github.io/civil-paper/. Either span may be placed on "
+    "the swept axis with the other held, so the X-direction family of Fig. 8 can be read directly rather than only "
+    "the Y-direction families of Figs 4–6. "
     "Source code and the extracted grid data: https://github.com/Kamsheh96/civil-paper (software/).")
 _qr = doc.add_paragraph(); _qr.alignment = WD_ALIGN_PARAGRAPH.CENTER
 _qr.add_run().add_picture(FIG("qr_calculator.png"), width=Inches(0.95))
