@@ -31,7 +31,8 @@
   h1{font-size:18px;margin:0}
   .headbtns{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;flex:none}
   .infobtn{font-size:11px;color:var(--ink-2);background:none;border:1px solid var(--axis);
-           border-radius:6px;padding:3px 7px;cursor:pointer;white-space:nowrap}
+           border-radius:6px;padding:3px 7px;cursor:pointer;white-space:nowrap;
+           text-decoration:none;display:inline-block}
   #info{font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--surface-1);
         border:1px solid var(--ring);border-radius:8px;padding:10px 12px}
   .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;
@@ -185,6 +186,7 @@
   <div class="apphead">
     <h1>PT Slab Design Aid</h1>
     <div class="headbtns">
+      <a class="infobtn" href="paper/" title="Read the full paper in your browser">▤ Paper</a>
       <button class="infobtn" id="howbtn" aria-expanded="false">? How to use</button>
       <button class="infobtn" id="infobtn" aria-expanded="false">ⓘ About &amp; scope</button>
     </div>

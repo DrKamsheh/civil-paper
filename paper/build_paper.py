@@ -4,7 +4,8 @@
 Regenerate:  python3 paper/build_paper.py
 References come from paper/references.json (verified entries with DOIs).
 """
-import json, os, re, copy
+import json, os, re, copy, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from docx import Document
 from docx.shared import Pt, Inches, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -29,28 +30,42 @@ normal.font.name = "Times New Roman"
 normal.font.size = Pt(10)
 normal.paragraph_format.space_after = Pt(4)
 
-def para(text="", size=10, bold=False, italic=False, align=None, style=None, space_after=4):
+# Document-order record of the manuscript, so the HTML reading edition is built from
+# THIS script rather than converted from the .docx — one source, no drift. Paragraph
+# objects are stored, not their text: the abstract and keywords add their runs after
+# para() returns, so the text is read at render time (before hyperlinking rewrites
+# the runs into w:hyperlink elements, which paragraph.text would then miss).
+BLOCKS = []
+def _rec(kind, obj=None, **meta): BLOCKS.append(dict(kind=kind, obj=obj, **meta))
+
+def para(text="", size=10, bold=False, italic=False, align=None, style=None,
+         space_after=4, kind="p"):
     p = doc.add_paragraph(style=style)
     r = p.add_run(text)
     r.font.size = Pt(size); r.bold = bold; r.italic = italic
     if align is not None: p.alignment = align
     p.paragraph_format.space_after = Pt(space_after)
+    _rec(kind, p, size=size, italic=italic)
     return p
 
 def heading(num, text):
-    p = para(f"{num}. {text}" if num else text, size=10, bold=True, space_after=6)
+    p = para(f"{num}. {text}" if num else text, size=10, bold=True, space_after=6, kind="h1")
     p.paragraph_format.keep_with_next = True   # never orphan a heading at a column bottom
     return p
 
 def subheading(num, text):
-    p = para(f"{num} {text}", size=10, italic=True, space_after=4)
+    p = para(f"{num} {text}", size=10, italic=True, space_after=4, kind="h2")
     p.paragraph_format.keep_with_next = True   # keep the subheading with its first paragraph
     return p
 
-def caption(text):
-    p = para(text, size=8, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8)
+def caption(text, kind="cap"):
+    p = para(text, size=8, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8, kind=kind)
     p.runs[0].italic = True
     return p
+
+def rec_table(headers, rows):
+    """Record a table's data for the HTML edition (the .docx table is built separately)."""
+    _rec("table", None, headers=list(headers), rows=[list(r) for r in rows])
 
 def figure(path, width_in, cap):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -58,7 +73,9 @@ def figure(path, width_in, cap):
     # keep the image on the same page/column as its caption (reviewer-caught:
     # detached captions on Figs 8 and 10)
     p.paragraph_format.keep_with_next = True
+    _rec("fig", None, path=path, cap=cap)
     caption(cap)
+    BLOCKS.pop()      # the caption belongs to the figure record above, not a block of its own
 
 def set_columns(section, n, space_twips=360):
     cols = section._sectPr.xpath("./w:cols")[0]
@@ -238,14 +255,15 @@ def add_bookmarks_and_links(doc):
     return bookmarks
 
 # ---------- Title block (single column) ----------
-para("Design Aid Curves for Two-Way Post-Tensioned Flat Slabs (ECP 203)",
-     size=20, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=12)
+TITLE = "Design Aid Curves for Two-Way Post-Tensioned Flat Slabs (ECP 203)"
+para(TITLE, size=20, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=12, kind="title")
 
 AUTHORS = [
     ("Hatem Mohamed Kotb Abdu Elsayed", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "Hat3m96@gmail.com"),
     ("Rashad Kamsheh", "Independent Researcher", "rashad.kamsheh@outlook.com"),
     ("Hany Ahmed Ali Abdallah", "Dept. of Structural Engineering\nFaculty of Engineering, Cairo University\nGiza, Egypt", "habdalla5@eng.cu.edu.eg"),
 ]
+_rec("authors", None, authors=AUTHORS)
 authors = doc.add_table(rows=1, cols=len(AUTHORS))
 authors.alignment = 1
 cells = authors.rows[0].cells
@@ -499,6 +517,7 @@ t14 = [
     (31,0.105,0.133,0.028,78.95),(32,0.089,0.102,0.013,87.25),(33,0.076,0.093,0.017,81.72),
     (34,0.079,0.095,0.016,83.16),(35,0.114,0.151,0.037,75.50),(36,0.056,0.063,0.007,88.89),
 ]
+rec_table(["Loc.", "Meas. (in)", "Model (in)", "Diff. (in)", "Ratio (%)"], t14)
 tab = doc.add_table(rows=1, cols=5)
 tab.style = "Light Grid Accent 1"
 hdr = tab.rows[0].cells
@@ -557,6 +576,7 @@ para(
 _cap2 = caption("TABLE 2. Slab thickness assigned to each governing (longer) span.")
 _cap2.paragraph_format.keep_with_next = True   # keep the caption with the table start
 t2 = [(6.0, 140, 42.9), (7.0, 160, 43.8), (8.0, 180, 44.4), (9.0, 200, 45.0), (10.0, 230, 43.5)]
+rec_table(["Longer span (m)", "Thickness (mm)", "Span/depth"], t2)
 tab2 = doc.add_table(rows=1, cols=3)
 tab2.style = "Light Grid Accent 1"
 for c, txt in zip(tab2.rows[0].cells, ["Longer span (m)", "Thickness (mm)", "Span/depth"]):
@@ -635,6 +655,7 @@ t3 = [
     ("Slab system", "flat plate, no drop panels or capitals; thickness per Table 2"),
     ("Design basis", "ECP 203-2020 serviceability limits; ACI 318 flexural check (§2, margins pending)"),
 ]
+rec_table(["Parameter", "Applicability domain"], t3)
 tab3 = doc.add_table(rows=1, cols=2)
 tab3.style = "Light Grid Accent 1"
 for c, txt in zip(tab3.rows[0].cells, ["Parameter", "Applicability domain"]):
@@ -903,6 +924,7 @@ for i, entry in enumerate(sorted(refs, key=lambda e: e["apa7"].lower())):
     pf = p.paragraph_format
     pf.left_indent = Inches(0.25); pf.first_line_indent = Inches(-0.25); pf.space_after = Pt(4)
     register_reference(p, entry["apa7"], i)
+    _rec("ref", p, idx=i)
 
 heading(None, "APPENDIX A: SOFTWARE IMPLEMENTATION")
 para(
@@ -985,6 +1007,11 @@ CASES = ["D2L2", "D2L3", "D2L4", "D3L2", "D3L3", "D3L4", "D4L2", "D4L3", "D4L4"]
 BCOL_W = [1.05] + [1.24] * 5  # ~7.25 in usable width
 for i, xs in enumerate(["6", "7", "8", "9", "10"], start=1):
     caption(f"TABLE B{i}. Prestressing steel rate (kg/m²), X = {xs}.0 m. Cell values are fcu = 30 / 35 / 40 MPa.")
+    _brows = []
+    for case in CASES:
+        _brows.append([f"{case[1]} / {case[3]}"] + [
+            " / ".join(f"{grid[xs][case][ys][f]:.2f}" for f in ("30", "35", "40")) for ys in YS])
+    rec_table(["SDL / LL", "Y = 6.0", "Y = 7.0", "Y = 8.0", "Y = 9.0", "Y = 10.0"], _brows)
     tb = doc.add_table(rows=1, cols=6)
     tb.style = "Light Grid Accent 1"
     for c, txt in zip(tb.rows[0].cells, ["SDL / LL", "Y = 6.0", "Y = 7.0", "Y = 8.0", "Y = 9.0", "Y = 10.0"]):
@@ -1019,6 +1046,19 @@ for i, xs in enumerate(["6", "7", "8", "9", "10"], start=1):
     # (no trailing empty paragraph — it pushed a near-empty final page)
 
 _selftest_urls()
+
+# Reading edition (docs/paper/index.html) — built from the same BLOCKS record, and
+# BEFORE add_bookmarks_and_links(): once runs are moved into w:hyperlink elements,
+# python-docx's paragraph.text no longer sees them and the HTML would lose the
+# linked words.
+import render_html
+_html_out, _nrefs = render_html.render(
+    BLOCKS, _link_spans,
+    out_dir=os.path.join(HERE, "..", "docs", "paper"),
+    title=TITLE,
+    calculator_url="../")
+print("saved:", os.path.normpath(_html_out), f"| references: {_nrefs}")
+
 bookmarks = add_bookmarks_and_links(doc)
 
 out = os.path.join(HERE, "CivilEng-PT-slab-design-aids-draft-v2-IEEE.docx")

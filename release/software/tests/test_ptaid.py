@@ -454,3 +454,31 @@ def test_demo_locks_the_controls_it_drives():
     assert "setControlsLocked(true)" in src and "setControlsLocked(false)" in src
     stop = src.split("function stopDemo(")[1].split("\n}")[0]
     assert "setControlsLocked(false)" in stop, "stopDemo must release the lock"
+
+
+def test_reading_edition_cross_references_all_resolve():
+    """The HTML reading edition (docs/paper) must have no dangling internal links.
+
+    Its anchors are derived from the same numbering the .docx bookmarks use, so a
+    naming slip breaks silently: the cross-reference is simply rendered as plain
+    text (that is how figure references were lost once — the fig_N anchors were
+    emitted on the figures but never added to the resolution set, so every
+    "Fig. N" in the body quietly stopped being a link).
+    """
+    page = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), "docs", "paper", "index.html")
+    if not os.path.exists(page):
+        pytest.skip("reading edition not present in this package")
+    with open(page, encoding="utf-8") as f:
+        html = f.read()
+    ids = set(_re.findall(r'id="([^"]+)"', html))
+    targets = set(_re.findall(r'href="#([^"]+)"', html))
+    assert targets, "no internal links at all — the linkifier is not running"
+    assert not (targets - ids), f"dangling anchors: {sorted(targets - ids)[:8]}"
+    # the numbered cross-reference families must each actually be linked somewhere
+    for prefix in ("sec_", "fig_", "tbl_", "ref_"):
+        assert any(t.startswith(prefix) for t in targets), f"nothing links to {prefix}*"
+    # every figure the manuscript embeds is present as a file
+    figdir = os.path.join(os.path.dirname(page), "figures")
+    for src in _re.findall(r'<img src="figures/([^"]+)"', html):
+        assert os.path.exists(os.path.join(figdir, src)), f"missing figure {src}"
