@@ -524,3 +524,17 @@ def test_reading_edition_contains_every_paragraph_of_the_docx():
             missing.append(t[:60])
     assert not missing, (f"{len(missing)} paragraph(s) missing from the reading edition, "
                          f"first: {missing[:2]}")
+
+    # Table cells are NOT in Document.paragraphs, so the loop above cannot see them:
+    # Tables 1-3 and the five Appendix B tables carry 446 values between them and
+    # would go missing just as silently.
+    lost = []
+    for ti, tbl in enumerate(_docx.Document(docx).tables):
+        if ti == 0:
+            continue          # author block: reformatted with separators, checked by eye
+        for row in tbl.rows:
+            for cell in row.cells:
+                v = cell.text.strip()
+                if v and squash(v) not in text:
+                    lost.append(f"table{ti}:{v[:30]}")
+    assert not lost, f"{len(lost)} table cell(s) missing, first: {lost[:3]}"

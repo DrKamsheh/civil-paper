@@ -33,9 +33,13 @@ body{margin:0;background:var(--page);color:var(--ink);
      text-rendering:optimizeLegibility}
 
 /* shell: a fixed contents rail on wide screens, stacked below it otherwise */
-.shell{display:grid;grid-template-columns:1fr;gap:0;max-width:1180px;margin:0 auto;padding:0 22px}
+/* minmax(0,1fr), not 1fr: a plain 1fr keeps an automatic minimum equal to the
+   widest child's max-content, so the full-size figures blew the column out past the
+   viewport on phones. */
+.shell{display:grid;grid-template-columns:minmax(0,1fr);gap:0;max-width:1440px;
+       margin:0 auto;padding:0 22px}
 @media (min-width:1080px){
-  .shell{grid-template-columns:236px minmax(0,1fr);gap:56px;padding:0 32px}
+  .shell{grid-template-columns:240px minmax(0,1fr);gap:52px;padding:0 34px}
 }
 
 /* ---- contents rail ---- */
@@ -63,7 +67,13 @@ body{margin:0;background:var(--page);color:var(--ink);
 .toc h2{display:none}
 
 /* ---- article ---- */
-article{max-width:37rem;padding:40px 0 96px;min-width:0}
+/* Measure: 53rem runs ~85 characters. Wider than the classic 65 on purpose — this
+   is a 9,000-word paper and the narrow column made it a 38,000 px scroll, with body
+   text alone accounting for half of that. */
+/* width:100% matters: auto inline margins switch a grid item out of `stretch`, so
+   without it the article sized to its own content and overflowed the column on any
+   viewport narrower than its natural width. */
+article{width:100%;max-width:53rem;margin-inline:auto;padding:40px 0 88px;min-width:0}
 @media (min-width:1080px){ article{padding-top:64px} }
 
 .eyebrow{font:600 11px/1 var(--sans);letter-spacing:.11em;text-transform:uppercase;
@@ -90,7 +100,7 @@ h2.sec{font:600 13px/1.3 var(--sans);letter-spacing:.06em;text-transform:upperca
        text-wrap:balance;scroll-margin-top:12px}
 h3.sub{font:600 18px/1.35 var(--serif);color:var(--ink);margin:32px 0 8px;
        text-wrap:balance;scroll-margin-top:12px}
-p{margin:0 0 17px}
+p{margin:0 0 15px}
 .cta{margin:0 0 24px;font:600 14px/1.4 var(--sans)}
 .cta a{text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:1px}
 ul{margin:0 0 20px;padding:0;list-style:none;display:flex;flex-direction:column;gap:11px}
@@ -105,8 +115,10 @@ a.ext{word-break:break-word}
 /* figures break the measure slightly — these are dense engineering charts */
 figure{margin:34px 0;scroll-margin-top:12px}
 @media (min-width:1080px){ figure{margin-left:-28px;margin-right:-28px} }
-figure img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--rule);
-           border-radius:2px}
+/* the stacked curve figures are nearly twice as tall as they are wide; unbounded
+   they each ran past a full screen, so cap the height and let width follow */
+figure img{display:block;width:auto;max-width:100%;height:auto;max-height:82vh;
+           margin:0 auto;background:#fff;border:1px solid var(--rule);border-radius:2px}
 figcaption,.tcap{font:13px/1.55 var(--sans);color:var(--muted);margin-top:10px}
 figcaption b,.tcap b{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
 .tcap{margin:34px 0 8px;scroll-margin-top:12px}
