@@ -123,7 +123,8 @@ CSS = """
   --muted:#7c7a75; --rule:#e1e0d9; --rule-2:#c9c8bf; --accent:#1f6fd0; --mark:#fdf3e0; }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--page);color:var(--ink);
      font:19px/1.68 var(--serif);font-kerning:normal;
      font-variant-numeric:oldstyle-nums proportional-nums;
@@ -254,19 +255,49 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
 """
 
 JS = """
-// Highlight the section currently in view in the contents rail.
+// Contents rail: mark the section the reader is currently in.
+//
+// This was an IntersectionObserver that assigned `current` from whichever entry
+// happened to come last in a callback batch. Batch order is not document order, and
+// sections taller than the viewport stop producing entries at all, so the highlight
+// jumped straight to section 3 and then stuck there for the rest of the page.
+// Position beats observation here: read the headings' offsets and pick the last one
+// above the reading line.
 (function(){
-  const links=[...document.querySelectorAll('.toc a')];
-  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-  const targets=[...document.querySelectorAll('h2.sec[id],h3.sub[id]')];
-  if(!targets.length||!('IntersectionObserver' in window)) return;
-  let current=null;
-  const io=new IntersectionObserver(es=>{
-    es.forEach(e=>{ if(e.isIntersecting) current=e.target.id; });
-    map.forEach(a=>a.classList.remove('on'));
-    const a=map.get(current); if(a) a.classList.add('on');
-  },{rootMargin:'0px 0px -75% 0px'});
-  targets.forEach(t=>io.observe(t));
+  const links = new Map([...document.querySelectorAll('.toc a')]
+    .map(a => [a.getAttribute('href').slice(1), a]));
+  const heads = [...document.querySelectorAll('h2.sec[id], h3.sub[id]')]
+    .filter(h => links.has(h.id));
+  if (!heads.length) return;
+
+  let ticking = false, active = null;
+  function update(){
+    ticking = false;
+    const line = window.scrollY + Math.min(160, innerHeight * 0.25);
+    let id = heads[0].id;
+    for (const h of heads){
+      if (h.getBoundingClientRect().top + window.scrollY <= line) id = h.id; else break;
+    }
+    // at the very bottom the last section is current even if its heading is above the line
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4)
+      id = heads[heads.length - 1].id;
+    if (id === active) return;
+    if (active) links.get(active).classList.remove('on');
+    active = id;
+    const a = links.get(active);
+    a.classList.add('on');
+    // keep the marker visible when the rail itself is scrollable
+    const rail = a.closest('.toc');
+    if (rail && rail.scrollHeight > rail.clientHeight){
+      const t = a.offsetTop - rail.clientHeight / 2;
+      rail.scrollTo({ top: Math.max(0, t), behavior: 'smooth' });
+    }
+  }
+  addEventListener('scroll', () => {
+    if (!ticking){ ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  addEventListener('resize', update, { passive: true });
+  update();
 })();
 """
 
