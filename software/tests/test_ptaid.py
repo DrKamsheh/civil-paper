@@ -234,6 +234,7 @@ def test_extended_continuity_at_grid_edge():
 
 # ---------------- web/python single-source-of-truth guard ----------------
 import re as _re
+from html import unescape as _html_unescape
 
 
 def _embedded_web_grid():
@@ -482,3 +483,44 @@ def test_reading_edition_cross_references_all_resolve():
     figdir = os.path.join(os.path.dirname(page), "figures")
     for src in _re.findall(r'<img src="figures/([^"]+)"', html):
         assert os.path.exists(os.path.join(figdir, src)), f"missing figure {src}"
+
+
+def test_reading_edition_contains_every_paragraph_of_the_docx():
+    """The HTML edition must not silently drop manuscript content.
+
+    Both editions come from one build, but only text routed through the recording
+    helpers reaches the HTML. Anything written straight to the document bypasses it
+    and vanishes without error — which is exactly what happened to the study's
+    contributions and to the conclusions, both built as bare "List Bullet"
+    paragraphs. This compares the two artifacts directly so the next such omission
+    fails instead of shipping.
+    """
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    page = os.path.join(root, "docs", "paper", "index.html")
+    docx = os.path.join(root, "paper", "CivilEng-PT-slab-design-aids-draft-v2-IEEE.docx")
+    if not (os.path.exists(page) and os.path.exists(docx)):
+        pytest.skip("paper artifacts not present in this package")
+    try:
+        import docx as _docx
+    except ImportError:
+        pytest.skip("python-docx not installed")
+
+    # Compare with ALL whitespace removed: the HTML wraps citation years and
+    # cross-references in <a>, so tag-stripping otherwise leaves stray spaces mid
+    # sentence and every linked paragraph would look "missing".
+    squash = lambda s: _re.sub(r"\s+", "", s)
+    with open(page, encoding="utf-8") as f:
+        text = squash(_html_unescape(_re.sub(r"<[^>]+>", "", f.read())))
+
+    missing = []
+    for p in _docx.Document(docx).paragraphs:
+        t = p.text.strip()
+        # the reading edition promotes these labels into their own heading
+        t = _re.sub(r"^(Abstract|Keywords)—\s*", "", t)
+        if len(t) < 60:
+            continue                      # headings/captions/short labels: covered elsewhere
+        probe = squash(t)[:70]
+        if probe not in text:
+            missing.append(t[:60])
+    assert not missing, (f"{len(missing)} paragraph(s) missing from the reading edition, "
+                         f"first: {missing[:2]}")

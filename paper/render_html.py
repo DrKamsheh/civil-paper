@@ -188,6 +188,12 @@ h2.sec{font:600 13px/1.3 var(--sans);letter-spacing:.06em;text-transform:upperca
 h3.sub{font:600 18px/1.35 var(--serif);color:var(--ink);margin:32px 0 8px;
        text-wrap:balance;scroll-margin-top:12px}
 p{margin:0 0 17px}
+.cta{margin:0 0 24px;font:600 14px/1.4 var(--sans)}
+.cta a{text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:1px}
+ul{margin:0 0 20px;padding:0;list-style:none;display:flex;flex-direction:column;gap:11px}
+ul li{padding-left:1.15em;position:relative}
+ul li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;
+              border-radius:50%;background:var(--rule-2)}
 article > p + p{text-indent:0}
 
 a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
@@ -329,6 +335,12 @@ def render(blocks, link_spans, out_dir, title, calculator_url):
             aid = f' id="{a}"' if a else ""
             lead, rest = (text.split(". ", 1) + [""])[:2]
             body.append(f'<p class="tcap"{aid}><b>{html.escape(lead)}.</b> {L(rest, own=a)}</p>')
+        elif kind == "qrcap":
+            body.append(f'<p class="cta"><a href="{html.escape(calculator_url, quote=True)}">'
+                        f"Open the web calculator &rarr;</a></p>")
+        elif kind == "ul":
+            lis = "".join("<li>" + L(i) + "</li>" for i in b["items"])
+            body.append(f"<ul>{lis}</ul>")
         elif kind == "table":
             head = "".join(f"<th>{html.escape(str(h))}</th>" for h in b["headers"])
             rows = "".join(

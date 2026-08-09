@@ -63,6 +63,19 @@ def caption(text, kind="cap"):
     p.runs[0].italic = True
     return p
 
+def bullets(items):
+    """A bulleted list, recorded for the HTML edition as well as written to the .docx.
+
+    These were previously built with a bare doc.add_paragraph(style="List Bullet")
+    loop, which the recorder never saw — the reading edition silently lost both the
+    study's contributions and the conclusions.
+    """
+    _rec("ul", None, items=list(items))
+    for c in items:
+        p = doc.add_paragraph(c, style="List Bullet")
+        for r in p.runs: r.font.size = Pt(10)
+
+
 def rec_table(headers, rows):
     """Record a table's data for the HTML edition (the .docx table is built separately)."""
     _rec("table", None, headers=list(headers), rows=[list(r) for r in rows])
@@ -165,9 +178,13 @@ def _selftest_urls():
         == "https://doi.org/10.1061/(ASCE)0733-9445(1985)111:9(1899)"
     assert _trim_url("https://example.org/foo).") == "https://example.org/foo"
     assert _trim_url("https://doi.org/10.1/abc,") == "https://doi.org/10.1/abc"
+# The bare [AB] alternative must not swallow the first letter of a following word:
+# "Appendix A, Appendix B" otherwise parsed as the list "A, A" and hyperlinked the
+# "A" of the second "Appendix". Require a non-letter after a lone A/B.
 _XREF_RE = re.compile(
     r"(Sections?|Figures?|Figs?\.?|Tables?|Appendix)\s+"
-    r"((?:B?\d+(?:\.\d+)?|[AB])(?:\s*(?:,|&|and|–|-|to)\s*(?:B?\d+(?:\.\d+)?|[AB]))*)")
+    r"((?:B?\d+(?:\.\d+)?|[AB](?![A-Za-z]))"
+    r"(?:\s*(?:,|&|and|–|-|to)\s*(?:B?\d+(?:\.\d+)?|[AB](?![A-Za-z])))*)")
 _NUM_RE = re.compile(r"B?\d+(?:\.\d+)?|[AB]")
 _YEAR_RE = re.compile(r"\b(?:19|20)\d{2}[a-z]?\b")
 
@@ -405,7 +422,7 @@ para(
     "measurements before the "
     "parametric study is executed.")
 para("The specific contributions of this study are:")
-for c in [
+bullets([
     "a numerical modelling procedure for two-way PT flat slabs to ECP 203-2020, benchmarked against published "
     "one-third-scale test measurements of a post-tensioned flat plate (Section 3);",
     "a full-factorial parametric study of 675 design cases — spans of 6.0–10.0 m in both directions, nine dead/live "
@@ -414,9 +431,7 @@ for c in [
     "strength to the required prestressing steel rate and a preliminary slab thickness (Section 5); and",
     "an openly released, machine-readable dataset of all 675 cases with an accompanying open-source estimator and a "
     "dependency-free web calculator (Appendix A, Appendix B).",
-]:
-    p = doc.add_paragraph(c, style="List Bullet")
-    for r in p.runs: r.font.size = Pt(10)
+])
 
 # ---------- 2. Design provisions ----------
 heading("2", "DESIGN PROVISIONS AND ANALYSIS APPROACH")
@@ -834,7 +849,7 @@ para(
     "ECP 203-2020 serviceability limits with the ACI 318-based flexural strength check (Section 2) — was condensed "
     "into primary design aid curves for the prestressing steel rate. The main conclusions "
     "are:")
-for c in [
+bullets([
     "The span lengths in both directions and the total superimposed load (dead plus live) are the primary determinants of "
     "the prestressing steel requirement (whole-grid main effects of 2.67 kg/m² for the load and 1.87/1.56 kg/m² for "
     "the X- and Y-direction spans); dead and live load enter with nearly equal effect (a small systematic "
@@ -866,9 +881,7 @@ for c in [
     "The proposed curves enable rapid comparison of candidate spans and estimation of the prestressing steel "
     "quantity — the PT-steel input to feasibility-stage cost studies, not a whole-floor cost optimisation — without "
     "recourse to full finite-element modelling.",
-]:
-    p = doc.add_paragraph(c, style="List Bullet")
-    for r in p.runs: r.font.size = Pt(10)
+])
 para(
     "The scope of the curves should be respected when applying them: they cover gravity loading only, a single "
     "tendon arrangement (uniform X / banded Y), regular column grids with spans of 6.0–10.0 m, superimposed dead and "
@@ -977,8 +990,10 @@ para(
     "Source code and the extracted grid data: https://github.com/Kamsheh96/civil-paper (software/).")
 _qr = doc.add_paragraph(); _qr.alignment = WD_ALIGN_PARAGRAPH.CENTER
 _qr.add_run().add_picture(FIG("qr_calculator.png"), width=Inches(0.95))
+# The QR code is a print affordance; the HTML edition swaps it for a plain link,
+# since a reader already in a browser cannot scan their own screen.
 para("Scan to open the web calculator.", size=8, italic=True,
-     align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8)
+     align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8, kind="qrcap")
 figure(FIG("fig_curves_X8_fcu40.png"), 3.1, "Fig. 10. Prestressing steel rate vs. Y-direction span at fcu = 40 MPa, X = 8.0 m; panels by SDL, curves by LL. Same value axis as Fig. 5 (30 MPa): the curves sit slightly lower throughout, so the higher grade lowers the steel rate only marginally.")
 
 # ---------- Appendix B: complete parametric dataset (full page width) ----------
