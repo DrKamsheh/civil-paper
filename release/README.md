@@ -23,7 +23,7 @@ authoritative printed source for every value here.
   UNVALIDATED research mode (`estimate_extended`, CLI `--extended`).
 - **`docs/index.html`** — the self-contained web calculator (same data and
   algorithm, generated from `data.json`; live at
-  https://kamsheh96.github.io/civil-paper/).
+  https://drkamsheh.github.io/civil-paper/).
 - **`software/analysis_extras.py`** — reproduces the grid-derived statistics
   quoted in the paper (leave-one-out and blocked two-axis holdouts, main-effect
   ranges, screening-equation fit + grouped CV, signed-error tails, curve

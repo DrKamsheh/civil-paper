@@ -314,7 +314,7 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   check was reported satisfied" (never claim punching/one-way-shear evidence — none exists yet);
   CLI "OUTSIDE THE APPLICABILITY DOMAIN" + note reworded (no "service-governed"); web About
   reworded (models "sized by" the checks; margins unpublished; band "consistent in magnitude
-  with" LOO); release CI got a PUBLICATION GATE (grep fails if github.com/Kamsheh96/civil-paper
+  with" LOO); release CI got a PUBLICATION GATE (grep fails if github.com/DrKamsheh/civil-paper
   survives in docs/software/README/CITATION — dormant in the private repo, fires on first public
   push; PUBLISH.md step 3 explains a red first run = skipped step 2); root CI now also runs the
   release suite + checksums on every push; PUBLISH.md Zenodo order fixed (enable repo in Zenodo
