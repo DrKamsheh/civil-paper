@@ -906,8 +906,8 @@ para("Conceptualization, methodology, software, formal analysis, investigation, 
 heading(None, "DATA AVAILABILITY STATEMENT")
 para("The complete 675-case parametric dataset (prestressing-steel-rate and slab-thickness values), the ptaid "
      "estimator source code, its automated test suite, and the dependency-free web calculator are openly available "
-     "at https://github.com/Kamsheh96/civil-paper, with the calculator hosted at "
-     "https://kamsheh96.github.io/civil-paper/. The complete 675-case grid is tabulated in Appendix B (Tables B1–B5) "
+     "at https://github.com/DrKamsheh/civil-paper, with the calculator hosted at "
+     "https://drkamsheh.github.io/civil-paper/. The complete 675-case grid is tabulated in Appendix B (Tables B1–B5) "
      "and released in machine-readable form in the repository; the web calculator is "
      "generated from that same single dataset, guaranteeing consistency between the paper, the software and the "
      "online tool. Three provenance notes for auditability: (1) the printed tables round to two decimals — 20 of the "
@@ -984,10 +984,10 @@ para(
     "The tool is available as a Python package with a command-line interface "
     "(python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40) and as a dependency-free web calculator that plots "
     "the interpolated curve family for the selected parameters and offers an animated demonstration of the span, "
-    "load and concrete-strength effects, at https://kamsheh96.github.io/civil-paper/. Either span may be placed on "
+    "load and concrete-strength effects, at https://drkamsheh.github.io/civil-paper/. Either span may be placed on "
     "the swept axis with the other held, so the X-direction family of Fig. 8 can be read directly rather than only "
     "the Y-direction families of Figs 4–6. "
-    "Source code and the extracted grid data: https://github.com/Kamsheh96/civil-paper (software/).")
+    "Source code and the extracted grid data: https://github.com/DrKamsheh/civil-paper (software/).")
 _qr = doc.add_paragraph(); _qr.alignment = WD_ALIGN_PARAGRAPH.CENTER
 _qr.add_run().add_picture(FIG("qr_calculator.png"), width=Inches(0.95))
 # The QR code is a print affordance; the HTML edition swaps it for a plain link,

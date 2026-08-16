@@ -113,7 +113,7 @@ def build_html():
     from the release archive. The grid reproduces the tables published in the paper's Appendix B
     (with one documented correction and two-decimal rounding — see its Data Availability
     Statement).</p>
-    <p class="meta">Repository: github.com/Kamsheh96/civil-paper &nbsp;·&nbsp; listing fingerprint {head}
+    <p class="meta">Repository: github.com/DrKamsheh/civil-paper &nbsp;·&nbsp; listing fingerprint {head}
     (source files, LF-normalized; excludes data.json) &nbsp;·&nbsp; feasibility estimates only — verify by detailed design.</p>
     <p class="meta">Full SHA-256 manifest (including <code>data.json</code>):</p>
     <table class="man">{manifest_rows}</table>

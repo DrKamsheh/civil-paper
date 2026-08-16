@@ -29,7 +29,7 @@ fresh extraction.
    final DOI before publishing, so you can bake it in and avoid a v1.0.1 backfill.
 2. **HARD GATE — swap the private-repo link for the Zenodo landing page** (there is
    no public GitHub URL in this route). In `docs/index.template.html` AND
-   `software/export_source_pdf.py`, replace `https://github.com/Kamsheh96/civil-paper`
+   `software/export_source_pdf.py`, replace `https://github.com/DrKamsheh/civil-paper`
    with the reserved Zenodo record URL (`https://doi.org/<reserved-DOI>`); in
    `CITATION.cff` set `doi: <reserved-DOI>` AND `url: <Zenodo record URL>` and
    the real `date-released` (delete the placeholder comment). Do **not** set
@@ -123,7 +123,7 @@ describes and link the project page for the current one.
 2. **HARD GATE — remove the private-repo link before pushing.** The web
    calculator's About modal ("code & paper") still points at the private
    `civil-paper` repository, because the public URL did not exist when this
-   package was built. Replace `https://github.com/Kamsheh96/civil-paper` with
+   package was built. Replace `https://github.com/DrKamsheh/civil-paper` with
    the new public URL in BOTH `docs/index.template.html` AND
    `software/export_source_pdf.py` (its cover carries the same link), then
    regenerate the calculator and the source PDF, and re-checksum:
@@ -158,7 +158,7 @@ describes and link the project page for the current one.
    repo), rebuild, and commit. Also update `docs/index.template.html`'s About
    link if the code link should point at the public repo.
 9. Optional: keep GitHub Pages serving the calculator from wherever is
-   convenient — the current https://kamsheh96.github.io/civil-paper/ deployment
+   convenient — the current https://drkamsheh.github.io/civil-paper/ deployment
    can stay, or Pages can be enabled on the new repo (`docs/` folder) and the
    paper QR/link updated accordingly.
 

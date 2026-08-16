@@ -23,7 +23,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PRIVATE_URL = "github.com/Kamsheh96/civil-paper"
+PRIVATE_URL = "github.com/DrKamsheh/civil-paper"
 SEARCH_FILES = ["docs/index.html", "docs/index.template.html",
                 "software/export_source_pdf.py", "README.md", "CITATION.cff",
                 "software/README.md"]
