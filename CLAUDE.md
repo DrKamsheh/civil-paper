@@ -18,7 +18,7 @@ See `conferences-summer-2026.md`.
 - `paper/figures/` — figures extracted from the thesis PDF (PyMuPDF crops, 3× zoom)
 - `software/` — ptaid estimator (675-case grid from thesis Tables 5.2–5.6 + 5-D interpolation);
   run `python3 -m pytest software/tests/` after touching it. Beyond the rate/thickness/panel,
-  each query returns four **derived insights** (mirrored byte-for-byte in the web JS, parity-
+  each query returns four **derived insights** (mirrored numerically in the web JS, tolerance-parity-
   checked): a curvature-based interpolation-uncertainty band (0 at a grid node, larger near the
   V-minima; a sensitivity INDICATOR consistent in magnitude with the §5.1 LOO errors — no coverage
   guarantee, per round-4 review), a local sensitivity readout (the Fig 8
@@ -162,7 +162,7 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    is wide: 6×9 D2L2/40 differs 21.1% (2.98 band-long vs 2.35 band-short — band-SHORT lower, i.e.
    opposite sign to the 6×10 anomaly). "Non-systematic" = sign unpredictable, NOT always small;
    paper §5.2 now says so explicitly. Gap 4 m (6×10 only, ratio 1.67): band-LONG lower in 27/27
-   cases, mean 19.1%, max 24.7% (5.16 vs 6.74 at D4L4/30) — large and one-directional, driven by
+   cases, mean 19.1%, max 24.7% (4.58 vs 6.08 at D3L4/D4L3, 30 MPa; 23.4% at D4L4/30, 5.16 vs 6.74 — corrected Oct 2026) — large and one-directional, driven by
    the X=10/Y=6 aspect-ratio anomaly (same kink as the curve dip and the max fcu step 0.51).
    Paper §5.2/conclusions now state both regimes; the blanket thesis claim (p115 "band long is
    lower" as a GENERAL rule) is still wrong (p55 credits band-short) — do NOT reinstate it
@@ -191,6 +191,64 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    2 verified 2025 refs added 15 Jul (Yepes-Bellver 10.3390/infrastructures10020043;
    Gonçalves 10.1002/suco.70415 — early view, re-check volume/pages). Still open: item 8a
    = design-basis table (needs Hatem).
+
+## October 2026 critical audit (2 Oct 2026) — READ FIRST
+
+A full thesis-fidelity / mechanics / statistics / references / tool audit (8 parallel critics + adversarial
+verifiers, then an independent Reviewer-2 pass) found and fixed the following. Reproduce the source-record
+checks with `python3 paper/source_checks.py` (reads thesis PDF, workbook, Sadek PDF — NOT in release/) and the
+grid statistics with `python3 software/analysis_extras.py` (sections 12–17 are new).
+
+- **SYSTEM = FLAT SLAB WITH DROP PANELS** (thesis §4.2 p56/PDF p75, Figs 4.1–4.2): 3×3 equal panels, 500×500 mm
+  columns, drops t/3 deep × span/3 long (text: interior columns; figures: all columns — Hatem query), no
+  cantilevers, t = Lmax/45 ROUNDED UP to 10 mm (thesis text says "nearest" — erratum), 12.7 mm unbonded strand,
+  fy 500. The 15 Jul "flat plate, no drop panels" gloss was WRONG (never checked against §4.2). NEVER call the
+  parametric system a flat plate; 'flat plate' only for the Hemakom specimen and cited studies. Sadek 2022 uses
+  the SAME system (his p108). Title kept ("Flat Slabs" is correct).
+- **Thesis Table 3.5 "RAM vs ADAPT" is NOT a same-modeller cross-software check**: its 18 ADAPT values are
+  Sadek's (2022) published tables (5.3/5.4/5.6, fcu 30) digit for digit, and its RAM column = released grid ×1.04
+  (D2L2) / ×1.02 (D2L3, D3L3) (workbook 'models comparison' multiplies by 1.01992^k). Never again quote "RAM ≈95%
+  of ADAPT (84–102%)" or "~5% less, −16..+2%". Paper §5.5 now: inter-study comparison from the released grid —
+  six bays 92% (81–99%), lower 18/18; all 108 overlapping cells: present 10% lower (1–26%) / Sadek 12% higher
+  (1–36%), one-sided, software+modeller+code-edition NOT apportionable. Hatem query (cause of the 1.01992 factor).
+- **Rate definition** (verified, workbook x/y masses, median 1.001 over 180 cells): q = total strand mass of the
+  3×3 model / (3X × 3Y). rate×X×Y = steel per bay at the MODEL-AVERAGE rate — never "per interior panel".
+- **Per-direction masses exist** (workbook Sheet1 'x'/'y' rows, fcu 40, X 7–10) — the old DAS "spreadsheet not
+  preserved" was false. They imply average precompression < 0.9 N/mm² (ECP min, thesis p39 §2.2.3.8) in the
+  SHORTER-span direction of bays with spans differing ≥ 2 m (as low as ~0.2 at 9×6, fpe 1200), 7×6 marginal →
+  those rates are PROVISIONAL (paper §4, Table 3, tool warning at |x−y| ≥ 1.5 m). Hatem query.
+- **X=10/Y=6 cell** is the one large departure from load balancing (Y 6→7 at constant 230 mm LOWERS q in 27/27,
+  −9.5..−15.4%; LB fit predicts +14–20%; cell 22% above fit; excess entirely in uniform-X steel 4.00→3.22). It
+  drives the X=10 dip, the 6×10 orientation effect, the 0.51 fcu step and 37/41 worst LOO errors. FLAGGED, origin
+  unknown. The X=6 "dip" is NOT an aspect-ratio anomaly (6×6 is square) — it coincides with the 140→160 mm step.
+- **Load-balancing consistency fit** (analysis_extras §13; assumed drape t−65 mm, drop self-weight t/27): R² 0.960
+  all, 0.989 without the cell; agrees with 88% (451/511) of Y-steps. Present as consistency, never as mechanism.
+- Corrected numbers: Eq.(1) printed with the tool's 4-dp coefficients (fcu −0.0387, NOT −0.0388), worst 19.8% at
+  6×9 (not 6×10); fcu 35→40 step LARGER than 30→35 (158/225, ~27%) — "no diminishing return", NOT "constant";
+  load sensitivity 0.52–0.73 kg/m² per kN/m² (13–16% of family mean), levelling off from X=8; 6×9 "7.4%" is the
+  mean over the 25 band-short-lower cases; DL/LL: 5 of the 29 nonzero diffs are below printed precision (both
+  live-heavy exceptions among them; at printed precision 24/24 favour dead-heavy); 21 of 48 potentiometers.
+- **References (trusted peer-reviewed only, user directive Oct 2026)**: REMOVED Kakadiya 2016 (IJSRSET), Padhiar
+  2017 (IJCIET/IAEME, Beall), Padhiar 2018 (IJET/SPC, Beall), Sancheti 2014 (IASET, Beall), Shende 2019 (IJRASET,
+  Beall), The Concrete Centre 2020 (trade magazine), Christov & Petrova 2000 (unindexed), FIP 1980 (orphan),
+  Abdelaziz & Abdalla 2021 (co-author's low-tier non-Scopus proceedings — restore only if the authors object).
+  ADDED (Crossref/ACI-portal verified): Kotb 2025 thesis (was cited but missing!), ACI 318-19 (ONLY §8.6.2.1 min
+  precompression), Gilbert 1989, Zhou 2018, Kosut 1985, Ojo & Roberts-Wollmann 2022, Elsheshtawy 2023, Clément
+  2013, Silva 2007, Cheung 1968, Aalami 1990, MacRae & Cohn 1987, Kuyucular 1991, Miller 2015, Jayasinghe 2021,
+  Broyles & Hopper 2023, Rady 2024, Roberts 2017, Kim 2014, Yi 2026. Fixed: Gonçalves → 2026 27(3), Naser → 2023
+  3(4), Lin pp 719–742, Yousif 'antenna', Farouk DOI, ECP title [in Arabic], Ors 'Maree, A. M. F.'. Fei 2024 is
+  cited only for "embedding prior design knowledge" (the "6–400 samples" claim could not be re-verified).
+  Novelty is scoped to ECP + drop-panel system + open dataset/tool; Goodchild charts + Concept tool (EC2,
+  Jayasinghe 2021) and Broyles & Hopper 2023 (ACI-type factorial) are acknowledged precedents.
+- Paper structure: new Table 2 = design basis (item + thesis section; unknowns "not documented"); new §5.5
+  Sadek comparison; §5.3 renamed "Statistical and mechanics-consistency analysis"; Fig 10 → Fig. A1; new "Use of
+  generative AI" statement (author to confirm wording); DAS now says the repo is PRIVATE until publication.
+- Tool (same audit): thickness from the thesis rule (no interpolation), DESIGN_BASIS in every result, research
+  mode REFUSES when proxy/equation disagree > 35% or the equation ≤ 0 (ExtrapolationDisagreementError), >10 m
+  warning quotes the Sadek-scaled under-prediction (~9% mean, up to ~30%), flagged-cell and precompression
+  warnings, CLI exit codes 0/2/3 + --json with provenance (grid sha256), web mirrors + a11y fixes.
+- Hatem queries: paper/hatem-request-2026-07.md §0 (13 items). Submitted IOCCI abstract left unchanged
+  (it says "flat slabs"); talk slides must follow the corrections (note in abstract/iocci-2026-abstract.md).
 
 ## Open items (authors)
 
@@ -251,7 +309,7 @@ visible number won't auto-update — do a final pass at submission. To extend, e
 - **Peer-review round 4 (19 Jul 2026) — CORRECTION: Farouk 2019 IS REAL.** Round 3's "likely
   hallucinated" call was wrong: "Evaluation of Post-Tensioned Concrete Slabs Design Software Using
   Different Tendons Schemes", ICASGE'19 → ASGE 4(2), 32–43, on the Egyptian Knowledge Bank
-  (asge.journals.ekb.eg art. 270790). LESSON: **EKB journals are NOT in Crossref** — for Egyptian/
+  (asge.journals.ekb.eg art. 270790). LESSON (corrected Oct 2026): **EKB journals deposit DOIs in Crossref under prefix 10.21608, often WITHOUT authors** (Farouk = 10.21608/asge.2020.270790) — for Egyptian/
   local literature, verify via EKB search too, never conclude non-existence from Crossref alone.
   Paper now cites Farouk 2019 (replacing the 2018 "behavior" RG companion — relationship TBD by
   Hatem) with a §1 structured comparison (ACI 318M-14 tables, no ECP calibration, no tool);
@@ -467,7 +525,7 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   RAM Concept version to state (thesis mixes "V8", "Version 2015",
   "V8i"); confirm the Y ≈ 8 m curve flattening is the slab-thickness step (paper §5.3 states
   this — needs his sign-off); confirm regression units read as kg/m² per metre of span;
-  the underlying absolute-kg data behind Fig 7 (banded
+  [Oct 2026: the per-direction x/y masses ARE in the workbook Sheet1 — see the Oct 2026 audit entry] the underlying absolute-kg data behind Fig 7 (banded
   steel) if we want to re-plot it natively in kg/m² for metric consistency with Figs 4–6.
   **ULS margins (reviewer-requested):** export the per-model flexural (and punching) ultimate-
   strength utilization ratios from RAM — especially the worst case at the long-span/high-load
@@ -484,15 +542,15 @@ visible number won't auto-update — do a final pass at submission. To extend, e
   p95 15%, worst 21% — conservative 2-step test); Fig 8 tornado = whole-grid ANOVA-style
   main-effect ranges (W 2.67 > X 1.87 > Y 1.56 > L 1.34 ≈ D 1.33 ≫ fcu 0.39 kg/m²);
   §5.3 Lmax/Lmin screening equation (R² 0.968, median 2.6%, p95 12%,
-  max 19.7% at the 6×10 corners — exactly where the orientation asymmetry is largest, see the
+  max 19.8% (4-dp printed coefficients) at the 6×9 bay D2L2/40 [corrected Oct 2026; 22 of the 27 largest are at the 6×10 pair, max 16.6%] — where the orientation asymmetry is largest, see the
   refined orientation note above);
   Fig 9 design chart = exact D3L3/35 contours + corrections (+0.496+0.0195·Lmax per kN/m²,
   −0.194 per 5 MPa) → median 1.6%, p95 8.1%. Equation/chart are *screening aids* — curves,
   tables and software stay authoritative; do not present them as replacements. Table 3 =
   applicability-domain box (§5.1). QR code (paper/figures/qr_calculator.png, segno) links
-  the calculator in Appendix A. Appendix strength-comparison figure renumbered Fig 8→10
+  the calculator in Appendix A. Appendix strength-comparison figure renumbered Fig 8→10 (Oct 2026: now Fig. A1, MDPI appendix numbering; regexes accept A/B prefixes)
   (tornado=8, design chart=9).
-- Table 2 (slab thickness vs. governing/longer span, 140–230 mm for 6–10 m) is generated in
+- [Oct 2026: Table 2 is now the DESIGN-BASIS table; thickness is its 'Slab thickness' row] Table 2 (slab thickness vs. governing/longer span, 140–230 mm for 6–10 m) is generated in
   `build_paper.py` from the same span/depth logic reflected in `data.json`.
 - Appendix B (Tables B1–B5, full page width via a 1-column continuous section) tabulates the
   complete 675-case grid — one table per X-span, cells are the fcu = 30/35/40 MPa triplet —
@@ -519,12 +577,12 @@ directly: prestressed service stresses (Table 5-1/5-2) identical 2017=2018=2020;
 deflection *formula* differs (incremental α1/α2 vs single-α) — but MOOT because **RAM Concept has no
 ECP module** (codes: ACI 318, EC2, BS8110, AS3600, CSA, IS). Hatem CONFIRMED he ran RAM on **ACI 318**
 base with ECP 203-2020 stresses/deflection limits applied manually (standard Egyptian practice; steel
-governed by SERVICE, ultimate satisfied w/o extra steel). So code≈0; the ~12% = ~6% software (RAM vs
+governed by SERVICE, ultimate satisfied w/o extra steel). [SUPERSEDED Oct 2026: the '~6% software' share came from thesis Table 3.5, whose ADAPT column is Sadek's published values and whose RAM column is the grid x1.02-1.04 — no separate software share can be isolated; see the Oct 2026 audit entry] So code≈0; the ~12% = ~6% software (RAM vs
 ADAPT, both ACI-based) + ~6% modeller. Paper §2 now states the ACI-base/ECP-limits method explicitly.
 Merge calibration (~0.895 factor) = software+modeller offset, well-founded. Hatem's reruns → 11–12 m
 extension anchors only (no code rerun — not feasible in RAM, and immaterial). No Sadek contact.
 
 Resolved (1 Jul 2026): Ghoneim & El-Mihilmy cited as 2023 (Hatem holds the 2023 hard copy);
-Christov & Petrova kept as the Weimar-repository-verified IKM 2000 record (Hatem's original
+[SUPERSEDED Oct 2026: Christov & Petrova REMOVED (unindexed colloquium) — replaced by Cheung 1968 J. Eng. Mech. Div.] Christov & Petrova kept as the Weimar-repository-verified IKM 2000 record (Hatem's original
 PDF is lost); Hatem confirmed as Sciforum submitter/live presenter, session
 "Structural and Earthquake Engineering"; ~750→675 model count (duplicative runs removed).

@@ -38,12 +38,16 @@ genre. First full audit run 15 Jul 2026 (8 adversarial reviewers + skeptic verif
    by a fresh 2025–2026 search at the December 2026 condense. Repo policy applies:
    Crossref-verify everything, never guess a DOI, cited work must support the
    specific claim (topic overlap is not enough — e.g. Hasib et al. 2025 was rejected
-   as bridge I-girders, not slabs).
+   as bridge I-girders, not slabs). Oct 2026 sweep: 49 refs, all trusted peer-reviewed or labelled
+   normative/background; predatory and trade sources removed; 2024–2026 recency sweep found no work that
+   undermines the ECP-scoped novelty claim (Broyles & Hopper 2023, Rady 2024, Jayasinghe 2021 acknowledged).
 8. **Preserve reviewer-rewarded strengths.** (a) validation chain (scale test →
    cross-software → built project); (b) reproducible dataset + tool + CI (Appendix B,
    ptaid); (c) honest out-of-domain behaviour (research-mode gate, §5.1/§5.3 signed
    errors: LOO 47% under-predict worst −15%, Eq. (1) 52% worst −19.8%, chart 43%
-   worst −19% — reproduce via `analysis_extras.py signed_errors`); (d) STILL OPEN:
+   worst −19% — reproduce via `analysis_extras.py signed_errors`); (d) PARTLY CLOSED Oct 2026:
+   Table 2 now lists the design basis item by item from the thesis (system with drop panels, columns,
+   thickness rule, strand, fy, rate definition) with the unrecorded items marked; STILL OPEN:
    the FE grid itself is not reproducible from the paper — needs the design-basis
    table (strand/jacking/losses/cover/band width/mesh/RAM version) from Hatem
    (external reviewer point 2 and this checklist's item 8a).

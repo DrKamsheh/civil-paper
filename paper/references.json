@@ -175,9 +175,9 @@
   "verified": "DOI Crossref-verified 2 Oct 2026; Crossref carries no author/page metadata for ACI papers, so authors and pages are from the ACI publication portal record (citation_* metadata) fetched the same day"
  },
  {
-  "apa7": "Elsheshtawy, S. S., Shoeib, A. K., Hassanin, A., & Ors, D. M. (2022). Influence of the distribution and level of post-tensioning force on the punching shear of flat slabs. Designs, 7(1), 1. https://doi.org/10.3390/designs7010001",
+  "apa7": "Elsheshtawy, S. S., Shoeib, A. K., Hassanin, A., & Ors, D. M. (2023). Influence of the distribution and level of post-tensioning force on the punching shear of flat slabs. Designs, 7(1), 1. https://doi.org/10.3390/designs7010001",
   "doi": "10.3390/designs7010001",
-  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record)"
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record) ; cited by issue year (vol 7, 2023; online 21 Dec 2022), consistent with Gonçalves 2026 / Naser 2023"
  },
  {
   "apa7": "Clément, T., Ramos, A. P., Fernández Ruiz, M., & Muttoni, A. (2013). Design for punching of prestressed concrete slabs. Structural Concrete, 14(2), 157–167. https://doi.org/10.1002/suco.201200028",

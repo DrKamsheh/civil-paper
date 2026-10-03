@@ -305,19 +305,19 @@ r = pa.add_run(
     'feasibility stage usually requires iterative finite-element modelling, and design aids calibrated to the '
     'Egyptian Code of Practice (ECP 203) remain scarce. This paper develops design aid curves, a screening equation'
     ' and an open estimator that give the required prestressing steel rate (kg/m²) of two-way PT flat slabs with '
-    'drop panels directly from span, load and concrete strength. A full factorial grid of 675 design cases of a 3 ×'
-    ' 3-panel flat slab with drop panels was analysed in RAM Concept, after benchmarking the modelling procedure '
-    'against published deflections of a one-third-scale PT flat-plate test. Spans in both directions ranged from '
-    '6.0 to 10.0 m, with nine superimposed dead/live load cases (2.0–4.0 kN/m² each) and three concrete cube '
-    'strengths (30, 35 and 40 MPa); tendons were uniform in one direction and banded in the other, slab thickness '
-    'followed a span/45 rule, and the steel was sized to the ECP 203-2020 serviceability limits with an ACI '
-    '318-based flexural strength check. The spans in both directions and the total superimposed load (dead plus '
-    'live, which act nearly symmetrically) dominated the steel rate, whereas raising concrete strength from 30 to '
-    '40 MPa lowered it by only about 8%. A load-balancing consistency check reproduced the grid closely (R² = 0.96)'
-    ' except at one strongly rectangular bay, flagged for re-analysis, and an earlier ECP study of the same system '
-    'in other software reported rates about 12% higher where the two overlap. Unreported strength, punching and '
-    'per-direction precompression margins are stated as limitations. The curves allow candidate spans to be '
-    'compared by PT-steel rate, an input to cost studies, without full finite-element modelling.'); r.italic = True; r.font.size = Pt(9)
+    'drop panels from span, load and concrete strength. A full factorial grid of 675 design cases of a 3 × 3-panel '
+    'flat slab with drop panels was analysed in RAM Concept, after benchmarking the modelling procedure against '
+    'published deflections of a one-third-scale PT flat-plate test. Both spans ranged from 6.0 to 10.0 m, '
+    'superimposed dead and live loads from 2.0 to 4.0 kN/m² each (nine load cases) and concrete cube strength from '
+    '30 to 40 MPa, with uniform tendons in one direction and banded tendons in the other; the steel was sized to '
+    'the ECP 203-2020 serviceability limits with an ACI 318-based flexural strength check. Both spans and the total'
+    ' superimposed load (dead and live act nearly symmetrically) dominated the steel rate, whereas raising concrete'
+    ' strength from 30 to 40 MPa lowered it by only about 8%. A load-balancing consistency check reproduced the '
+    'grid closely (R² = 0.96) except at one strongly rectangular bay, flagged for re-analysis, and an earlier ECP '
+    'study of the same system in other software reported rates about 12% higher where the two overlap. Unreported '
+    'strength, punching and per-direction precompression margins are stated as limitations. The curves allow '
+    'candidate spans to be compared by PT-steel rate, an input to cost studies, without full finite-element '
+    'modelling.'); r.italic = True; r.font.size = Pt(9)
 pk = para("", space_after=10)
 r = pk.add_run("Keywords— "); r.bold = True; r.italic = True; r.font.size = Pt(9)
 r = pk.add_run("post-tensioned flat slabs; drop panels; design aid curves; Egyptian Code ECP 203; prestressing steel rate; load balancing; RAM Concept")
@@ -372,21 +372,24 @@ para(
     "1987) and minimum-prestressing-steel layouts checked against allowable stresses (Kuyucular, 1991) to "
     "metaheuristic and gradient-based formulations (Yousif & Saka, 2021; Zelickman & Amir, 2022), "
     "influence-matrix automation (Farid et al., 2024) and surrogate-assisted cost optimisation of PT slab bridges "
-    "(Yepes-Bellver et al., 2025); each must be re-run with a full analysis model for every candidate. "
+    "(Yepes-Bellver et al., 2025); each optimises a given slab or structure and must be re-run, with full "
+    "analyses or a surrogate trained on project-specific analyses, for every new project. "
     "Machine-learning models trained on validated finite-element grids predict member responses such as the "
     "punching capacity of PT UHPC flat slabs (Ors et al., 2024), and nonlinear analyses continue to refine the "
     "behaviour of PT slab–column connections (Gonçalves et al., 2026). For quantities, Faridmehr et al. (2021) "
     "trained hybrid neural networks on the embodied carbon and cost-effectiveness of PT slabs; Broyles and Hopper "
     "(2023) swept span, superimposed dead load, live load and concrete strength to derive minimum material "
-    "quantities for PT flat and voided plates in an embodied-carbon comparison; and Fei et al. (2024) report that "
-    "data-driven quantity estimators for reinforced concrete structures rely on datasets of 6–400 samples and "
-    "need explicit code-constraint enforcement. To the authors' knowledge, no published study provides such a "
+    "quantities for PT flat and voided plates in an embodied-carbon comparison; and Fei et al. (2024) show that "
+    "data-driven material-quantity estimators for reinforced concrete buildings benefit from embedding prior "
+    "design knowledge to avoid fundamental errors. To the authors' knowledge, no published study provides such a "
     "factorial for two-way PT flat slabs with drop panels sized to ECP 203-2020 limits, condensed into design aid "
     "curves and released with an open dataset and estimation tool.")
 para(
     "This paper condenses and extends the first author's M.Sc. thesis (Kotb, 2025), whose RAM Concept models "
-    "supply the 675-case grid; every statistic reported here was recomputed from the released grid and "
-    "supersedes the thesis's statistical interpretations where they differ (Section 5.3). The objective is to "
+    "supply the 675-case grid. Every grid statistic reported here was recomputed from the released grid and "
+    "supersedes the thesis's statistical interpretations where they differ (Section 5.3); the benchmark, "
+    "per-direction and inter-study figures come from the thesis, the first author's working spreadsheet and "
+    "Sadek (2022), as stated where they are used. The objective is to "
     "condense a parametric study of two-way PT flat slabs with drop panels under gravity load, sized to the "
     "ECP 203-2020 serviceability limits with an ACI 318-based flexural strength check (Section 2), into "
     "feasibility-stage design aid curves that give the required prestressing steel rate (kg/m²) as a function "
@@ -396,23 +399,24 @@ para("The specific contributions of this study are:")
 bullets([
     "a modelling procedure for two-way PT flat slabs to ECP 203-2020 limits, benchmarked for deflection against "
     "published one-third-scale test measurements of a post-tensioned flat plate (Section 3), with its design "
-    "basis documented item by item (Table 2);",
+    "basis, including the items not recorded, listed item by item (Table 2);",
     "a full-factorial parametric study of 675 design cases — spans of 6.0–10.0 m in both directions, nine "
     "dead/live load cases and three concrete compressive strengths (Section 4);",
     "feasibility-stage design aid curves, a reproducible regression and screening analysis and a load-balancing "
     "consistency check relating span, load and concrete strength to the required prestressing steel rate for "
     "the thickness rule of Table 2 (Section 5); and",
-    "an openly released, machine-readable dataset of all 675 cases with an accompanying open-source estimator "
-    "and a dependency-free web calculator (Appendix A, Appendix B).",
+    "a machine-readable dataset of all 675 cases, to be released openly with this paper, with an accompanying "
+    "open-source estimator and a public, dependency-free web calculator (Appendix A, Appendix B).",
 ])
 
 # ---------- 2. Design provisions ----------
 heading("2", "DESIGN PROVISIONS AND ANALYSIS APPROACH")
 para(
-    "The analysis and design follow the Egyptian Code of Practice ECP 203-2020 (Egyptian Code of Practice "
-    "Committee 203, 2020) for prestressed flat slabs: allowable concrete stresses at transfer and service, "
+    "The provisions of the Egyptian Code of Practice ECP 203-2020 (Egyptian Code of Practice Committee 203, "
+    "2020) that apply to prestressed flat slabs are the allowable concrete stresses at transfer and service, the "
     "permissible prestressing-steel stresses, minimum bonded reinforcement, minimum average precompression and "
-    "prestress losses (Ghoneim & El-Mihilmy, 2023). As summarised in the source thesis, ECP 203 requires an "
+    "the treatment of prestress losses (Ghoneim & El-Mihilmy, 2023); Section 4 and Table 2 state which of them "
+    "are documented as enforced in the models. As summarised in the source thesis, ECP 203 requires an "
     "average precompression of at least 0.9 N/mm² in any section perpendicular to a tendon or tendon group and "
     "at least two tendons over each column (Kotb, 2025); ACI 318-19 sets a similar minimum of 125 psi "
     "(0.86 MPa) (American Concrete Institute, 2019). Immediate losses comprise anchorage slip, elastic "
@@ -427,16 +431,18 @@ para(
     "permissible tendon stresses and the serviceability deflection limit. This hybrid basis is workable because "
     "both codes size unbonded post-tensioning the same way in principle, by allowable stresses at transfer and "
     "service plus an ultimate-strength check; no clause-by-clause equivalence of the two codes is claimed beyond "
-    "these provisions. In every model the ACI-based flexural ultimate-strength check was reported satisfied "
-    "without additional prestressing steel, so the reported rates correspond to the ECP 203-2020 service checks; "
-    "bonded passive reinforcement, including the code minimum required with unbonded tendons, is not part of the "
+    "these provisions. According to the first author's design records (not part of the thesis or the released "
+    "data), the ACI-based flexural ultimate-strength check was satisfied in every model without additional "
+    "prestressing steel, so no ultimate-strength increment is included in the reported rates; which service-stage "
+    "requirement set each rate (a stress limit, the deflection limit or a detailing minimum) was not recorded. "
+    "Bonded passive reinforcement, including the code minimum required with unbonded tendons, is not part of the "
     "reported rate.")
 para(
     "The study reports only this flexural check. The released grid contains steel rates and thicknesses, not "
     "utilizations, so it neither documents the flexural margins nor establishes punching- or one-way-shear "
     "adequacy for any bay. Punching often governs the ultimate limit state of PT flat slabs, code treatments of "
     "it differ (Silva et al., 2007; Clément et al., 2013), and punching capacity depends on the prestress level "
-    "and tendon layout (Elsheshtawy et al., 2022); with drop panels it must be checked both at the column and at "
+    "and tendon layout (Elsheshtawy et al., 2023); with drop panels it must be checked both at the column and at "
     "the drop-panel perimeter. Punching and one-way shear therefore remain necessary in project-specific design.")
 para(
     "Tendons were laid out by load balancing (Lin, 1963; Aalami, 1990), in which the upward equivalent load of "
@@ -510,8 +516,9 @@ _th = OxmlElement("w:tblHeader"); _th.set(qn("w:val"), "true")
 tab.rows[0]._tr.get_or_add_trPr().append(_th)
 for row in t14:
     cells_ = tab.add_row().cells
-    for c, v in zip(cells_, row):
-        c.paragraphs[0].add_run(str(v))
+    for c, v in zip(cells_, (str(row[0]), f"{row[1]:.3f}", f"{row[2]:.4f}" if row[2] == 0.0655 else f"{row[2]:.3f}",
+                             f"{row[3]:.3f}", f"{row[4]:.2f}")):
+        c.paragraphs[0].add_run(v)
 
 # keep the table inside the 3.5 in column: fixed layout, explicit widths, slim margins
 COL_W = [0.45, 0.75, 0.75, 0.70, 0.65]
@@ -570,9 +577,11 @@ para(
     "Whether the minimum average precompression of Section 2 was enforced separately in each direction is not "
     "documented. The per-direction strand masses recorded at fcu = 40 MPa for X = 7.0–10.0 m imply, for an "
     "assumed effective prestress of about 1200 MPa, an average precompression below 0.9 N/mm² in the "
-    "shorter-span direction of the bays whose spans differ by 2.0 m or more (as low as about 0.2 N/mm² in the "
-    "banded direction of the 9.0 m × 6.0 m bay) and marginally at 7.0 m × 6.0 m; values below the minimum "
-    "remain even at the zero-loss bound of 0.8 fpu. The rates of strongly rectangular bays are therefore "
+    "shorter-span direction of every recorded bay whose spans differ by 2.0 m or more, in one to nine of its "
+    "nine load cases (all nine at 7.0 m × 10.0 m, 9.0 m × 6.0 m and 10.0 m × 7.0 m; as low as about 0.2 N/mm² "
+    "in the banded direction of the 9.0 m × 6.0 m bay), and in two of nine load cases at 7.0 m × 6.0 m (down to "
+    "about 0.7 N/mm²); values below the minimum remain even at the zero-loss bound of 0.8 fpu, and no "
+    "per-direction records exist for X = 6.0 m. The rates of strongly rectangular bays are therefore "
     "provisional and may be understated if the minimum is to be met in both directions.")
 
 # Table 2 — design basis of the parametric models (replaces the former thickness-only table;
@@ -582,14 +591,14 @@ _cap2.paragraph_format.keep_with_next = True   # keep the caption with the table
 t2 = [
     ("System", "two-way flat slab with drop panels at the columns; 3 × 3 equal panels, no cantilevers (§4.2, Figs 4.1–4.2)"),
     ("Columns", "500 mm × 500 mm (§4.2)"),
-    ("Drop panels", "t/3 deep, span/3 long (§4.2); the thesis text places them at the interior columns, its figures at all columns — to be confirmed"),
-    ("Slab thickness t", "Lmax/45 rounded up to 10 mm: 140/160/180/200/230 mm for Lmax = 6/7/8/9/10 m (§4.2; all 225 thickness entries of the dataset)"),
+    ("Drop panels", "t/3 deep, span/3 long (§4.2); the thesis text places them at the interior columns, its figures at all columns — location not documented"),
+    ("Slab thickness t", "Lmax/45 rounded up to 10 mm: 140/160/180/200/230 mm for Lmax = 6/7/8/9/10 m (§4.2 says nearest 10 mm; all 225 thickness entries of the dataset are rounded up)"),
     ("Tendons", "12.7 mm unbonded strand; uniform in X, banded in Y (§4.3.1, §4.5)"),
     ("Passive steel", "fy = 500 MPa; not included in q (§4.3.2)"),
-    ("Concrete", "cube strength fcu = 30/35/40 MPa (§4.3.3); entry type in RAM to be confirmed"),
+    ("Concrete", "cube strength fcu = 30/35/40 MPa (§4.3.3); entry type in RAM not documented"),
     ("Loads", "SDL and LL 2/3/4 kN/m²; self-weight from model geometry; gravity only (§4.4, §4.6)"),
-    ("Analysis", "RAM Concept (thesis cites V8 and 2015; build to be confirmed); ACI 318 analysis and strength basis (authors' record)"),
-    ("Acceptance limits", "ECP 203-2020 allowable concrete and tendon stresses and deflection limit (§2.2.3.5); tension class and deflection-limit value to be confirmed"),
+    ("Analysis", "RAM Concept (thesis cites V8 and 2015; exact build not documented); ACI 318 analysis and strength basis (authors' record)"),
+    ("Acceptance limits", "ECP 203-2020 allowable concrete and tendon stresses and deflection limit (§2.2.3.5); tension class and deflection-limit value not documented"),
     ("Load balancing", "60–80% of dead load as guidance (§4.5); achieved share not recorded"),
     ("Min. precompression", "0.9 N/mm² (ECP 203, §2.2.3.8); per-direction enforcement not documented (Section 4)"),
     ("Output q", "strand mass of the model / (3X × 3Y) (working spreadsheet masses)"),
@@ -668,7 +677,7 @@ t3 = [
     ("Slab system", "flat slab with drop panels, 500 mm columns (Table 2); not flat plates"),
     ("Slab thickness", "Lmax/45 rounded up to 10 mm (Table 2); other thicknesses outside"),
     ("Tendon arrangement", "12.7 mm unbonded strand; uniform in X, banded in Y"),
-    ("Design basis", "ECP 203-2020 serviceability limits; ACI 318 flexural check (§2; margins and shear not documented)"),
+    ("Design basis", "ECP 203-2020 serviceability limits; ACI 318 flexural check (Section 2; margins and shear not documented)"),
     ("Provisional", "bays whose spans differ by 2 m or more (Section 4); X near 10 m with Y near 6 m (Section 5.3)"),
 ]
 rec_table(["Parameter", "Applicability domain"], t3)
@@ -706,7 +715,9 @@ para(
     "live load act nearly symmetrically: interchanging them (e.g. SDL/LL = 2/3 versus 3/2 kN/m²) leaves the rate "
     "unchanged in 196 of the 225 swapped-load comparisons (median difference 0%, maximum 3.2%). The 29 nonzero "
     "differences are small (0.002–0.13 kg/m², comparable to a few 12.7 mm strands across the nine-panel model) "
-    "but one-directional: 27 of them favour dead-heavy loading. The grid establishes this observation only; the "
+    "but one-directional: 27 of them favour dead-heavy loading, and the two exceptions are among five "
+    "X = 10.0 m differences below the printed two-decimal precision (at printed precision 24 differences of "
+    "0.01–0.13 kg/m² remain, all favouring dead-heavy loading). The grid establishes this observation only; the "
     "governing mechanism, for the near-symmetry as much as for the small residual, is unknown pending per-model "
     "check exports. Figure 7 shows the same near-symmetry in absolute quantities: for X = 9.0 m the banded (Y) "
     "strand mass grows with the banded span, and the nine load cases resolve into six distinct curves because "
@@ -716,10 +727,11 @@ para(
     "parameter sweeps its studied range, averaged over all other cases (a deterministic measure, robust to the "
     "non-monotonic span curves). The total superimposed load leads (2.67 kg/m² over 4.0–8.0 kN/m²), followed by "
     "the X- and Y-direction spans (1.87 and 1.56 kg/m² over 6.0–10.0 m), so neither span direction is singly "
-    "dominant; the dead and live components are interchangeable (1.33 and 1.34 kg/m²), and concrete strength "
+    "dominant; the dead and live components are nearly interchangeable (1.33 and 1.34 kg/m²), and concrete strength "
     "trails far behind (0.39 kg/m² over 30–40 MPa).")
 para(
-    "Concrete strength lowers the rate only modestly: by 7.9% on average from 30 to 40 MPa (3.7–15.6% by case). "
+    "Concrete strength lowers the rate only modestly: by 7.9% from 30 to 40 MPa as a ratio of mean rates (median "
+    "8.0% by case, range 3.7–15.6%). "
     "The effect does not diminish per step: the 35→40 MPa step is larger than the 30→35 MPa step in 158 of the "
     "225 cells (13 equal), by about 27% on average (0.22 versus 0.17 kg/m²); its mechanism is not identified from "
     "the grid. At X = 8.0 m the 40 MPa family (Fig. A1, Appendix A) sits about 8% below its 30 MPa counterpart "
@@ -731,20 +743,20 @@ para(
     "holds the total rate only, but the first author's working spreadsheet records the uniform (X) and banded "
     "(Y) strand masses separately at fcu = 40 MPa for X = 7.0–10.0 m (charted in Kotb, 2025, Figs 5.17–5.24). In "
     "those records the uniform direction carries most of the steel in short-Y bays (64–84% of the mass at "
-    "Y = 6.0 m) and the banded direction most of it in long-Y bays (the uniform share falls to 22–52% at "
-    "Y = 10.0 m). These per-direction values are provisional (Data Availability Statement), and they underlie "
+    "Y = 6.0 m), and its share falls to 22–52% at Y = 10.0 m, so the banded direction carries most of the steel "
+    "in long-Y bays except at X = 10.0 m. These per-direction values are provisional (Data Availability Statement), and they underlie "
     "the precompression caveat of Section 4.")
 para(
     "Because tendons were banded in Y throughout, transposing X and Y compares a rectangular bay banded along its "
     "longer versus its shorter span. All orientation percentages are (higher − lower)/higher, so they do not "
     "depend on which orientation is entered. For aspect ratios up to 1.5 the two orientations differ by 2.5% on "
-    "average (median 1.5%) and neither is consistently lower, so no single rule applies there. The tail is wide, "
+    "average (median 1.5%) and, across bay shapes, neither is consistently lower, so no single rule applies there. The tail is wide, "
     "however: at 6.0 m × 9.0 m banding the shorter span is lower in 25 of the 27 cases, by 7.4% on average in "
     "those cases and up to 21.1% (2.98 kg/m² banding the longer span versus 2.35 banding the shorter at "
     "SDL/LL = 2/2 kN/m² and 40 MPa), so a small average difference does not mean the difference is always "
     "negligible, and its sign varies between bay shapes. At 6.0 m × 10.0 m the effect is large and one-directional: banding the longer "
-    "span gave the lower rate in all 27 cases, by 19% on average and up to 25% (5.16 versus 6.74 kg/m² at "
-    "4/4 kN/m² and 30 MPa); banding the shorter span places this bay in the X = 10.0 m, Y = 6.0 m cell of "
+    "span gave the lower rate in all 27 cases, by 19% on average and up to 25% (4.58 versus 6.08 kg/m² at "
+    "SDL/LL = 3/4 or 4/3 kN/m² and 30 MPa; 23% at 4/4 kN/m², 5.16 versus 6.74); banding the shorter span places this bay in the X = 10.0 m, Y = 6.0 m cell of "
     "Section 5.3. Both comparisons involve strongly rectangular bays whose rates are provisional (Section 4), so "
     "rectangular bays should be checked in both orientations (the accompanying software reports both "
     "automatically) and confirmed by project-specific analysis rather than decided on constructability grounds "
@@ -779,23 +791,26 @@ para(
     "slab (Lin, 1963), so for a given thickness the rate should scale with w(X² + Y²)/a, where w is the service "
     "load (self-weight including the drop panels, SDL and LL) and a the tendon drape. Fitting "
     "q = k·w(X² + Y²)/[8(t − 0.065)] + c_f·√fcu + c_0 (spans and t in m, w in kN/m²; the 65 mm drape offset and "
-    "the drop-panel self-weight are assumed) to the grid gives R² = 0.960 (median error 2.4%, 95% within 9.2%, "
+    "the drop-panel self-weight are assumed; the full service load is used because the grid responds almost "
+    "equally to SDL and LL, Section 5.2, and k absorbs the balanced fraction) to the grid gives R² = 0.960 (median error 2.4%, 95% within 9.2%, "
     "worst 22.4%), and R² = 0.989 (median 1.9%, 95% within 5.7%) when the 27 values of the X = 10.0 m, "
-    "Y = 6.0 m cell are excluded. Its only non-monotonic ingredient is the stepped thickness rule, yet it "
-    "reproduces the direction of 88% (451 of 511) of the adjacent span steps outside that cell, including the "
+    "Y = 6.0 m cell are excluded. The only feature that can make the fit non-monotonic in span is the stepped "
+    "thickness rule, yet it reproduces the direction of 88% (451 of 511) of the adjacent Y-span steps with a "
+    "nonzero change outside that cell, including the "
     "X = 6.0 m minimum at Y = 7.0 m, where the slab thickens from 140 to 160 mm and the Y = 6.0 m bay is square. "
     "Much of the curve shape is therefore consistent with the thickness rule; most remaining disagreements are "
     "near-flat steps of about 0.1 kg/m², comparable to two or three strands across the nine-panel model.")
 para(
     "The X = 10.0 m, Y = 6.0 m cell is the one large departure from load-balancing expectation. Lengthening Y "
     "from 6.0 to 7.0 m at a constant 230 mm lowers the rate in all 27 cases (by 9.5–15.4%), whereas the fit "
-    "predicts a rise of about 10%; the cell's rates lie a median 22% above the fit, and no comparable elevation "
+    "predicts a rise of 14–20% (the load-balancing term alone rises by about 10%); the cell's rates lie a median 22% above the fit, and no comparable elevation "
     "appears at X = 9.0 m, Y = 6.0 m. In the per-direction records (Section 5.2) the drop from Y = 6.0 to "
     "7.0 m sits entirely in the uniform X-direction tendons (4.00 → 3.22 kg/m² averaged over the load cases, "
     "with the banded steel unchanged at 0.96 kg/m²), although the X span, thickness and loads are unchanged. "
     "The origin of this behaviour, mechanical or procedural, is unknown, and the cell is flagged for "
     "re-analysis: the X = 10.0 m dip, the 6.0 m × 10.0 m orientation difference, the largest fcu step "
-    "(0.51 kg/m²) and 37 of the 41 largest span-axis interpolation errors all occur at it.")
+    "(0.51 kg/m², itself one of the six cells flagged in the Data Availability Statement; 0.24 kg/m² with the "
+    "spreadsheet value) and 37 of the 41 largest span-axis interpolation errors all occur at it.")
 para(
     "Re-expressing the spans as the longer (Lmax) and shorter (Lmin) span reduces the aggregate non-monotonicity "
     "enough for a smooth screening fit, without making the rate monotonic in the longer span (Section 5.2) or "
@@ -837,14 +852,15 @@ figure(FIG("fig_design_chart.png"), 3.1, "Fig. 9. Design chart: rate contours ov
 subheading("5.4", "Worked application")
 para(
     "To illustrate intended use, the curves were applied to a hospital floor whose post-tensioning design had "
-    "already been completed (Kotb, 2025, Appendix A). Its column grid is irregular (intermediate grid lines and "
+    "already been completed (described in the appendix of Kotb, 2025). Its column grid is irregular (intermediate grid lines and "
     "service cores), so representative average spans of 9.0 m (X) and 7.0 m (Y) were used with fcu = 40 MPa and "
     "SDL/LL = 4/4 kN/m². The curve gives 5.7 kg/m² (5.70 for the transposed bay) against an as-designed rate of "
     "4.9 kg/m², which excludes waste and protrusions; the estimate is therefore about 16% higher in this single "
     "illustrative example. It is one designed project, outside the regular-grid domain of Table 3 and read at a "
     "grid node, so it tests neither interpolation nor orientation; the nine-panel average of Section 4 may also "
     "overstate the steel of a larger floor whose bays are mostly interior, and the floor's slab system and "
-    "thickness were not reported in the source.")
+    "thickness were not reported in the source. The 9.0 m × 7.0 m bay is also in the provisional class of "
+    "Section 4, although at 4/4 kN/m² its recorded banded mass implies about 1.4 N/mm², above the minimum.")
 subheading("5.5", "Comparison with Sadek (2022)")
 para(
     "Sadek (2022) analysed the same structural system (a three-by-three-panel flat slab with drop panels and a "
@@ -859,9 +875,8 @@ para(
     "The difference therefore combines analysis software, modeller assumptions (balanced-load share, tendon "
     "drape, application of the manual stress limits, passive-steel grade, and drop-panel and column dimensions) "
     "and code edition, and these contributions cannot be apportioned without matched-case calculations. The "
-    "ECP 203 prestressed service-stress tables appear unchanged between the 2017 and 2020 editions, and neither "
-    "package applies the code's deflection formula directly, but the net edition effect on the rate was not "
-    "isolated. The comparison is one-sided and indicates the size of the inter-study uncertainty of the rates "
+    "ECP 203 prestressed service-stress tables appear unchanged between the 2017 and 2020 editions, but the net "
+    "edition effect on the rate was not isolated. The comparison is one-sided and indicates the size of the inter-study uncertainty of the rates "
     "rather than validating either set; the estimator reports it with every result (Appendix A).")
 
 # ---------- 6. Conclusions ----------
@@ -916,11 +931,11 @@ para(
     "Future work should re-analyse the flagged X = 10.0 m, Y = 6.0 m cell and, if the minimum precompression was "
     "not enforced in each direction, the strongly rectangular bays; extend the curves to flat plates without "
     "drop panels, other drop-panel proportions and column sizes, other tendon arrangements (e.g. "
-    "uniform–uniform and banded–banded, which behaved very similarly at service and factored load in tests on "
-    "flat plates; Ojo & Roberts-Wollmann, 2022), lateral (seismic and wind) loading and PT slabs with beams; and "
+    "uniform–uniform or banded–banded; in one-third-scale flat-plate tests a banded–banded layout performed very "
+    "similarly to a uniform–banded one at service and factored load, Ojo & Roberts-Wollmann, 2022), lateral (seismic and wind) loading and PT slabs with beams; and "
     "cross-verify in other analysis packages under matched settings. New finite-element runs beyond 10.0 m "
     "would let the released estimator (Appendix A) extrapolate on anchored rather than indicative values, and "
-    "further designed projects would allow correction factors to be calibrated. The openly released grid also "
+    "further designed projects would allow correction factors to be calibrated. Once released, the grid also "
     "offers a training dataset for surrogate models, in line with calls for openly shared structural-design "
     "datasets (Málaga-Chuquitaype, 2022), although it is simulation-generated rather than drawn from real "
     "designs.")
@@ -936,11 +951,11 @@ para("Generative AI (Claude, Anthropic) was used to assist with developing the r
      "references against bibliographic databases and editing the manuscript. The authors reviewed the outputs "
      "and take full responsibility for the content.")
 heading(None, "DATA AVAILABILITY STATEMENT")
-para("The complete 675-case dataset (prestressing steel rates and slab thicknesses), the ptaid estimator source "
-     "code and test suite, the analysis scripts and the dependency-free web calculator are available at "
-     "https://github.com/DrKamsheh/civil-paper, with the calculator hosted at "
-     "https://drkamsheh.github.io/civil-paper/. The grid is also tabulated in Appendix B (Tables B1–B5), and the "
-     "web calculator is generated from the same dataset. Four provenance notes apply. (1) The dataset reproduces "
+para("The web calculator is publicly available at https://drkamsheh.github.io/civil-paper/. The complete 675-case "
+     "dataset (prestressing steel rates and slab thicknesses), the ptaid estimator source code and test suite and "
+     "the analysis scripts are held in the repository https://github.com/DrKamsheh/civil-paper, which is currently "
+     "private and will be released openly, with an archival DOI, on publication. The grid is also tabulated in Appendix B (Tables B1–B5), and the "
+     "web calculator is generated from the same dataset. Four provenance notes apply. (1) Apart from the correction in (2), the dataset reproduces "
      "the printed tables of the source thesis (Kotb, 2025) to two decimals; 20 of the 675 stored values carry "
      "more precision, all within 0.005 kg/m² of the printed figure. (2) One correction is applied and logged in "
      "the extraction script: Table 5.5 of the thesis prints 4.58 kg/m² at X = 9.0 m, SDL/LL = 3/3 kN/m², "
@@ -959,7 +974,9 @@ para("The complete 675-case dataset (prestressing steel rates and slab thickness
      "added to the released dataset once the first author confirms them as as-run output. Figure 7 is re-plotted from the "
      "values recovered from the vector geometry of the published thesis chart (Kotb, 2025, Fig. 5.22) by the "
      "released script digitize_thesis_fig.py, which agree with the recorded masses to within about 4%. All cross-checks "
-     "against these source records are reproduced by paper/source_checks.py.")
+     "against these source records are reproduced by paper/source_checks.py, which reads the thesis PDF, the "
+     "working spreadsheet and Sadek's thesis; these inputs are not public and are available from the first "
+     "author on request.")
 heading(None, "CONFLICTS OF INTEREST")
 para("The authors declare no conflict of interest.")
 
@@ -984,29 +1001,31 @@ para(
     "inside the applicability domain of Table 3 it returns the prestressing steel rate (kg/m²) by "
     "five-dimensional multilinear interpolation (X, Y, SDL, LL and fcu), the slab thickness given by the Table 2 "
     "rule, and the steel for one X × Y bay at the nine-panel-average rate (rate × X × Y, not an interior-panel "
-    "take-off), together with the design basis of Table 2. It matches all 675 printed table entries to their "
+    "take-off), together with the design basis of Table 2. It matches all 675 entries of Tables B1–B5 to their "
     "two-decimal precision and returns 5.71 kg/m² for the worked example of Section 5.4. An automated test suite "
     "covers grid fidelity, the thickness rule, interpolation, range handling, the near-symmetric dead/live "
     "interchange, the command-line interface and numeric agreement between the Python and web implementations.")
 para(
-    "Each query also returns four derived quantities: (i) an interpolation-sensitivity band computed from the "
-    "curvature of the surrounding grid values, zero at a grid node and widest near the curve minima, an "
+    "Each query also returns three derived quantities, and a fourth when extrapolating: (i) an interpolation-sensitivity band computed from the "
+    "curvature of the surrounding grid values, zero at a grid node and largest where the grid curves most "
+    "sharply (near the curve minima and peaks), an "
     "indicator whose magnitudes are consistent with the leave-one-out errors of Section 5.1, with no coverage "
     "guarantee fitted or claimed; (ii) local sensitivities per metre of each span, per kN/m² of load and per "
-    "5 MPa of strength, i.e. Fig. 8 evaluated at the query point; (iii) the rate with the bay transposed (the "
+    "5 MPa of strength, a local, per-unit counterpart of Fig. 8; (iii) the rate with the bay transposed (the "
     "other banding direction), graded as an immaterial, minor or significant difference so that the lower-rate "
     "orientation is recommended only where it matters, since the favourable direction reverses between bay "
     "shapes (Section 5.2); and (iv) in research mode, a second estimate from the Lmax/Lmin screening equation of "
     "Section 5.3, structurally distinct from the load-balancing proxy though fitted to the same grid. Queries "
-    "that draw on the flagged X = 10.0 m, Y = 6.0 m cell, and bays whose spans differ by 1.5 m or more (whose "
-    "rates are provisional, Section 4), carry explicit warnings. Every result also states the inter-study "
+    "that draw on the flagged X = 10.0 m, Y = 6.0 m cell, and bays whose spans differ by 1.5 m or more (a margin "
+    "around the bays of Section 4 whose rates are provisional, so interpolated bays near them are also warned), "
+    "carry explicit warnings. Every result also states the inter-study "
     "context of Section 5.5 (Sadek's ADAPT Builder rates for the same system are about 12% higher, one-sided), "
     "so that even an exact grid-node value is not presented as free of modelling uncertainty.")
 para(
     "Outside the domain the tool returns no value by default and calls for a project-specific analysis. An "
     "opt-in research mode (--extended in the package, an off-by-default checkbox in the web calculator) gives an "
     "unvalidated screening extrapolation up to 13 m spans and 7 kN/m² loads by scaling the nearest grid value "
-    "with a load-balancing proxy. Its output is labelled research-use-only and is never a design value; it "
+    "with a load-balancing proxy (a simpler form than the Section 5.3 fit). Its output is labelled research-use-only and is never a design value; it "
     "carries a model-disagreement band (the spread between the proxy and the screening equation, 12–35%, an "
     "indicator rather than a confidence interval), and when the two estimators disagree by more than 35%, or "
     "the equation is non-positive, no indication is returned. Because both are orientation-symmetric, strongly "
@@ -1021,11 +1040,12 @@ para(
     "The tool is available as a Python package with a command-line interface "
     "(python3 -m ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40, with a --json option for machine-readable output "
     "carrying the package version and a hash of the bundled grid) and as a dependency-free web calculator at "
-    "https://drkamsheh.github.io/civil-paper/, which plots the interpolated curve family for the selected "
+    "https://drkamsheh.github.io/civil-paper/ (public), which plots the interpolated curve family for the selected "
     "parameters and animates the span, load and concrete-strength effects. Either span can be placed on the "
     "swept axis, so curves against the X-direction span, which are not plotted in this paper, can be read "
     "alongside the Y-direction families of Figs 4–6. Source code and grid data: "
-    "https://github.com/DrKamsheh/civil-paper (software/).")
+    "https://github.com/DrKamsheh/civil-paper (software/; to be opened on publication, see the Data Availability "
+    "Statement).")
 _qr = doc.add_paragraph(); _qr.alignment = WD_ALIGN_PARAGRAPH.CENTER
 _qr.add_run().add_picture(FIG("qr_calculator.png"), width=Inches(0.95))
 # The QR code is a print affordance; the HTML edition swaps it for a plain link,
@@ -1051,7 +1071,9 @@ para(
     "X = 8.0 and 9.0 m tables and, to the printed precision, the X = 10.0 m table (five underlying values there "
     "differ by at most 0.1%) — this reflects the near-symmetric load response of Section 5.2, not a repeated row. "
     "The software and web calculator reproduce every printed entry to two decimals. Rates in the X = 10.0 m, "
-    "Y = 6.0 m cells (Section 5.3) and in bays whose spans differ by 2 m or more (Section 4) are provisional.")
+    "Y = 6.0 m cells (Section 5.3) and in bays whose spans differ by 2 m or more (Section 4) are provisional, as "
+    "are the six 40 MPa cells listed in the Data Availability Statement (X = 7.0 m, Y = 9.0 m at 3/3; X = 8.0 m, "
+    "Y = 9.0 m at 2/4 and 4/2; X = 10.0 m, Y = 6.0 m at 2/4, 3/4 and 4/3), which are pending confirmation.")
 
 YS = ["6", "7", "8", "9", "10"]
 CASES = ["D2L2", "D2L3", "D2L4", "D3L2", "D3L3", "D3L4", "D4L2", "D4L3", "D4L4"]
