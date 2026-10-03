@@ -192,5 +192,5 @@ to understate there. Feasibility estimates only — always verify by detailed de
   (single source of truth; run after editing either). `export_source_pdf.py` bundles the
   source to a review PDF — a **separate reviewer artifact**, generated on demand and NOT
   part of this distributable, so the PDF-fingerprint test skips when it is absent.
-- `tests/` — pytest suite, 58 tests (includes a guard that `docs/index.html` matches
+- `tests/` — pytest suite, 57 tests (includes a guard that `docs/index.html` matches
   `data.json` and the numeric JS/Python parity check)

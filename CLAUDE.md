@@ -130,10 +130,12 @@ visible number won't auto-update — do a final pass at submission. To extend, e
    thesis internal inconsistencies get flagged to the authors, not silently pick-one.
    Known: factorial grid = 675 design cases; thesis "≈750 runs" RESOLVED (Hatem, 1 Jul 2026:
    ~75 extra runs gave duplicative results and were removed — paper reports 675, §4 explains);
-   statistics are **per curve family** (per fixed X). The thesis §5.3 stats were partly wrong/
-   fabricated and DID NOT reproduce from the grid — CORRECTED (Jul 2026) by recomputing from
-   data.json: full multiple regression (rate ~ span+SDL+LL+fcu) gives **R² 0.85–0.94** (not the
-   thesis's 0.406–0.645); span coeff 0.16→0.69 kg/m²/m (X=6→9); fcu is **statistically SIGNIFICANT**
+   statistics are **per curve family** (per fixed X). The thesis §5.3 statistics DID NOT reproduce
+   from the grid (its two-predictor span+fcu fits print R² 0.406/0.645/0.545 for X = 8/9/10; the same
+   fit on the grid gives 0.28/0.55/0.44 — see form finding F10; do not describe the thesis numbers as
+   anything stronger than "not reproducible") — CORRECTED (Jul 2026) by recomputing from
+   data.json: the full per-family regression (rate ~ span+SDL+LL+fcu) gives **R² 0.85–0.94** (a
+   different, four-predictor model — not a like-for-like comparison with the thesis's fits); span coeff 0.16→0.69 kg/m²/m (X=6→9); fcu is **statistically SIGNIFICANT**
    (p<0.0001, not "insignificant") but small in effect size (0.15–0.23 kg/m² per 5 MPa as
    family-averaged regression coefficients — individual grid steps span 0.04–0.51, largest at
    the X=10 anomaly — ~7.9% over
@@ -271,10 +273,30 @@ grid statistics with `python3 software/analysis_extras.py` (sections 12–17 are
   toFixed. Web: page scrolls (warnings were squeezed at laptop heights), research=1 links never auto-tick,
   empty/invalid inputs refuse, hashchange, focus management, WCAG-AA tokens (--ink-muted #6b6963 light /
   #9a988f dark, --ok-ink, --accent-text). pages.yml now regenerates docs/index.html, requires no drift and runs
-  the tests BEFORE deploying. 58 tests (release: 55 + 3 skips). Known residual: the CLI prints the stored 3-dp
+  the tests BEFORE deploying (since 3 Oct 2026 the WHOLE suite, no -k deselection). Tests (3 Oct 2026): 112 = test_ptaid 57 + test_paper_pdf 21 + test_hatem_form 34 (release: 55 + 2 skips). Known residual: the CLI prints the stored 3-dp
   rate rounded again to 2 dp, so ~5% of printed rates differ from the web by 0.01 (display only).
 - Hatem queries: the fillable form paper/hatem-query-form.pdf (source paper/build_hatem_form.py; was hatem-request-2026-07.md §0). Submitted IOCCI abstract left unchanged
   (it says "flat slabs"); talk slides must follow the corrections (note in abstract/iocci-2026-abstract.md).
+
+## PDF switch and author-query form (3 Oct 2026)
+
+- User directives: remove the generative-AI statement (done); deliver the paper as a PDF, not a docx; replace the
+  Hatem markdown with a fillable PDF that includes the findings; the user will make the repo public later;
+  update the /paper Pages deployment (main deploys `docs/`, incl. `docs/paper/`).
+- `paper/render_pdf.py` typesets the BLOCKS record (same anchors/links as the reading edition) and runs a
+  LAYOUT PASS that may move a figure a few blocks from its source position to close large blank column feet
+  (`render(optimize=False)` turns it off; a full re-typeset takes ~2 min, `--force` re-typesets an up-to-date
+  PDF, otherwise an up-to-date PDF is kept so its bytes don't churn). Link annotations Chromium drops in
+  paragraphs that cross a page are repaired and tagged; destinations are relocated onto their targets.
+- Figures re-plotted 3 Oct (`software/plot_curves.py`): Fig. 3 boxes no longer overflow; end-of-axis markers
+  no longer clipped; Fig. 1 crop trimmed. Re-run plot_curves.py, then build_paper.py, after any figure change.
+- `paper/hatem-query-form.pdf` (28 pp, 246 fields): Part 1 findings F01–F17 (each with Agree/Partly/Disagree),
+  Part 2 questions Q01–Q12, Part 3 evidence requests E01–E08, Part 4 Q13–Q15 (byline/funding/roles; repository
+  consent incl. history clean-up — Q14 openly tells Hatem the notes once used stronger wording than the
+  evidence supports; Q15 = the eight outdated phrases of the submitted Sciforum abstract for the talk). Fields are
+  named `<ID>.<part>`; an embedded `form-schema.json` lets `read_hatem_form.py` label answers to older versions.
+  Before the repo goes public: Hatem's Q14 answers decide whether the thesis PDF / xlsx stay and whether the
+  history (unredacted thesis PDF, older note wording) is rewritten; /codes (copyrighted ECP PDFs) is the owner's call.
 
 ## Open items (authors)
 

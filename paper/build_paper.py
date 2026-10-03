@@ -1,7 +1,20 @@
 #!/usr/bin/env python3
-"""Build the full-paper draft as .docx — IEEE-style double column, APA 7 citations.
+"""Build the manuscript — IEEE-style double column, APA 7 citations — as a typeset PDF.
 
-Regenerate:  python3 paper/build_paper.py
+Regenerate:  python3 paper/build_paper.py              (PDF + HTML reading edition)
+             python3 paper/build_paper.py --docx       (also export the Word draft)
+             python3 paper/build_paper.py --docx-only  (Word draft only; no Chromium)
+             python3 paper/build_paper.py --force      (re-typeset an up-to-date PDF)
+
+The deliverable is the PDF, docs/paper/PT-flat-slab-design-aids.pdf (render_pdf.py),
+deployed with the reading edition docs/paper/index.html (render_html.py). Both are
+rendered from the document-order BLOCKS record this script fills. The python-docx
+document is still built in memory on every run, because BLOCKS reads its paragraphs
+and a Word export will be needed for the MDPI template, but it is written to disk only
+with --docx/--docx-only (the .docx is not committed; .gitignore excludes it).
+The PDF needs headless Chromium driven by the node 'playwright' package (see
+paper/pdfprint.py); if it is missing the build stops before writing either edition.
+A PDF whose stamped source fingerprint already matches the sources is kept as is.
 References come from paper/references.json (verified entries with DOIs).
 """
 import json, os, re, copy, sys
@@ -16,6 +29,10 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG = lambda name: os.path.join(HERE, "figures", name)
+DOCX_ONLY = "--docx-only" in sys.argv[1:]
+WRITE_DOCX = DOCX_ONLY or "--docx" in sys.argv[1:]
+FORCE_PDF = "--force" in sys.argv[1:]
+CALCULATOR_URL = "https://drkamsheh.github.io/civil-paper/"
 
 doc = Document()
 
@@ -30,11 +47,14 @@ normal.font.name = "Times New Roman"
 normal.font.size = Pt(10)
 normal.paragraph_format.space_after = Pt(4)
 
-# Document-order record of the manuscript, so the HTML reading edition is built from
-# THIS script rather than converted from the .docx — one source, no drift. Paragraph
-# objects are stored, not their text: the abstract and keywords add their runs after
-# para() returns, so the text is read at render time (before hyperlinking rewrites
-# the runs into w:hyperlink elements, which paragraph.text would then miss).
+# Document-order record of the manuscript, so the PDF and the HTML reading edition are
+# built from THIS script rather than converted from the .docx — one source, no drift.
+# Paragraph objects are stored, not their text: the abstract and keywords add their
+# runs after para() returns, so the text is read at render time (before hyperlinking
+# rewrites the runs into w:hyperlink elements, which paragraph.text would then miss).
+# Layout metadata the PDF needs (figure widths, table column widths, the column
+# changes of the docx sections, the QR image) rides along on the same records; the
+# reading edition ignores it.
 BLOCKS = []
 def _rec(kind, obj=None, **meta): BLOCKS.append(dict(kind=kind, obj=obj, **meta))
 
@@ -45,7 +65,8 @@ def para(text="", size=10, bold=False, italic=False, align=None, style=None,
     r.font.size = Pt(size); r.bold = bold; r.italic = italic
     if align is not None: p.alignment = align
     p.paragraph_format.space_after = Pt(space_after)
-    _rec(kind, p, size=size, italic=italic)
+    _rec(kind, p, size=size, italic=italic, bold=bold,
+         center=align == WD_ALIGN_PARAGRAPH.CENTER)
     return p
 
 def heading(num, text):
@@ -64,7 +85,7 @@ def caption(text, kind="cap"):
     return p
 
 def bullets(items):
-    """A bulleted list, recorded for the HTML edition as well as written to the .docx.
+    """A bulleted list, recorded for the PDF/HTML editions as well as written to the .docx.
 
     These were previously built with a bare doc.add_paragraph(style="List Bullet")
     loop, which the recorder never saw — the reading edition silently lost both the
@@ -76,9 +97,11 @@ def bullets(items):
         for r in p.runs: r.font.size = Pt(10)
 
 
-def rec_table(headers, rows):
-    """Record a table's data for the HTML edition (the .docx table is built separately)."""
-    _rec("table", None, headers=list(headers), rows=[list(r) for r in rows])
+def rec_table(headers, rows, widths=None):
+    """Record a table's data for the PDF and HTML editions (the .docx table is built
+    separately); widths are the .docx column widths in inches, reused by the PDF."""
+    _rec("table", None, headers=list(headers), rows=[list(r) for r in rows],
+         widths=list(widths) if widths else None)
 
 def figure(path, width_in, cap):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -86,7 +109,7 @@ def figure(path, width_in, cap):
     # keep the image on the same page/column as its caption (reviewer-caught:
     # detached captions on Figs 8 and 10)
     p.paragraph_format.keep_with_next = True
-    _rec("fig", None, path=path, cap=cap)
+    _rec("fig", None, path=path, cap=cap, width_in=width_in)
     caption(cap)
     BLOCKS.pop()      # the caption belongs to the figure record above, not a block of its own
 
@@ -94,6 +117,9 @@ def set_columns(section, n, space_twips=360):
     cols = section._sectPr.xpath("./w:cols")[0]
     cols.set(qn("w:num"), str(n))
     cols.set(qn("w:space"), str(space_twips))
+    # the PDF mirrors each continuous section break: the blocks that follow are set
+    # in n columns
+    _rec("columns", None, n=n, gap_in=space_twips / 1440)
 
 # ---------- hyperlinks ------------------------------------------------------------
 # Two styles: internal cross-references/citations are blue (#1155CC), NOT underlined;
@@ -490,7 +516,10 @@ para(
     "future work. Full-scale long-term field measurements of an unbonded PT flat slab have been reported on an "
     "ACI basis (Yi et al., 2026), but no public full-scale dataset for an ECP-designed PT flat slab is available "
     "for a direct physical check of the code-limited design.")
-figure(FIG("fig_3_7_model_plan.png"), 3.3, "Fig. 1. Plan geometry of the verification model (benchmark slab after Hemakom, 1975).")
+# fig_3_7_model_plan.png is trimmed to the drawn plan (585 x 585 px of the original
+# 1266 x 663 px thesis crop, which was 56% white margin and printed the plan only
+# 1.5 in wide in a 3.3 in box); 2.0 in shows the plan larger in about the same height.
+figure(FIG("fig_3_7_model_plan.png"), 2.0, "Fig. 1. Plan geometry of the verification model (benchmark slab after Hemakom, 1975).")
 figure(FIG("fig_3_11_meshing.png"), 3.3, "Fig. 2. Finite-element floor meshing of the verification model in RAM Concept.")
 
 # Table 1 — verification deflections (native table)
@@ -505,10 +534,11 @@ t14 = [
     (31,0.105,0.133,0.028,78.95),(32,0.089,0.102,0.013,87.25),(33,0.076,0.093,0.017,81.72),
     (34,0.079,0.095,0.016,83.16),(35,0.114,0.151,0.037,75.50),(36,0.056,0.063,0.007,88.89),
 ]
-def _t1_fmt(row):   # one formatting for the .docx table and the reading edition
+def _t1_fmt(row):   # one formatting for the .docx table and the PDF/HTML editions
     return (str(row[0]), f"{row[1]:.3f}", f"{row[2]:.4f}" if row[2] == 0.0655 else f"{row[2]:.3f}",
             f"{row[3]:.3f}", f"{row[4]:.2f}")
-rec_table(["Loc.", "Meas. (in)", "Model (in)", "Diff. (in)", "Ratio (%)"], [_t1_fmt(r) for r in t14])
+COL_W = [0.45, 0.75, 0.75, 0.70, 0.65]
+rec_table(["Loc.", "Meas. (in)", "Model (in)", "Diff. (in)", "Ratio (%)"], [_t1_fmt(r) for r in t14], COL_W)
 tab = doc.add_table(rows=1, cols=5)
 tab.style = "Light Grid Accent 1"
 hdr = tab.rows[0].cells
@@ -523,7 +553,6 @@ for row in t14:
         c.paragraphs[0].add_run(v)
 
 # keep the table inside the 3.5 in column: fixed layout, explicit widths, slim margins
-COL_W = [0.45, 0.75, 0.75, 0.70, 0.65]
 tab.autofit = False
 tblPr = tab._tbl.tblPr
 layout = OxmlElement("w:tblLayout"); layout.set(qn("w:type"), "fixed"); tblPr.append(layout)
@@ -606,7 +635,8 @@ t2 = [
     ("Output q", "strand mass of the model / (3X × 3Y) (working spreadsheet masses)"),
     ("Not recorded", "jacking stress, losses and effective prestress; drape and cover; band width; column height and fixity; parametric mesh; fcui; ULS and punching utilizations"),
 ]
-rec_table(["Item", "Basis (thesis section)"], t2)
+COL_W2 = [0.95, 2.50]
+rec_table(["Item", "Basis (thesis section)"], t2, COL_W2)
 tab2 = doc.add_table(rows=1, cols=2)
 tab2.style = "Light Grid Accent 1"
 for c, txt in zip(tab2.rows[0].cells, ["Item", "Basis (thesis section)"]):
@@ -617,7 +647,6 @@ for k, v in t2:
     cells_ = tab2.add_row().cells
     cells_[0].paragraphs[0].add_run(k)
     cells_[1].paragraphs[0].add_run(v)
-COL_W2 = [0.95, 2.50]
 tab2.autofit = False
 tblPr2 = tab2._tbl.tblPr
 layout2 = OxmlElement("w:tblLayout"); layout2.set(qn("w:type"), "fixed"); tblPr2.append(layout2)
@@ -682,7 +711,8 @@ t3 = [
     ("Design basis", "ECP 203-2020 serviceability limits; ACI 318 flexural check (Section 2; margins and shear not documented)"),
     ("Provisional", "bays whose spans differ by 2 m or more (Section 4); X near 10 m with Y near 6 m (Section 5.3)"),
 ]
-rec_table(["Parameter", "Applicability domain"], t3)
+COL_W3 = [1.35, 2.05]
+rec_table(["Parameter", "Applicability domain"], t3, COL_W3)
 tab3 = doc.add_table(rows=1, cols=2)
 tab3.style = "Light Grid Accent 1"
 for c, txt in zip(tab3.rows[0].cells, ["Parameter", "Applicability domain"]):
@@ -691,7 +721,6 @@ for k, v in t3:
     cells_ = tab3.add_row().cells
     cells_[0].paragraphs[0].add_run(k)
     cells_[1].paragraphs[0].add_run(v)
-COL_W3 = [1.35, 2.05]
 tab3.autofit = False
 tblPr3 = tab3._tbl.tblPr
 layout3 = OxmlElement("w:tblLayout"); layout3.set(qn("w:type"), "fixed"); tblPr3.append(layout3)
@@ -1045,8 +1074,11 @@ para(
     "Statement).")
 _qr = doc.add_paragraph(); _qr.alignment = WD_ALIGN_PARAGRAPH.CENTER
 _qr.add_run().add_picture(FIG("qr_calculator.png"), width=Inches(0.95))
-# The QR code is a print affordance; the HTML edition swaps it for a plain link,
-# since a reader already in a browser cannot scan their own screen.
+_qr.paragraph_format.keep_with_next = True
+# The QR code is a print affordance: the PDF shows it (the image itself links to the
+# calculator), while the HTML edition swaps it for a plain link, since a reader
+# already in a browser cannot scan their own screen.
+_rec("qr", None, path=FIG("qr_calculator.png"), width_in=0.95, url=CALCULATOR_URL)
 para("Scan to open the web calculator.", size=8, italic=True,
      align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8, kind="qrcap")
 figure(FIG("fig_curves_X8_fcu40.png"), 3.1, "Fig. A1. Prestressing steel rate vs. Y-direction span at fcu = 40 MPa, X = 8.0 m; panels by SDL, curves by LL. Same value axis as Fig. 5 (30 MPa): the curves sit slightly lower throughout, so the higher grade lowers the steel rate only modestly.")
@@ -1081,7 +1113,7 @@ for i, xs in enumerate(["6", "7", "8", "9", "10"], start=1):
     for case in CASES:
         _brows.append([f"{case[1]} / {case[3]}"] + [
             " / ".join(f"{grid[xs][case][ys][f]:.2f}" for f in ("30", "35", "40")) for ys in YS])
-    rec_table(["SDL / LL", "Y = 6.0", "Y = 7.0", "Y = 8.0", "Y = 9.0", "Y = 10.0"], _brows)
+    rec_table(["SDL / LL", "Y = 6.0", "Y = 7.0", "Y = 8.0", "Y = 9.0", "Y = 10.0"], _brows, BCOL_W)
     tb = doc.add_table(rows=1, cols=6)
     tb.style = "Light Grid Accent 1"
     for c, txt in zip(tb.rows[0].cells, ["SDL / LL", "Y = 6.0", "Y = 7.0", "Y = 8.0", "Y = 9.0", "Y = 10.0"]):
@@ -1117,21 +1149,126 @@ for i, xs in enumerate(["6", "7", "8", "9", "10"], start=1):
 
 _selftest_urls()
 
-# Reading edition (docs/paper/index.html) — built from the same BLOCKS record, and
-# BEFORE add_bookmarks_and_links(): once runs are moved into w:hyperlink elements,
-# python-docx's paragraph.text no longer sees them and the HTML would lose the
-# linked words.
-import render_html
-_html_out, _nrefs = render_html.render(
-    BLOCKS, _link_spans,
-    out_dir=os.path.join(HERE, "..", "docs", "paper"),
-    title=TITLE,
-    calculator_url="../")
-print("saved:", os.path.normpath(_html_out), f"| references: {_nrefs}")
+# Freeze the record: every recorded paragraph's text is read now, while the manuscript
+# is complete (the abstract and keywords add their runs after para() returns) and
+# BEFORE add_bookmarks_and_links() moves runs into w:hyperlink elements, where
+# python-docx's paragraph.text no longer sees them. From here on the editions read
+# block["text"], so the Word export can be finished (and saved) first.
+for _b in BLOCKS:
+    if _b.get("obj") is not None:
+        _b["text"] = _b["obj"].text
+        _b["obj"] = None
+
+
+def _check_blocks_cover_doc():
+    """Fail the build if any manuscript text bypassed the BLOCKS recorder.
+
+    Only text routed through para()/heading()/caption()/bullets()/figure()/
+    rec_table() reaches the PDF and the reading edition; anything written straight
+    to the python-docx document would vanish from both without error (that is how
+    the contributions and the conclusions were once lost). Every non-empty document
+    paragraph must appear in the recorded text, and every cell of every table but
+    the author block must be a recorded table cell.
+    """
+    squash = lambda t: re.sub(r"\s+", "", t)
+    recorded, cells = [], set()
+    for b in BLOCKS:
+        recorded.append(b.get("text") or b.get("cap") or "")
+        recorded.extend(b.get("items") or [])
+        if b["kind"] == "table":
+            for row in [b["headers"]] + b["rows"]:
+                cells.update(squash(str(c)) for c in row)
+        if b["kind"] == "authors":
+            recorded.extend(x for a in b["authors"] for x in (a[0], *a[1].split("\n"), a[2]))
+    text = squash("\n".join(recorded))
+    lost = [p.text.strip()[:60] for p in doc.paragraphs
+            if p.text.strip() and squash(p.text) not in text]
+    for ti, tbl in enumerate(doc.tables):
+        if ti == 0:
+            continue                  # the author block, recorded as an "authors" block
+        lost += [f"table {ti}: {c.text[:40]}" for row in tbl.rows for c in row.cells
+                 if c.text.strip() and squash(c.text) not in cells]
+    if lost:
+        raise SystemExit(f"{len(lost)} manuscript item(s) bypass the BLOCKS recorder and would "
+                         f"be missing from the PDF/HTML, first: {lost[:3]}")
+
+
+_check_blocks_cover_doc()
 
 bookmarks = add_bookmarks_and_links(doc)
 
-out = os.path.join(HERE, "CivilEng-PT-slab-design-aids-draft-v2-IEEE.docx")
-doc.save(out)
-words = sum(len(p.text.split()) for p in doc.paragraphs)
-print("saved:", out, "| total words:", words, "| bookmarks:", len(bookmarks))
+
+def _docx_subscripts(document):
+    """Set c_f-style symbols (render_html.SUBSCRIPT_RE) as a letter plus a subscript
+    run, as the PDF and the reading edition set them with <sub>."""
+    from render_html import SUBSCRIPT_RE
+    for r_el in list(document.element.body.iter(qn("w:r"))):
+        t_el = r_el.find(qn("w:t"))
+        if t_el is None or not t_el.text or not SUBSCRIPT_RE.search(t_el.text):
+            continue
+        rPr = r_el.find(qn("w:rPr"))
+        parts, pos = [], 0
+        for m in SUBSCRIPT_RE.finditer(t_el.text):
+            parts.append((t_el.text[pos:m.start(2) - 1], False))
+            parts.append((m.group(2), True))
+            pos = m.end()
+        parts.append((t_el.text[pos:], False))
+        parent, idx = r_el.getparent(), list(r_el.getparent()).index(r_el)
+        parent.remove(r_el)
+        for k, (txt, sub) in enumerate(p for p in parts if p[0]):
+            new = _run_el(rPr, txt)
+            if sub:
+                rp = new.find(qn("w:rPr"))
+                if rp is None:
+                    rp = OxmlElement("w:rPr"); new.insert(0, rp)
+                va = OxmlElement("w:vertAlign"); va.set(qn("w:val"), "subscript"); rp.append(va)
+            parent.insert(idx + k, new)
+
+
+if WRITE_DOCX:
+    # Word export (e.g. as the starting point for the MDPI template); not committed.
+    # Saved before the PDF is typeset, so it does not depend on Chromium.
+    _docx_subscripts(doc)
+    out = os.path.join(HERE, "CivilEng-PT-slab-design-aids-draft-v2-IEEE.docx")
+    doc.save(out)
+    words = sum(len(p.text.split()) for p in doc.paragraphs)
+    print("saved:", out, "| total words:", words, "| bookmarks:", len(bookmarks))
+else:
+    print("docx: not written (pass --docx to export the Word draft)")
+
+if DOCX_ONLY:
+    print("pdf/html: not built (--docx-only)")
+    sys.exit(0)
+
+# The typeset PDF first, then the reading edition beside it — both from the same
+# frozen BLOCKS record. The PDF goes first because it is the step that can fail
+# (no Chromium/Playwright): it is written atomically, and index.html is rewritten
+# only after it succeeds, so the two never come from different builds.
+import render_html, render_pdf
+_paper_dir = os.path.join(HERE, "..", "docs", "paper")
+_pdf_out, _npages, _fp = render_pdf.render(
+    BLOCKS, _link_spans,
+    out_pdf=os.path.join(_paper_dir, render_pdf.PDF_NAME),
+    title=TITLE, force=FORCE_PDF)
+_layout = render_pdf.render.last_layout
+print("kept (up to date):" if _layout.get("up_to_date") else "saved:",
+      os.path.normpath(_pdf_out), f"| pages: {_npages} | source fingerprint: {_fp}")
+if not _layout.get("up_to_date"):
+    print("  layout pass:", _layout)
+if _layout.get("residual"):
+    print("  " + "!" * 72)
+    print(f"  WARNING: blank column feet of {render_pdf.GAP_MIN_IN} in or more remain before "
+          f"figures {_layout['residual']} (figure, inches). test_paper_pdf fails at "
+          f"{render_pdf.GAP_FAIL_IN} in; adjust the text or the figure placement.")
+    print("  " + "!" * 72)
+_lk = _layout.get("links") or {}
+if _lk.get("unmatched") or _lk.get("mismatched"):
+    print("  WARNING: PDF links not reconciled with the source:", _lk.get("unmatched"),
+          _lk.get("mismatched"))
+_html_out, _nrefs = render_html.render(
+    BLOCKS, _link_spans,
+    out_dir=_paper_dir,
+    title=TITLE,
+    calculator_url="../",
+    pdf_href=render_pdf.PDF_NAME)
+print("saved:", os.path.normpath(_html_out), f"| references: {_nrefs}")

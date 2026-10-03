@@ -48,7 +48,7 @@ authoritative printed source for every value here.
 pip install ./software          # installs the dependency-free `ptaid` package
 ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40
 
-python -m pytest software/tests/    # 58 tests (needs pytest; node for the parity test)
+python -m pytest software/tests/    # 57 tests (needs pytest; node for the parity test)
 ```
 
 ## Provenance & corrections (complete log)

@@ -2,8 +2,10 @@
 """Render the manuscript as a reading-optimized HTML edition.
 
 Fed by the document-order BLOCKS record that build_paper.py fills while it builds
-the .docx, so both editions come from one source and cannot drift. This module owns
-only presentation; every word, number and figure arrives already decided.
+the manuscript, the same record the typeset PDF (render_pdf.py) is rendered from, so
+the editions come from one source and cannot drift. This module owns only
+presentation; every word, number and figure arrives already decided. The anchor
+rules below (anchor_for, collect_anchors, _linkify) are shared with render_pdf.py.
 
 Design notes
 ------------
@@ -14,8 +16,9 @@ for sustained reading, while the running heads, captions and every number stay i
 the calculator's system sans and a tabular mono -- the paper is full of measured
 quantities, and they should look measured.
 
-Anchors use the same names as the .docx bookmarks (sec_5_2, fig_7, tbl_B1, ref_3),
-so a cross-reference resolves identically in both editions.
+Anchors use the same names as the PDF's named destinations and the .docx bookmarks
+(sec_5_2, fig_7, tbl_B1, ref_3), so a cross-reference resolves identically in every
+edition.
 """
 import html
 import os
@@ -63,6 +66,29 @@ def anchor_for(kind, text):
     return None
 
 
+DESCRIPTION = ("Design aid curves for two-way post-tensioned flat slabs to ECP 203-2020: "
+               "a 675-case parametric study, with an open dataset and estimator.")
+
+
+def collect_anchors(blocks):
+    """Every anchor the manuscript defines, so cross-references can be resolved.
+
+    Returns (anchors, number_of_reference_entries).
+    """
+    anchors, refs_seen = set(), 0
+    for b in blocks:
+        # a figure block carries its caption, and it is the caption that defines the
+        # fig_N anchor — without this, "Fig. 8" in the body resolved to nothing and
+        # was silently left as plain text
+        a = anchor_for("cap" if b["kind"] == "fig" else b["kind"], _text_of(b))
+        if a:
+            anchors.add(a)
+        if b["kind"] == "ref":
+            anchors.add(f"ref_{b['idx']}")
+            refs_seen += 1
+    return anchors, refs_seen
+
+
 def _png_size(path):
     """(width, height) from the PNG header — no image library needed."""
     try:
@@ -78,12 +104,27 @@ def _png_size(path):
 def _text_of(block):
     """Read a recorded paragraph's text at render time.
 
-    Late runs (the abstract and keywords add theirs after para() returns) are picked
-    up here; this must run BEFORE hyperlinking moves runs into w:hyperlink elements,
-    where python-docx's paragraph.text would no longer see them.
+    build_paper.py snapshots every paragraph's text into block["text"] once the
+    manuscript is complete (late runs included: the abstract and keywords add theirs
+    after para() returns) and BEFORE hyperlinking moves runs into w:hyperlink
+    elements, where python-docx's paragraph.text would no longer see them. A record
+    that still carries its live paragraph object is read from it.
     """
+    if "text" in block:
+        return block["text"]
     obj = block.get("obj")
     return obj.text if obj is not None else (block.get("cap") or "")
+
+
+# A one-letter symbol with a short subscript, written c_f or c_0 in the manuscript
+# source (the load-balancing fit of Section 5.3). Both editions set it as c<sub>f</sub>;
+# the .docx export applies the same rule as a subscript run. The lookarounds keep
+# file names such as paper/source_checks.py and digitize_thesis_fig.py untouched.
+SUBSCRIPT_RE = re.compile(r"(?<![\w./-])([A-Za-z])_([A-Za-z0-9]{1,2})(?![\w.])")
+
+
+def _subscripts(escaped):
+    return SUBSCRIPT_RE.sub(r"\1<sub>\2</sub>", escaped)
 
 
 def _linkify(text, link_spans, anchors, own_anchor=None, urls_only=False):
@@ -91,7 +132,7 @@ def _linkify(text, link_spans, anchors, own_anchor=None, urls_only=False):
     spans = link_spans(text, anchors, own_anchor, urls_only)
     out, pos = [], 0
     for s, e, is_url, payload in spans:
-        out.append(html.escape(text[pos:s]))
+        out.append(_subscripts(html.escape(text[pos:s])))
         frag = html.escape(text[s:e])
         if is_url:
             out.append(f'<a class="ext" href="{html.escape(payload, quote=True)}"'
@@ -99,7 +140,7 @@ def _linkify(text, link_spans, anchors, own_anchor=None, urls_only=False):
         else:
             out.append(f'<a href="#{payload}">{frag}</a>')
         pos = e
-    out.append(html.escape(text[pos:]))
+    out.append(_subscripts(html.escape(text[pos:])))
     return "".join(out)
 
 
@@ -209,6 +250,7 @@ article > p + p{text-indent:0}
 
 a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
 a.ext{word-break:break-word}
+sub{font-size:.75em;line-height:0;vertical-align:-.25em}
 
 /* figures break the measure slightly — these are dense engineering charts */
 figure{margin:34px 0;scroll-margin-top:12px}
@@ -302,23 +344,18 @@ JS = """
 """
 
 
-def render(blocks, link_spans, out_dir, title, calculator_url):
-    """Write the reading edition to <out_dir>/index.html (+ figures/)."""
+def render(blocks, link_spans, out_dir, title, calculator_url,
+           pdf_href="PT-flat-slab-design-aids.pdf"):
+    """Write the reading edition to <out_dir>/index.html (+ figures/).
+
+    pdf_href is the typeset PDF's path relative to the page (rendered beside it by
+    render_pdf.py); it is linked from the masthead and the footer.
+    """
     figdir = os.path.join(out_dir, "figures")
     os.makedirs(figdir, exist_ok=True)
 
     # pass 1: every anchor that exists, so cross-references can be resolved
-    anchors, refs_seen = set(), 0
-    for b in blocks:
-        # a figure block carries its caption, and it is the caption that defines the
-        # fig_N anchor — without this, "Fig. 8" in the body resolved to nothing and
-        # was silently left as plain text
-        a = anchor_for("cap" if b["kind"] == "fig" else b["kind"], _text_of(b))
-        if a:
-            anchors.add(a)
-        if b["kind"] == "ref":
-            anchors.add(f"ref_{b['idx']}")
-            refs_seen += 1
+    anchors, refs_seen = collect_anchors(blocks)
 
     def L(text, own=None, urls_only=False):
         return _linkify(text, link_spans, anchors, own, urls_only)
@@ -385,9 +422,11 @@ def render(blocks, link_spans, out_dir, title, calculator_url):
             lis = "".join("<li>" + L(i) + "</li>" for i in b["items"])
             body.append(f"<ul>{lis}</ul>")
         elif kind == "table":
-            head = "".join(f"<th>{html.escape(str(h))}</th>" for h in b["headers"])
+            # cells go through the same linker as paragraphs, so "(Section 4)" or
+            # "(Table 2)" inside a table is a cross-reference here too
+            head = "".join(f"<th>{L(str(h))}</th>" for h in b["headers"])
             rows = "".join(
-                "<tr>" + "".join(f"<td>{html.escape(str(c))}</td>" for c in r) + "</tr>"
+                "<tr>" + "".join(f"<td>{L(str(c))}</td>" for c in r) + "</tr>"
                 for r in b["rows"])
             body.append(f'<div class="tw"><table><thead><tr>{head}</tr></thead>'
                         f"<tbody>{rows}</tbody></table></div>")
@@ -401,8 +440,8 @@ def render(blocks, link_spans, out_dir, title, calculator_url):
     toc_items = "".join(
         f'<li><a class="{"sub" if sub else ""}" href="#{a}">{html.escape(t)}</a></li>'
         for a, t, sub in toc)
-    desc = ("Design aid curves for two-way post-tensioned flat slabs to ECP 203-2020: "
-            "a 675-case parametric study, with an open dataset and estimator.")
+    desc = DESCRIPTION
+    pdf = html.escape(pdf_href, quote=True)
 
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -424,12 +463,13 @@ def render(blocks, link_spans, out_dir, title, calculator_url):
     </details>
   </nav>
   <article>
-    <p class="eyebrow">Reading edition</p>
+    <p class="eyebrow">Reading edition · <a href="{pdf}" download>Download PDF</a></p>
     <h1 class="title">{html.escape(title)}</h1>
     {''.join(body)}
     <footer class="pagefoot">
-      Reading edition generated from the manuscript source. The typeset submission
-      (.docx) and the complete dataset are in the project repository ·
+      Reading edition generated from the manuscript source. The
+      <a href="{pdf}">typeset PDF</a> is generated from the same source; the
+      complete dataset is in the project repository ·
       <a href="{html.escape(calculator_url, quote=True)}">Open the design-aid calculator</a>
     </footer>
   </article>

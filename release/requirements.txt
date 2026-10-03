@@ -1,9 +1,11 @@
-# Full reproduction environment for this repository.
-# The ptaid estimator itself (software/ptaid) is dependency-free; these packages
-# are needed to rebuild the paper, figures, derived statistics and web calculator.
-python-docx>=1.1     # paper/build_paper.py  (manuscript .docx)
-matplotlib>=3.7      # software/plot_curves.py  (Figs 3-6, 8-10)
+# Reproduction environment for this release package.
+# The ptaid estimator itself (software/ptaid) is dependency-free; these packages are
+# needed for the tests, the curve figures and the derived statistics shipped here.
+matplotlib>=3.7      # software/plot_curves.py  (re-plots the design-aid curve figures from data.json)
 numpy>=1.24          # software/analysis_extras.py
-segno>=1.6           # paper QR code (Appendix A)
-pymupdf>=1.23        # figure extraction from the thesis PDF
-pytest>=7            # software/tests/
+pytest>=7            # software/tests/  (node is used for the JS/Python parity test when present)
+#
+# Not needed for anything above: pymupdf>=1.24 is used only by software/extract_data.py
+# and software/digitize_thesis_fig.py, which read the thesis PDF (not shipped here).
+# The paper sources -- the manuscript build, its typeset PDF and the headless
+# Chromium/Playwright toolchain that typesets it -- are not part of this package.

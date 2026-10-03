@@ -263,7 +263,6 @@ def test_extended_continuity_at_grid_edge():
 
 # ---------------- web/python single-source-of-truth guard ----------------
 import re as _re
-from html import unescape as _html_unescape
 
 
 def _embedded_web_grid():
@@ -715,8 +714,9 @@ let pw; try { pw = require('playwright'); } catch (e) { console.log('SKIP no pla
 def test_reading_edition_cross_references_all_resolve():
     """The HTML reading edition (docs/paper) must have no dangling internal links.
 
-    Its anchors are derived from the same numbering the .docx bookmarks use, so a
-    naming slip breaks silently: the cross-reference is simply rendered as plain
+    Its anchors are derived from the same numbering the PDF's named destinations
+    use (render_html.anchor_for, shared with render_pdf.py), so a naming slip breaks
+    silently: the cross-reference is simply rendered as plain
     text (that is how figure references were lost once — the fig_N anchors were
     emitted on the figures but never added to the resolution set, so every
     "Fig. N" in the body quietly stopped being a link).
@@ -734,65 +734,18 @@ def test_reading_edition_cross_references_all_resolve():
     # the numbered cross-reference families must each actually be linked somewhere
     for prefix in ("sec_", "fig_", "tbl_", "ref_"):
         assert any(t.startswith(prefix) for t in targets), f"nothing links to {prefix}*"
-    # every figure the manuscript embeds is present as a file
-    figdir = os.path.join(os.path.dirname(page), "figures")
-    for src in _re.findall(r'<img src="figures/([^"]+)"', html):
-        assert os.path.exists(os.path.join(figdir, src)), f"missing figure {src}"
-
-
-def test_reading_edition_contains_every_paragraph_of_the_docx():
-    """The HTML edition must not silently drop manuscript content.
-
-    Both editions come from one build, but only text routed through the recording
-    helpers reaches the HTML. Anything written straight to the document bypasses it
-    and vanishes without error — which is exactly what happened to the study's
-    contributions and to the conclusions, both built as bare "List Bullet"
-    paragraphs. This compares the two artifacts directly so the next such omission
-    fails instead of shipping.
-    """
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    page = os.path.join(root, "docs", "paper", "index.html")
-    docx = os.path.join(root, "paper", "CivilEng-PT-slab-design-aids-draft-v2-IEEE.docx")
-    if not (os.path.exists(page) and os.path.exists(docx)):
-        pytest.skip("paper artifacts not present in this package")
-    try:
-        import docx as _docx
-    except ImportError:
-        pytest.skip("python-docx not installed")
-
-    # Compare with ALL whitespace removed: the HTML wraps citation years and
-    # cross-references in <a>, so tag-stripping otherwise leaves stray spaces mid
-    # sentence and every linked paragraph would look "missing".
-    squash = lambda s: _re.sub(r"\s+", "", s)
-    with open(page, encoding="utf-8") as f:
-        text = squash(_html_unescape(_re.sub(r"<[^>]+>", "", f.read())))
-
-    missing = []
-    for p in _docx.Document(docx).paragraphs:
-        t = p.text.strip()
-        # the reading edition promotes these labels into their own heading
-        t = _re.sub(r"^(Abstract|Keywords)—\s*", "", t)
-        if len(t) < 60:
-            continue                      # headings/captions/short labels: covered elsewhere
-        probe = squash(t)[:70]
-        if probe not in text:
-            missing.append(t[:60])
-    assert not missing, (f"{len(missing)} paragraph(s) missing from the reading edition, "
-                         f"first: {missing[:2]}")
-
-    # Table cells are NOT in Document.paragraphs, so the loop above cannot see them:
-    # Tables 1-3 and the five Appendix B tables carry 446 values between them and
-    # would go missing just as silently.
-    lost = []
-    for ti, tbl in enumerate(_docx.Document(docx).tables):
-        if ti == 0:
-            continue          # author block: reformatted with separators, checked by eye
-        for row in tbl.rows:
-            for cell in row.cells:
-                v = cell.text.strip()
-                if v and squash(v) not in text:
-                    lost.append(f"table{ti}:{v[:30]}")
-    assert not lost, f"{len(lost)} table cell(s) missing, first: {lost[:3]}"
+    # every relative href/src resolves to a file beside the page: the figures, the
+    # typeset PDF linked from the masthead and footer, the calculator ("../")
+    here = os.path.dirname(page)
+    local = [u for u in _re.findall(r'(?:href|src)="([^"#][^"]*)"', html)
+             if not _re.match(r"[a-z][a-z0-9+.-]*:", u)]          # not http:, mailto:, data:
+    assert any(u.endswith(".pdf") for u in local), "the reading edition no longer links its PDF"
+    assert any(u.startswith("figures/") for u in local), "no figures found"
+    for u in set(local):
+        path = os.path.normpath(os.path.join(here, u.split("?")[0]))
+        if u.endswith("/"):
+            path = os.path.join(path, "index.html")
+        assert os.path.exists(path), f"docs/paper/index.html links to a missing file: {u}"
 
 
 # ---------------- design basis, provenance, advisory notes ----------------

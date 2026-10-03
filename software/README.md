@@ -191,5 +191,7 @@ to understate there. Feasibility estimates only — always verify by detailed de
 - `build_web.py` — generates `../docs/index.html` from `index.template.html` + `data.json`
   (single source of truth; run after editing either). `export_source_pdf.py` bundles the
   source to a review PDF.
-- `tests/` — pytest suite, 58 tests (includes a guard that `docs/index.html` matches
-  `data.json` and the numeric JS/Python parity check)
+- `tests/` — `test_ptaid.py`, 57 tests (includes a guard that `docs/index.html` matches
+  `data.json` and the numeric JS/Python parity check); in this repository also
+  `test_paper_pdf.py` (the typeset paper in `docs/paper/`) and `test_hatem_form.py`
+  (the author query form), which are not part of the release package

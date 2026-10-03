@@ -1,11 +1,12 @@
-name: Deploy calculator to GitHub Pages
+name: Deploy calculator and paper to GitHub Pages
 
 on:
   push:
     branches: [main]
-    # the page is generated from software/ (template + ptaid/data.json), so a change
-    # there must re-run the gate below and redeploy too
-    paths: ["docs/**", "software/**", ".github/workflows/pages.yml"]
+    # the calculator is generated from software/ (template + ptaid/data.json) and the
+    # paper (docs/paper: typeset PDF + reading edition) from paper/, so a change there
+    # must re-run the gate below and redeploy too
+    paths: ["docs/**", "software/**", "paper/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,9 +26,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # Gate: nothing is uploaded unless the page is exactly what the generator
-      # produces and the test suite (incl. JS/Python numeric parity via node) passes,
-      # so a failing build never deploys.
+      # Gate: nothing is uploaded unless the calculator is exactly what the generator
+      # produces and the WHOLE test suite passes -- JS/Python numeric parity via node,
+      # and the paper PDF guards: its /SourceFingerprint matches the current sources,
+      # it carries every paragraph of the reading edition, its links and destinations
+      # resolve. No test is deselected: a stale or incomplete PDF never deploys.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -40,7 +43,7 @@ jobs:
           python software/build_web.py
           git diff --exit-code docs/index.html
       - name: Run the test suite
-        run: python -m pytest software/tests -q -k 'not fingerprint and not release_copy and not reading_edition'
+        run: python -m pytest software/tests -q
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

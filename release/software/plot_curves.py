@@ -46,11 +46,23 @@ def family_ylim(x, fcus, pad=0.5):
     """
     vals = [DATA[str(x)][f"D{dl}L{ll}"][str(y)][str(f)]
             for f in fcus for dl in (2, 3, 4) for ll in LL for y in YS]
-    lo = math.floor(min(vals) / pad) * pad
+    # at least 0.2 kg/m2 below the lowest point: a value just above a round
+    # limit (2.17 over 2.0 at X = 8 m, 40 MPa) otherwise has its marker cut by the
+    # bottom spine, as matplotlib clips markers to the axes
+    lo = math.floor((min(vals) - 0.2) / pad) * pad
     # one extra half-step of headroom so the corner "SDL = ..." label always sits
     # clear of the topmost curve (at X = 6 m it otherwise lands on it)
     hi = math.ceil(max(vals) / pad) * pad + pad
     return lo, hi
+
+
+def span_axis(ax, minor_ticks=False):
+    """The Y-span axis: ticks at the modelled spans (6-10 m, every 0.5 m with
+    minor_ticks, else every metre), with a little room beyond 6 and 10 m. Limits set
+    exactly at the first and last data point cut the end markers in half, since
+    matplotlib clips markers to the axes."""
+    ax.set_xlim(YS[0] - 0.2, YS[-1] + 0.2)
+    ax.xaxis.set_major_locator(MultipleLocator(0.5 if minor_ticks else 1))
 
 
 def plot_family(x, fcu=30, ylim=None):
@@ -80,7 +92,7 @@ def plot_family(x, fcu=30, ylim=None):
         ax.grid(True, which="minor", color="0.90", linewidth=0.4)
         ax.set_ylabel("Steel rate (kg/m²)", fontsize=8)
         ax.tick_params(labelsize=7)
-        ax.set_xlim(6, 10)
+        span_axis(ax, minor_ticks=True)
         ax.set_ylim(*(ylim or family_ylim(x, [fcu])))
     axes[-1].set_xlabel("Span in the Y-direction (m)", fontsize=8)
     axes[0].set_title(f"$f_{{cu}}$ = {fcu} MPa,  X = {x}.0 m", fontsize=9)
@@ -121,15 +133,20 @@ def plot_study_plan():
         ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>",
                      mutation_scale=11, linewidth=1.1, color="black"))
 
-    # three input factors across the top
-    box(2.0, 10.6, 3.4, 2.0, ["Span grid", "X = 6–10 m", "Y = 6–10 m", "(5 × 5 = 25)"])
-    box(5.0, 10.6, 2.6, 2.0, ["Load cases", "SDL = 2, 3, 4 kN/m²", "LL = 2, 3, 4 kN/m²", "(9)"], fs=6.6)
-    box(8.0, 10.6, 3.0, 2.0, ["Concrete", "f$_{cu}$ = 30, 35,", "40 MPa", "(3)"])
+    # three input factors across the top: equal boxes with a visible gap between
+    # them (the old 3.4/2.6/3.0 widths overlapped and the middle box's text touched
+    # its border), every line short enough for the 7 pt type to clear the edges
+    tops = [(1.7, ["Span grid", "X = 6–10 m", "Y = 6–10 m", "(5 × 5 = 25)"]),
+            (5.0, ["Load cases, kN/m²", "SDL = 2, 3, 4", "LL = 2, 3, 4", "(3 × 3 = 9)"]),
+            (8.3, ["Concrete", "f$_{cu}$ = 30, 35,", "40 MPa", "(3)"])]
+    for cx, lines in tops:
+        box(cx, 10.6, 3.0, 2.0, lines, fs=7.0)
 
-    # multiply-down into the model box
-    for cx in (2.0, 5.0, 8.0):
+    # multiply-down into the model box; the product label sits right of the
+    # right-hand arrow, clear of every arrow line
+    for cx, _ in tops:
         arrow(cx, 9.6, 5.0, 7.9)
-    ax.text(7.2, 8.9, "25 × 9 × 3", ha="center", va="center", fontsize=7.5, style="italic")
+    ax.text(8.4, 8.7, "25 × 9 × 3", ha="center", va="center", fontsize=7.5, style="italic")
     box(5.0, 7.0, 7.6, 1.6, ["675 design models", "RAM Concept · ECP 203-2020 service limits",
                              "(+ ACI 318 flexural check, Sec. 2)"], fs=7.0, fc="0.93")
 
@@ -219,8 +236,10 @@ def plot_design_chart():
     # and pushed labels onto the axes, where they were clipped mid-digit
     ax.clabel(cs, levels=[lv for lv in levels if lv % 1 == 0],
               inline=True, fontsize=6.5, fmt="%.1f", inline_spacing=3)
+    # the grid-point dots on the frame (spans of 6 and 10 m) would be cut in half by
+    # the axes clip, as the contours fill the frame exactly: drawn unclipped, on top
     ax.plot(*np.meshgrid(xs, xs), marker=".", color="black", markersize=2.5,
-            linestyle="none")
+            linestyle="none", clip_on=False, zorder=3)
     ax.set_xlabel("Span in the X-direction (m)", fontsize=8)
     ax.set_ylabel("Span in the Y-direction (m)", fontsize=8)
     ax.tick_params(labelsize=7)
@@ -277,8 +296,7 @@ def plot_banded_absolute():
     ax.set_ylim(0, top * 1.03)
     ax.yaxis.set_major_locator(MultipleLocator(500))
     ax.grid(True, color="0.85", linewidth=0.5)
-    ax.set_xlim(6, 10)
-    ax.xaxis.set_major_locator(MultipleLocator(1))   # models exist only at whole metres
+    span_axis(ax)                                     # models exist only at whole metres
     ax.set_xlabel("Span in the Y-direction (m)", fontsize=8)
     ax.set_ylabel("Banded prestressing steel (kg)", fontsize=8)
     ax.tick_params(labelsize=7)
