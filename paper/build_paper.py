@@ -947,11 +947,6 @@ heading(None, "AUTHOR CONTRIBUTIONS")
 para("Conceptualization, methodology, software, formal analysis, investigation, writing—original draft: "
      "H.M.K.; writing—review and editing, validation: R.K.; supervision, review and editing: H.A.A. All authors "
      "have read and agreed to the published version of the manuscript.")
-heading(None, "USE OF GENERATIVE AI")
-para("Generative AI (Claude, Anthropic) was used to assist with developing the released estimator, web "
-     "calculator and analysis scripts, recomputing the statistics from the released dataset, checking "
-     "references against bibliographic databases and editing the manuscript. The authors reviewed the outputs "
-     "and take full responsibility for the content.")
 heading(None, "DATA AVAILABILITY STATEMENT")
 para("The web calculator is publicly available at https://drkamsheh.github.io/civil-paper/. The complete 675-case "
      "dataset (prestressing steel rates and slab thicknesses), the ptaid estimator source code and test suite and "

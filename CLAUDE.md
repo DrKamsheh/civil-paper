@@ -13,7 +13,18 @@ See `conferences-summer-2026.md`.
 
 - `Hatem Kotb Thesis.pdf` — source of truth for all technical claims and figures
 - `abstract/iocci-2026-abstract.md` — conference abstract + submission checklist
-- `paper/build_paper.py` — **single source** of the manuscript; generates the .docx
+- `paper/build_paper.py` — **single source** of the manuscript; generates the **typeset PDF**
+  `docs/paper/PT-flat-slab-design-aids.pdf` (via `paper/render_pdf.py` → `paper/pdfprint.py`,
+  headless Chromium) and the HTML reading edition `docs/paper/index.html` (`paper/render_html.py`),
+  both from the one BLOCKS record. **The PDF is the deliverable** (user directive, 3 Oct 2026: "work
+  directly on a pdf instead of a docx"). The .docx is no longer committed; `python3
+  paper/build_paper.py --docx` still writes it (needed only for the MDPI Word template at the
+  December condense). The PDF carries a `/SourceFingerprint`; `test_paper_pdf_fingerprint_is_current`
+  fails if any paper input changed without a rebuild.
+- `paper/build_hatem_form.py` — single source of the **fillable author-query form**
+  `paper/hatem-query-form.pdf` (audit findings + questions + evidence requests for Hatem; AcroForm
+  fields added with PyMuPDF). Replaced `paper/hatem-request-2026-07.md` (3 Oct 2026). Read a returned,
+  filled form with `python3 paper/read_hatem_form.py <filled.pdf>` (Markdown, or `--json`).
 - `paper/references.json` — verified APA 7 references with DOIs and per-entry verification status
 - `paper/figures/` — figures extracted from the thesis PDF (PyMuPDF crops, 3× zoom)
 - `software/` — ptaid estimator (675-case grid from thesis Tables 5.2–5.6 + 5-D interpolation);
@@ -48,15 +59,19 @@ See `conferences-summer-2026.md`.
   branches or open PRs for routine work — `main` is the single source of truth, and pushing
   to it auto-deploys the calculator via GitHub Pages. (Only branch if the user explicitly
   asks for a PR review of something risky.)
-- **Never edit the .docx directly.** Edit `build_paper.py` (or `references.json`), then
-  `python3 paper/build_paper.py`. One change → rebuild → verify → commit → push to main.
-- **Always send the fresh .docx to the user** (SendUserFile) after every rebuild.
-- LibreOffice in this container cannot convert docx→PDF (broken install), so the
-  double-column layout can't be previewed here. The user proofs final layout, table
-  bounds, and glyphs (², ×, −, en-dashes) in Word themselves — do NOT add "proof in
-  Word" reminders to replies (user directive, 5 Jul 2026); just send the fresh .docx.
+- **Never edit the PDF (or the reading edition) directly.** Edit `build_paper.py` (or
+  `references.json`), then `python3 paper/build_paper.py`. One change → rebuild → verify →
+  commit → push to main (which redeploys `/paper/` on GitHub Pages).
+- **Always send the fresh PDF to the user** (SendUserFile `docs/paper/PT-flat-slab-design-aids.pdf`)
+  after every rebuild. Layout CAN be checked here: render pages with PyMuPDF
+  (`page.get_pixmap(dpi=90)`) and look at them before sending. Do NOT add "proof it yourself"
+  reminders to replies (user directive, 5 Jul 2026).
 
-## Hyperlinks in the paper (.docx)
+## Hyperlinks in the paper (PDF, reading edition and optional .docx)
+
+The PDF and the reading edition take their link spans from the same `_link_spans` and their anchors
+from `render_html.anchor_for` (same names as the docx bookmarks), so the conventions below hold in all
+three outputs; in the PDF, internal links are named destinations.
 
 `build_paper.py` adds all hyperlinks on every build via `add_bookmarks_and_links(doc)`
 (`register_reference` + `_linkify`). Two styles:
@@ -242,7 +257,9 @@ grid statistics with `python3 software/analysis_extras.py` (sections 12–17 are
   Jayasinghe 2021) and Broyles & Hopper 2023 (ACI-type factorial) are acknowledged precedents.
 - Paper structure: new Table 2 = design basis (item + thesis section; unknowns "not documented"); new §5.5
   Sadek comparison; §5.3 renamed "Statistical and mechanics-consistency analysis"; Fig 10 → Fig. A1; new "Use of
-  generative AI" statement (author to confirm wording); DAS now says the repo is PRIVATE until publication.
+  generative AI" statement — REMOVED again by the user (3 Oct 2026); do not reinstate it unasked (note: MDPI
+  asks authors to disclose AI-tool use, so raise it once at submission). DAS says the repo is PRIVATE until
+  publication; the user will make it public later (3 Oct 2026 — the Route A/B question is closed).
 - Tool (same audit): thickness from the thesis rule (no interpolation), DESIGN_BASIS in every result, research
   mode REFUSES when proxy/equation disagree > 35% or the equation ≤ 0 (ExtrapolationDisagreementError), >10 m
   warning quotes the Sadek-scaled under-prediction (~9% mean, up to ~30%), flagged-cell and precompression
@@ -256,7 +273,7 @@ grid statistics with `python3 software/analysis_extras.py` (sections 12–17 are
   #9a988f dark, --ok-ink, --accent-text). pages.yml now regenerates docs/index.html, requires no drift and runs
   the tests BEFORE deploying. 58 tests (release: 55 + 3 skips). Known residual: the CLI prints the stored 3-dp
   rate rounded again to 2 dp, so ~5% of printed rates differ from the web by 0.01 (display only).
-- Hatem queries: paper/hatem-request-2026-07.md §0 (13 items). Submitted IOCCI abstract left unchanged
+- Hatem queries: the fillable form paper/hatem-query-form.pdf (source paper/build_hatem_form.py; was hatem-request-2026-07.md §0). Submitted IOCCI abstract left unchanged
   (it says "flat slabs"); talk slides must follow the corrections (note in abstract/iocci-2026-abstract.md).
 
 ## Open items (authors)
