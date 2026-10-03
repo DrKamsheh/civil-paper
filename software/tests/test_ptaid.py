@@ -298,22 +298,41 @@ def test_js_python_numeric_parity():
                         html, _re.S)
     assert m_data and m_core, "could not extract DATA/core from index.html"
 
+    # (4, 4, 0, 0, 60): the core still returns numbers there (it never throws); the
+    # research-mode refusal is decided by researchCheck() and enforced in the UI layer
     pts = [[8, 8, 3, 3, 35], [8, 8.5, 3, 3, 35], [10, 6.5, 4, 4, 30], [9, 7, 4, 4, 40],
-           [6.5, 9.3, 2.5, 3.5, 32], [8, 12, 3, 3, 35], [13, 4, 2, 2, 40], [7, 11, 3, 4, 38]]
+           [6.5, 9.3, 2.5, 3.5, 32], [8, 12, 3, 3, 35], [13, 4, 2, 2, 40], [7, 11, 3, 4, 38],
+           [4, 4, 0, 0, 60], [12, 6, 4, 4, 40], [9.5, 6.5, 3, 3, 35], [11.3, 7.7, 5, 1, 25],
+           [4.5, 10, 1, 5, 30], [4.5, 8, 6, 2, 30]]
+    snaps = [[10 + 1e-10, 6 - 1e-10, 4 + 1e-10, 2 - 1e-10, 40 + 1e-10],
+             [10.001, 5.999, 4.5, 1.5, 41], [8, 8, 3, 3, 35]]
     driver = (
         "const DATA=" + m_data.group(1) + ";\n" + m_core.group(1) +
         "const PTS=" + json.dumps(pts) + ";\n"
-        "console.log(JSON.stringify(PTS.map(([x,y,dl,ll,f])=>{const p=[x,y,dl,ll,f];"
-        "const b=interpBand(p);return {rate:estimate(x,y,dl,ll,f).rate, band:b.total,"
-        "sy:slope(p,1,0.5), load:0.5*(slope(p,2,0.5)+slope(p,3,0.5)), fcu:slope(p,4,2.5)*5,"
+        "const SN=" + json.dumps(snaps) + ";\n"
+        "const G=[XG,YG,LG,LG,FG];\n"
+        "console.log(JSON.stringify({pts:PTS.map(([x,y,dl,ll,f])=>{const p=[x,y,dl,ll,f];"
+        "const b=interpBand(p), e=estimate(x,y,dl,ll,f), s=sensitivity(p),"
+        "  c=researchCheck(x,y,dl,ll,f);"
+        "return {rate:e.rate, band:b.total, bay:e.bay, extrapolated:e.extrapolated,"
+        "sx:s.sx, sy:s.sy, load:s.load, fcu:s.fcu,"
         "transpose:rateAt([y,x,dl,ll,f]), eq:screeningEq(x,y,dl,ll,f),"
-        "t:estimate(x,y,dl,ll,f).t, tRule:thicknessRule(Math.max(x,y)),"
-        "orientDiff:orientation(p,estimate(x,y,dl,ll,f).rate).diff};})));")
+        "t:e.t, tRule:thicknessRule(Math.max(x,y)),"
+        "refuse:c.refuse, rel:Number.isFinite(c.rel)?c.rel:null, unc:Number.isFinite(c.unc)?c.unc:null,"
+        "flagged:flaggedCell(x,y), precomp:precompressionFlag(x,y),"
+        "orientDiff:orientation(p,e.rate).diff};}),"
+        "snaps:SN.map(v=>v.map((a,k)=>snap(a,G[k])))}));")
     out = subprocess.run([node, "-e", driver], capture_output=True, text=True, check=True)
-    js = json.loads(out.stdout)
+    res = json.loads(out.stdout)
+    js = res["pts"]
 
     from ptaid import (_interp_error_band, _slope, _rate_at, _screening_eq,  # noqa: E402
-                       _extrapolated_rate, _thickness_rule, estimate_extended)
+                       _extrapolated_rate, _thickness_rule, _snap, _in_grid,
+                       _precompression_flag, ExtrapolationDisagreementError,
+                       estimate_extended)
+    grids = [[6.0, 7.0, 8.0, 9.0, 10.0]] * 2 + [[2.0, 3.0, 4.0]] * 2 + [[30.0, 35.0, 40.0]]
+    for raw, j_snapped in zip(snaps, res["snaps"]):
+        assert j_snapped == [_snap(v, g) for v, g in zip(raw, grids)], raw
 
     def _ext(p):
         # the JS core intentionally mirrors the UNGATED clamp+scale semantics;
@@ -327,13 +346,31 @@ def test_js_python_numeric_parity():
         x, y, dl, ll, f = p
         band, _ = _interp_error_band(p)
         assert j["rate"] == pytest.approx(_extrapolated_rate(*p), abs=1e-6)
+        assert j["bay"] == pytest.approx(_extrapolated_rate(*p) * x * y, abs=1e-6)
+        assert j["extrapolated"] == (not _in_grid(*p))
         ext = _ext(p)
         if ext is not None:
             assert j["rate"] == pytest.approx(ext["rate_kg_m2"], abs=2e-3)
-            assert j["t"] == ext["thickness_mm"]
+            assert j["bay"] == pytest.approx(ext["total_kg"], abs=0.06)
+            assert isinstance(j["t"], int) and j["t"] == ext["thickness_mm"]
         assert j["t"] == j["tRule"] == _thickness_rule(max(x, y))
         assert j["band"] == pytest.approx(band, abs=1e-6)
+        assert j["sx"] == pytest.approx(_slope(p, 0, 0.5), abs=1e-6)
         assert j["sy"] == pytest.approx(_slope(p, 1, 0.5), abs=1e-6)
+        # UI-layer advisories mirror the Python triggers
+        xc, yc = min(max(x, 6), 10), min(max(y, 6), 10)
+        assert j["flagged"] == (xc > 9.0 and yc < 7.0)
+        assert j["precomp"] == _precompression_flag(x, y)
+        # the research-mode gate: JS refuses exactly where Python raises
+        if not _in_grid(*p):
+            try:
+                py = estimate_extended(*p)
+                py_refused = False
+            except ExtrapolationDisagreementError:
+                py_refused = True
+            assert j["refuse"] == py_refused, p
+            if not py_refused:
+                assert j["unc"] * 100 == pytest.approx(py["uncertainty_pct"], abs=0.06)
         assert j["load"] == pytest.approx(0.5 * (_slope(p, 2, 0.5) + _slope(p, 3, 0.5)), abs=1e-6)
         assert j["fcu"] == pytest.approx(_slope(p, 4, 2.5) * 5, abs=1e-6)
         assert j["transpose"] == pytest.approx(_rate_at([y, x, dl, ll, f]), abs=1e-6)
@@ -343,6 +380,24 @@ def test_js_python_numeric_parity():
         py_diff = (_ext(p) or {}).get("orientation", {}).get("diff_pct")
         if py_diff is not None:
             assert j["orientDiff"] == pytest.approx(py_diff, abs=0.06)
+
+
+def test_index_html_is_generated_from_template():
+    """docs/index.html is GENERATED (template + data.json via software/build_web.py).
+    A hand edit to index.html, or a template edit without a rebuild, fails here."""
+    import importlib.util
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    bw = os.path.join(root, "software", "build_web.py")
+    idx = os.path.join(root, "docs", "index.html")
+    tpl = os.path.join(root, "docs", "index.template.html")
+    if not all(os.path.exists(f) for f in (bw, idx, tpl)):
+        pytest.skip("web sources not present in this package")
+    spec = importlib.util.spec_from_file_location("_build_web", bw)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    with open(idx, encoding="utf-8") as f:
+        assert f.read() == mod.render(), \
+            "docs/index.html differs from the template render — run python3 software/build_web.py"
 
 
 # ---------------- new derived-insight features ----------------
