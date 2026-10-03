@@ -25,7 +25,7 @@ import shutil
 # anchor derivation — mirrors add_bookmarks_and_links() in build_paper.py
 _SEC = re.compile(r"^(\d+)\.\s+\S")
 _SUB = re.compile(r"^(\d+\.\d+)\s+\S")
-_FIG = re.compile(r"^Fig\.\s(\d+)\.")
+_FIG = re.compile(r"^Fig\.\s([AB]?\d+)\.")
 _TBL = re.compile(r"^TABLE\s(B?\d+)\.", re.I)
 _APP = re.compile(r"^APPENDIX\s([AB])\b")
 

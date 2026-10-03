@@ -1,33 +1,18 @@
 [
  {
-  "apa7": "Abdelaziz, O. K., & Abdalla, H. A. (2021). Cost evaluation of post-tensioned slabs in multi-storey buildings considering seismic effect. Proceedings of the International Conference of Contemporary Affairs in Architecture and Urbanism (ICCAUA), 4(1), 742–750. https://doi.org/10.38027/ICCAUA2021280N5",
-  "doi": "10.38027/ICCAUA2021280N5",
-  "verified": true
+  "apa7": "Cheung, Y. K. (1976). Finite strip method in structural analysis. Pergamon Press. https://doi.org/10.1016/C2013-0-10084-0",
+  "doi": "10.1016/C2013-0-10084-0",
+  "verified": "Crossref-verified 2 Oct 2026: book DOI resolves to 'Finite Strip Method in Structural Analysis', Pergamon/Elsevier 1976 (original sole-author edition)"
  },
  {
-  "apa7": "Cheung, Y. K. (1976). Finite strip method in structural analysis. Pergamon Press.",
+  "apa7": "Egyptian Code of Practice Committee 203. (2020). Egyptian code for design and construction of concrete structures (ECP 203-2020) [in Arabic]. Housing and Building National Research Center, Ministry of Housing, Utilities and Urban Communities.",
   "doi": null,
-  "verified": "partially — original 1976 sole-author edition; 'Neal 2013' was the ebook re-release"
+  "verified": "title translated from the Arabic cover of the repo copy (codes/), 2 Oct 2026; official English title to confirm against the HBRC catalogue"
  },
  {
-  "apa7": "Christov, C. T., & Petrova, L. B. (2000). Comparison of some variants of the finite strip method for analysis of complex shell structures. In Proceedings of the 15th International Colloquium IKM 2000. Bauhaus-Universität Weimar.",
-  "doi": null,
-  "verified": "IKM 2000 record verified in Bauhaus-Universität Weimar repository; author’s original PDF unavailable (1 Jul 2026)"
- },
- {
-  "apa7": "Egyptian Code of Practice Committee 203. (2020). Egyptian code for design and construction of reinforced concrete structures (ECP 203-2020). Housing and Building National Research Center, Ministry of Housing, Utilities and Urban Communities.",
-  "doi": null,
-  "verified": true
- },
- {
-  "apa7": "Farouk, K., Elafandy, T., Abdelmosen, M., & Nafie, A. (2020). Evaluation of post-tensioned concrete slabs design software using different tendons schemes. International Journal of Advances in Structural and Geotechnical Engineering, 4(2, Special Issue for ICASGE'19), 32–43. https://asge.journals.ekb.eg/article_270790.html",
-  "doi": null,
-  "verified": "EKB-verified 19 Jul 2026 (title + abstract via EKB search; NOT in Crossref — EKB journals are unindexed, which is why earlier Crossref checks missed it). Year/volume corrected to the indexed 2020 special-issue record per the round-5 reviewer (EKB itself returned 503 from this environment); author list from the 2018 'behavior' RG companion record. Hatem to confirm the 2018/2020 relationship, exact ranges and author/page details (hatem-request point 5)."
- },
- {
-  "apa7": "Fédération Internationale de la Précontrainte. (1980). FIP recommendations for the design of flat slabs in post-tensioned concrete (using unbonded and bonded tendons). Cement and Concrete Association.",
-  "doi": null,
-  "verified": true
+  "apa7": "Farouk, K., Elafandy, T., Abdelmosen, M., & Nafie, A. (2020). Evaluation of post-tensioned concrete slabs design software using different tendons schemes. International Journal of Advances in Structural and Geotechnical Engineering, 4(2), 32–43. https://doi.org/10.21608/asge.2020.270790",
+  "doi": "10.21608/asge.2020.270790",
+  "verified": "Crossref-verified 2 Oct 2026: DOI 10.21608/asge.2020.270790 (EKB prefix) resolves to this title, vol 4(2), pp 32–43, 2020; the Crossref record carries NO author list (EKB deposits often omit authors) — authors from the EKB/RG record; Hatem to confirm spelling and the 2018/2020 relationship (hatem-request)"
  },
  {
   "apa7": "Ghoneim, M. A., & El-Mihilmy, M. T. (2023). Design of reinforced concrete structures (Vol. 3). Cairo University.",
@@ -55,9 +40,9 @@
   "verified": true
  },
  {
-  "apa7": "Lin, T. Y. (1963). Load-balancing method for design and analysis of prestressed concrete structures. ACI Journal Proceedings, 60(6). https://doi.org/10.14359/7874",
+  "apa7": "Lin, T. Y. (1963). Load-balancing method for design and analysis of prestressed concrete structures. ACI Journal Proceedings, 60(6), 719–742. https://doi.org/10.14359/7874",
   "doi": "10.14359/7874",
-  "verified": "Crossref-verified 15 Jul 2026: DOI resolves to 'Load-Balancing Method for Design and Analysis of Prestressed Concrete Structures', ACI Journal Proceedings 60(6), 1963. Crossref record carries no author/page metadata; authorship (T. Y. Lin) is canonical, page range omitted rather than guessed."
+  "verified": "DOI Crossref-verified 2 Oct 2026; Crossref carries no author/page metadata for ACI papers, so authors and pages are from the ACI publication portal record (citation_* metadata) fetched the same day"
  },
  {
   "apa7": "Faridmehr, I., Nehdi, M. L., Nikoo, M., & Valerievich, K. A. (2021). Predicting embodied carbon and cost effectiveness of post-tensioned slabs using novel hybrid firefly ANN. Sustainability, 13(21), 12319. https://doi.org/10.3390/su132112319",
@@ -65,9 +50,9 @@
   "verified": "Crossref-verified 15 Jul 2026 (added from round-3 reviewer's precedent list — the one of their three suggestions that directly supports a claim here)"
  },
  {
-  "apa7": "Gonçalves, I., Randi, R., Almeida, O., Liberati, E., & Trautwein, L. (2025). Nonlinear analysis of flat post-tensioned concrete slab–edge column connections. Structural Concrete. Advance online publication. https://doi.org/10.1002/suco.70415",
+  "apa7": "Gonçalves, I., Randi, R., Almeida, O. M., Liberati, E. A. P., & Trautwein, L. M. (2026). Nonlinear analysis of flat post-tensioned concrete slab–edge column connections. Structural Concrete, 27(3), 3861–3886. https://doi.org/10.1002/suco.70415",
   "doi": "10.1002/suco.70415",
-  "verified": "Crossref-verified 15 Jul 2026 (early view, no volume/pages yet — re-check at the Dec 2026 condense)"
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record): issue 27(3), June 2026 (online 30 Nov 2025)"
  },
  {
   "apa7": "Yepes-Bellver, L., Brun-Izquierdo, A., Alcalá, J., & Yepes, V. (2025). Surrogate-assisted cost optimization for post-tensioned concrete slab bridges. Infrastructures, 10(2), 43. https://doi.org/10.3390/infrastructures10020043",
@@ -77,21 +62,6 @@
  {
   "apa7": "International Federation for Structural Concrete. (2005). Post-tensioning in buildings (fib Bulletin No. 31). fib. https://doi.org/10.35789/fib.BULL.0031",
   "doi": "10.35789/fib.BULL.0031",
-  "verified": true
- },
- {
-  "apa7": "Kakadiya, M. G., Dhamaliya, H. K., & Gadhiya, J. (2016). A research on comparison of R.C.C and post tensioned flat slab with or without drop using software. International Journal of Scientific Research in Science, Engineering and Technology, 2(2), 1132–1136.",
-  "doi": null,
-  "verified": true
- },
- {
-  "apa7": "Padhiar, K., Modhera, C. D., & Desai, A. K. (2017). Comparative parametric study for post-tension flat slab and flat slab with drop system. International Journal of Civil Engineering and Technology, 8(5), 33–41.",
-  "doi": null,
-  "verified": true
- },
- {
-  "apa7": "Padhiar, K., Modhera, C. D., Desai, A. K., & Vasanwala, S. A. (2018). Effect of load balancing on punching shear stress and deflection of post tensioning flat slab with different grade of concrete. International Journal of Engineering & Technology, 7(3.29), 157–160. https://doi.org/10.14419/ijet.v7i3.29.18548",
-  "doi": "10.14419/ijet.v7i3.29.18548",
   "verified": true
  },
  {
@@ -107,27 +77,12 @@
  {
   "apa7": "Sadek, A. G. E. G. (2022). Proposed design aid curves for two way post-tensioned flat slabs according to the Egyptian code of practice [Master's thesis, Cairo University].",
   "doi": null,
-  "verified": "partially — confirm against EULC record"
- },
- {
-  "apa7": "Sancheti, G., Nagar, R., & Agrawal, V. (2014). Prediction of deflection in post-tensioned slabs at conceptual stage of design by applying resubstitution validation technique. IASET: International Journal of Civil Engineering, 3(3), 55–62.",
-  "doi": null,
-  "verified": "partially — journal is IASET IJCE, not IJSET"
- },
- {
-  "apa7": "Shende, S. A., & Patil, A. V. (2019). Comparative study of reinforced cement concrete slab system v/s post tensioned slab system with reference to IS and ACI standards. International Journal for Research in Applied Science and Engineering Technology, 7(4), 3047–3054. https://doi.org/10.22214/ijraset.2019.4511",
-  "doi": "10.22214/ijraset.2019.4511",
-  "verified": true
+  "verified": "confirmed 2 Oct 2026 against the Cairo University Structural Engineering Dept. Dec-2022 theses list (title, author, year); the thesis PDF is in sadek/"
  },
  {
   "apa7": "Taranath, B. S. (2009). Reinforced concrete design of tall buildings. CRC Press. https://doi.org/10.1201/9781439804810",
   "doi": "10.1201/9781439804810",
   "verified": true
- },
- {
-  "apa7": "The Concrete Centre. (2020). High tension: An introduction to specifying post-tensioned slabs. Concrete Quarterly, 271(Spring), 14–15. MPA The Concrete Centre.",
-  "doi": null,
-  "verified": "partially — page numbers to confirm"
  },
  {
   "apa7": "The Concrete Society. (2005). Post-tensioned concrete floors: Design handbook (2nd ed., Technical Report 43). The Concrete Society.",
@@ -147,12 +102,12 @@
  {
   "apa7": "Aalami, B. O., & Jurgens, J. D. (2003). Guidelines for the design of post-tensioned floors. Concrete International, 25(3), 77–83.",
   "doi": null,
-  "verified": true
+  "verified": "ACI portal id 12474 (Concrete International 25(3), March 2003, pp. 77–83 — ACI's magazine, not a peer-reviewed journal; cited only as practice guidance, co-cited with Samarakoon & Hodne 2020). Full text checked 2 Oct 2026: 'For slabs, it is customary to balance between 60 and 80% of the dead load.'"
  },
  {
-  "apa7": "Yousif, S., & Saka, M. P. (2021). Optimum design of post-tensioned flat slabs with its columns to ACI 318-11 using population based beetle antennae search algorithm. Computers & Structures, 256, 106520. https://doi.org/10.1016/j.compstruc.2021.106520",
+  "apa7": "Yousif, S., & Saka, M. P. (2021). Optimum design of post-tensioned flat slabs with its columns to ACI 318-11 using population based beetle antenna search algorithm. Computers & Structures, 256, 106520. https://doi.org/10.1016/j.compstruc.2021.106520",
   "doi": "10.1016/j.compstruc.2021.106520",
-  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record): title word corrected 'antennae'→'antenna'"
  },
  {
   "apa7": "Zelickman, Y., & Amir, O. (2022). Optimization of post-tensioned concrete slabs for minimum cost. Engineering Structures, 259, 114132. https://doi.org/10.1016/j.engstruct.2022.114132",
@@ -165,7 +120,7 @@
   "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
  },
  {
-  "apa7": "Ors, D. M., Ramadan, M., Farghal Maree, A. M., Zaher, A. H., Afifi, A., & Ebid, A. M. (2024). Machine learning base models to predict the punching shear capacity of posttensioned UHPC flat slabs. Scientific Reports, 14, 3969. https://doi.org/10.1038/s41598-024-54358-5",
+  "apa7": "Ors, D. M., Ramadan, M., Maree, A. M. F., Zaher, A. H., Afifi, A., & Ebid, A. M. (2024). Machine learning base models to predict the punching shear capacity of posttensioned UHPC flat slabs. Scientific Reports, 14, 3969. https://doi.org/10.1038/s41598-024-54358-5",
   "doi": "10.1038/s41598-024-54358-5",
   "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
  },
@@ -175,9 +130,9 @@
   "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
  },
  {
-  "apa7": "Naser, M. Z., & Alavi, A. H. (2021). Error metrics and performance fitness indicators for artificial intelligence and machine learning in engineering and sciences. Architecture, Structures and Construction, 3, 499–517. https://doi.org/10.1007/s44150-021-00015-8",
+  "apa7": "Naser, M. Z., & Alavi, A. H. (2023). Error metrics and performance fitness indicators for artificial intelligence and machine learning in engineering and sciences. Architecture, Structures and Construction, 3(4), 499–517. https://doi.org/10.1007/s44150-021-00015-8",
   "doi": "10.1007/s44150-021-00015-8",
-  "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record): issue 3(4), Dec 2023 (online 24 Nov 2021)"
  },
  {
   "apa7": "Málaga-Chuquitaype, C. (2022). Machine learning in structural design: An opinionated review. Frontiers in Built Environment, 8, 815717. https://doi.org/10.3389/fbuil.2022.815717",
@@ -188,5 +143,105 @@
   "apa7": "Samarakoon, S. M. S. M. K., & Hodne, B. (2020). Parametric study of different unbonded tendon layouts in pre-stressed concrete flat plates. International Journal of Concrete Structures and Materials, 14, 56. https://doi.org/10.1186/s40069-020-00433-w",
   "doi": "10.1186/s40069-020-00433-w",
   "verified": "Crossref-verified via deep-research workflow + direct API check (2 Jul 2026)"
+ },
+ {
+  "apa7": "Kotb, H. M. (2025). Design aids for post-tensioned concrete slabs according to the Egyptian code [Master's thesis, Cairo University].",
+  "doi": null,
+  "verified": "source thesis of this paper (PDF in repo, title page verified 2 Oct 2026); the thesis title page gives the author as 'Hatem Mohamed Abdu Elsayed' and p5 as '... Abdu Elsayed Kotb' — citation surname to be confirmed by the first author"
+ },
+ {
+  "apa7": "American Concrete Institute. (2019). Building code requirements for structural concrete (ACI 318-19) and commentary (ACI 318R-19). American Concrete Institute. https://doi.org/10.14359/51716937",
+  "doi": "10.14359/51716937",
+  "verified": "Crossref-verified 2 Oct 2026 (edited-book record). Cited ONLY for the §8.6.2.1 minimum average effective precompression (125 psi ≈ 0.86 MPa) — never for span/depth (nonprestressed tables; known trap)"
+ },
+ {
+  "apa7": "Gilbert, R. I. (1989). Determination of slab thickness in suspended post-tensioned floor systems. ACI Structural Journal, 86(5), 602–607. https://doi.org/10.14359/3292",
+  "doi": "10.14359/3292",
+  "verified": "DOI Crossref-verified 2 Oct 2026; Crossref carries no author/page metadata for ACI papers, so authors and pages are from the ACI publication portal record (citation_* metadata) fetched the same day; PT-specific (not the 1985 RC span/depth paper)"
+ },
+ {
+  "apa7": "Zhou, W. (2018). Analysis of non-prismatic two-way post-tensioned slabs. KSCE Journal of Civil Engineering, 22(5), 1782–1791. https://doi.org/10.1007/s12205-017-1129-1",
+  "doi": "10.1007/s12205-017-1129-1",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record); abstract: stiffness, carry-over and fixed-end moments for flat slabs with capitals and/or drop panels under gravity and prestress"
+ },
+ {
+  "apa7": "Kosut, G. M., Burns, N. H., & Winter, C. V. (1985). Test of four-panel post-tensioned flat plate. Journal of Structural Engineering, 111(9), 1916–1929. https://doi.org/10.1061/(ASCE)0733-9445(1985)111:9(1916)",
+  "doi": "10.1061/(ASCE)0733-9445(1985)111:9(1916)",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record); abstract: uniform tendons one way, banded the other"
+ },
+ {
+  "apa7": "Ojo, T., & Roberts-Wollmann, C. (2022). Comparison of post-tensioned slabs with banded-uniform and banded-banded tendon arrangements. ACI Structural Journal, 119(4), 211–223. https://doi.org/10.14359/51734493",
+  "doi": "10.14359/51734493",
+  "verified": "DOI Crossref-verified 2 Oct 2026; Crossref carries no author/page metadata for ACI papers, so authors and pages are from the ACI publication portal record (citation_* metadata) fetched the same day"
+ },
+ {
+  "apa7": "Elsheshtawy, S. S., Shoeib, A. K., Hassanin, A., & Ors, D. M. (2022). Influence of the distribution and level of post-tensioning force on the punching shear of flat slabs. Designs, 7(1), 1. https://doi.org/10.3390/designs7010001",
+  "doi": "10.3390/designs7010001",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record)"
+ },
+ {
+  "apa7": "Clément, T., Ramos, A. P., Fernández Ruiz, M., & Muttoni, A. (2013). Design for punching of prestressed concrete slabs. Structural Concrete, 14(2), 157–167. https://doi.org/10.1002/suco.201200028",
+  "doi": "10.1002/suco.201200028",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record); abstract: PT flat slabs reduce thickness / economic long spans; punching typically governs at ULS"
+ },
+ {
+  "apa7": "Silva, R. J. C., Regan, P. E., & Melo, G. S. S. A. (2007). Punching of post-tensioned slabs—Tests and codes. ACI Structural Journal, 104(2), 123–132. https://doi.org/10.14359/18524",
+  "doi": "10.14359/18524",
+  "verified": "DOI Crossref-verified 2 Oct 2026; Crossref carries no author/page metadata for ACI papers, so authors and pages are from the ACI publication portal record (citation_* metadata) fetched the same day"
+ },
+ {
+  "apa7": "Cheung, Y. K. (1968). Finite strip method analysis of elastic slabs. Journal of the Engineering Mechanics Division, 94(6), 1365–1378. https://doi.org/10.1061/JMCEA3.0001043",
+  "doi": "10.1061/JMCEA3.0001043",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record); Crossref misspells the author as 'Choung, Yau-Kai' — the author is Y. K. Cheung"
+ },
+ {
+  "apa7": "Aalami, B. O. (1990). Load balancing: A comprehensive solution to post-tensioning. ACI Structural Journal, 87(6), 662–670. https://doi.org/10.14359/2970",
+  "doi": "10.14359/2970",
+  "verified": "DOI Crossref-verified 2 Oct 2026; Crossref carries no author/page metadata for ACI papers, so authors and pages are from the ACI publication portal record (citation_* metadata) fetched the same day"
+ },
+ {
+  "apa7": "MacRae, A. J., & Cohn, M. Z. (1987). Optimization of prestressed concrete flat plates. Journal of Structural Engineering, 113(5), 943–957. https://doi.org/10.1061/(ASCE)0733-9445(1987)113:5(943)",
+  "doi": "10.1061/(ASCE)0733-9445(1987)113:5(943)",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record)"
+ },
+ {
+  "apa7": "Kuyucular, A. (1991). Prestressing optimization of concrete slabs. Journal of Structural Engineering, 117(1), 235–254. https://doi.org/10.1061/(ASCE)0733-9445(1991)117:1(235)",
+  "doi": "10.1061/(ASCE)0733-9445(1991)117:1(235)",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record)"
+ },
+ {
+  "apa7": "Miller, D., Doh, J.-H., & Mulvey, M. (2015). Concrete slab comparison and embodied energy optimisation for alternate design and construction techniques. Construction and Building Materials, 80, 329–338. https://doi.org/10.1016/j.conbuildmat.2015.01.071",
+  "doi": "10.1016/j.conbuildmat.2015.01.071",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record); cited only for 23.7–49.1% lower embodied energy with PT (not cost)"
+ },
+ {
+  "apa7": "Jayasinghe, A., Orr, J., Ibell, T., & Boshoff, W. P. (2021). Comparing the embodied carbon and cost of concrete floor solutions. Journal of Cleaner Production, 324, 129268. https://doi.org/10.1016/j.jclepro.2021.129268",
+  "doi": "10.1016/j.jclepro.2021.129268",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record); accepted manuscript read: PT lowers flat-slab embodied carbon beyond ~7 m spans; uses The Concrete Centre's Concept V4 spreadsheet, which interpolates the Goodchild et al. (2009) charts"
+ },
+ {
+  "apa7": "Broyles, J. M., & Hopper, M. W. (2023). Assessment of the embodied carbon performance of post-tensioned voided concrete plates as a sustainable floor solution in multi-story buildings. Engineering Structures, 295, 116847. https://doi.org/10.1016/j.engstruct.2023.116847",
+  "doi": "10.1016/j.engstruct.2023.116847",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record); scope (3,280 design conditions; span, SDL, LL, f'c factorial; PT flat plates among six systems) from publisher-indexed text"
+ },
+ {
+  "apa7": "Rady, M. (2024). Application of evolutionary algorithms to design economic flat slab buildings based on the intended function. Scientific Reports, 14(1), 8826. https://doi.org/10.1038/s41598-024-58763-8",
+  "doi": "10.1038/s41598-024-58763-8",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record); reinforced (not post-tensioned) flat slabs, ECP 203-2020, spans 4–8 m"
+ },
+ {
+  "apa7": "Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., Hauenstein, S., Lahoz-Monfort, J. J., Schröder, B., Thuiller, W., Warton, D. I., Wintle, B. A., Hartig, F., & Dormann, C. F. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography, 40(8), 913–929. https://doi.org/10.1111/ecog.02881",
+  "doi": "10.1111/ecog.02881",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record); cited only for: ignoring dependence structure in CV underestimates predictive error"
+ },
+ {
+  "apa7": "Kim, U., Huang, Y., Chakrabarti, P. R., & Kang, T. H.-K. (2014). Modeling of post-tensioned one-way and two-way slabs with unbonded tendons. Computers and Concrete, 13(5), 587–601. https://doi.org/10.12989/cac.2014.13.5.587",
+  "doi": "10.12989/cac.2014.13.5.587",
+  "verified": "Crossref-verified 2 Oct 2026 (deep-research workflow + direct API check; metadata copied from the Crossref record)"
+ },
+ {
+  "apa7": "Yi, K., Cho, A. S., & Kang, T. H.-K. (2026). Long-term field monitoring and analysis of post-tensioned flat slab system. ACI Structural Journal, 123(3), 309–328. https://doi.org/10.14359/51749492",
+  "doi": "10.14359/51749492",
+  "verified": "DOI Crossref-verified 2 Oct 2026; Crossref carries no author/page metadata for ACI papers, so authors and pages are from the ACI publication portal record (citation_* metadata) fetched the same day"
  }
 ]
