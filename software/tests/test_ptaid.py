@@ -213,7 +213,36 @@ def test_extended_load_extrapolation_is_monotonic():
 
 def test_extended_thickness_grows_with_span():
     t = estimate_extended(8, 12, 3, 3, 35)["thickness_mm"]
-    assert t >= 12 / 43 * 1000 - 1  # continued span/depth trend
+    assert t >= 12 / 45 * 1000  # the source rule Lmax/45, rounded UP to 10 mm
+    assert t == 270
+
+
+# ---------------- thickness rule (thesis §4.2: Lmax/45, round up to 10 mm, min 140) ----
+
+def test_thickness_rule_reproduces_every_grid_entry():
+    from ptaid import _thickness_rule
+    n = 0
+    for xs, cases in DATA.items():
+        for case, ys in cases.items():
+            for ystr, vals in ys.items():
+                assert _thickness_rule(max(float(xs), float(ystr))) == vals["t_mm"], \
+                    (xs, case, ystr)
+                n += 1
+    assert n == 225
+
+
+def test_thickness_is_int_and_follows_the_rule_everywhere():
+    r = estimate(8.5, 7, 3, 3, 35)
+    assert isinstance(r["thickness_mm"], int) and r["thickness_mm"] == 190
+    assert isinstance(estimate(8, 8, 3, 3, 35)["thickness_mm"], int)
+    e = estimate_extended(12, 12, 3, 3, 35)
+    assert isinstance(e["thickness_mm"], int) and e["thickness_mm"] == 270
+    # only a non-span input is out of grid: thickness must stay the in-grid 180 mm
+    # (an earlier continuation Lmax/43 jumped it to 186 mm)
+    assert estimate_extended(8, 8, 3, 3, 41)["thickness_mm"] == 180
+    assert estimate_extended(8, 8, 3, 5, 35)["thickness_mm"] == 180
+    # extrapolation below the grid keeps the 140 mm minimum
+    assert estimate_extended(4.5, 5, 3, 3, 35)["thickness_mm"] == 140
 
 
 def test_extended_refuses_far_outside():
@@ -278,16 +307,31 @@ def test_js_python_numeric_parity():
         "const b=interpBand(p);return {rate:estimate(x,y,dl,ll,f).rate, band:b.total,"
         "sy:slope(p,1,0.5), load:0.5*(slope(p,2,0.5)+slope(p,3,0.5)), fcu:slope(p,4,2.5)*5,"
         "transpose:rateAt([y,x,dl,ll,f]), eq:screeningEq(x,y,dl,ll,f),"
+        "t:estimate(x,y,dl,ll,f).t, tRule:thicknessRule(Math.max(x,y)),"
         "orientDiff:orientation(p,estimate(x,y,dl,ll,f).rate).diff};})));")
     out = subprocess.run([node, "-e", driver], capture_output=True, text=True, check=True)
     js = json.loads(out.stdout)
 
     from ptaid import (_interp_error_band, _slope, _rate_at, _screening_eq,  # noqa: E402
-                       estimate_extended)
+                       _extrapolated_rate, _thickness_rule, estimate_extended)
+
+    def _ext(p):
+        # the JS core intentionally mirrors the UNGATED clamp+scale semantics;
+        # research-mode refusals live in Python estimate_extended / the web UI layer
+        try:
+            return estimate_extended(*p)
+        except ValueError:
+            return None
+
     for p, j in zip(pts, js):
         x, y, dl, ll, f = p
         band, _ = _interp_error_band(p)
-        assert j["rate"] == pytest.approx(estimate_extended(*p)["rate_kg_m2"], abs=2e-3)
+        assert j["rate"] == pytest.approx(_extrapolated_rate(*p), abs=1e-6)
+        ext = _ext(p)
+        if ext is not None:
+            assert j["rate"] == pytest.approx(ext["rate_kg_m2"], abs=2e-3)
+            assert j["t"] == ext["thickness_mm"]
+        assert j["t"] == j["tRule"] == _thickness_rule(max(x, y))
         assert j["band"] == pytest.approx(band, abs=1e-6)
         assert j["sy"] == pytest.approx(_slope(p, 1, 0.5), abs=1e-6)
         assert j["load"] == pytest.approx(0.5 * (_slope(p, 2, 0.5) + _slope(p, 3, 0.5)), abs=1e-6)
@@ -296,7 +340,7 @@ def test_js_python_numeric_parity():
         assert j["eq"] == pytest.approx(_screening_eq(*p), abs=1e-6)
         # orientation percentage must also match JS<->Python (transpose-invariant
         # magnitude); Python rounds diff_pct to 1 dp, so allow that tolerance
-        py_diff = estimate_extended(*p).get("orientation", {}).get("diff_pct")
+        py_diff = (_ext(p) or {}).get("orientation", {}).get("diff_pct")
         if py_diff is not None:
             assert j["orientDiff"] == pytest.approx(py_diff, abs=0.06)
 
@@ -367,17 +411,67 @@ def test_extended_ensemble_reports_second_estimate():
 
 
 def test_extended_divergence_widens_band_and_warns():
-    # a strongly rectangular extrapolation: proxy and equation disagree loudly
-    r = estimate_extended(13, 4, 2, 2, 40)
-    assert r["uncertainty_pct"] > 20.0
+    # a strongly rectangular extrapolation where proxy and equation disagree by
+    # 15-35%: still returned, with a warning, and the band IS the spread
+    r = estimate_extended(6, 12, 4, 4, 30)
+    spread = abs(r["rate_kg_m2"] - r["equation_kg_m2"]) / r["rate_kg_m2"] * 100.0
+    assert 15.0 < spread <= 35.0
+    assert r["uncertainty_pct"] == pytest.approx(spread, abs=0.1)
     assert any("disagree" in w for w in r["warnings"])
+
+
+def test_extended_refuses_when_estimators_disagree():
+    # beyond 35% disagreement (or a non-positive equation value) no defensible
+    # indication exists: no number is returned at all
+    from ptaid import ExtrapolationDisagreementError
+    with pytest.raises(ExtrapolationDisagreementError, match="no defensible indication"):
+        estimate_extended(13, 4, 2, 2, 40)
+    with pytest.raises(ExtrapolationDisagreementError, match="project-specific analysis"):
+        estimate_extended(4, 4, 0, 0, 60)
+    # it is a ValueError, so existing `except ValueError` callers still refuse cleanly
+    assert issubclass(ExtrapolationDisagreementError, ValueError)
+    try:
+        estimate_extended(13, 4, 2, 2, 40)
+    except ExtrapolationDisagreementError as e:
+        msg = str(e)
+        assert "kg/m2" in msg and "%" in msg   # both values and the disagreement
+
+
+def test_extended_band_always_covers_the_disagreement():
+    # whenever research mode returns a value, the reported band is at least the
+    # proxy-vs-equation spread and never above the 35% refusal threshold
+    from ptaid import ExtrapolationDisagreementError
+    returned = refused = 0
+    spans = (4, 5, 6, 8, 10, 11, 12, 13)
+    for x in spans:
+        for y in spans:
+            for dl, ll in ((0, 0), (2, 3), (4, 4), (7, 7)):
+                for f in (20, 35, 60):
+                    try:
+                        r = estimate_extended(x, y, dl, ll, f)
+                    except ExtrapolationDisagreementError:
+                        refused += 1
+                        continue
+                    if r["mode"] != "extrapolated":
+                        continue
+                    spread = 100.0 * abs(r["rate_kg_m2"] - r["equation_kg_m2"]) / r["rate_kg_m2"]
+                    assert r["uncertainty_pct"] >= spread - 0.1
+                    assert 12.0 <= r["uncertainty_pct"] <= 35.0
+                    assert r["research_use_only"] is True
+                    returned += 1
+    assert returned > 100 and refused > 0
 
 
 def test_large_span_flags_deflection_governing():
     # any span beyond the studied 10 m range: warn that deflection/punching
     # (not assessed) may govern — the threshold is the studied range, not an
     # invented ~11 m transition (round-12 correction)
-    assert any("deflection" in w for w in estimate_extended(9, 12, 3, 3, 35)["warnings"])
+    w12 = [w for w in estimate_extended(9, 12, 3, 3, 35)["warnings"] if "deflection" in w]
+    assert w12 and "may govern" in w12[0]
+    # the measured comparison replaces the bare "may understate" (Sadek 2022, x0.90)
+    assert "Sadek" in w12[0] and "0.90" in w12[0] and "9%" in w12[0] and "30%" in w12[0]
+    assert "may understate" not in w12[0]
+    assert "understate" in estimate_extended(9, 12, 3, 3, 35)["uncertainty"]
     assert any("deflection" in w for w in estimate_extended(9, 10.5, 3, 3, 35)["warnings"])
     # in-grid spans (<=10 m) carry no such warning, even when another axis
     # is extrapolated (here the load is out of range, spans are in-grid)
@@ -538,3 +632,157 @@ def test_reading_edition_contains_every_paragraph_of_the_docx():
                 if v and squash(v) not in text:
                     lost.append(f"table{ti}:{v[:30]}")
     assert not lost, f"{len(lost)} table cell(s) missing, first: {lost[:3]}"
+
+
+# ---------------- design basis, provenance, advisory notes ----------------
+
+def test_design_basis_in_every_result():
+    from ptaid import DESIGN_BASIS
+    assert set(DESIGN_BASIS) == {"system", "thickness_rule", "tendons", "rate_definition",
+                                 "code_basis", "source"}
+    assert "drop panels" in DESIGN_BASIS["system"]
+    assert "500 x 500 mm" in DESIGN_BASIS["system"]
+    assert "Lmax/45" in DESIGN_BASIS["thickness_rule"]
+    assert "12.7 mm unbonded" in DESIGN_BASIS["tendons"]
+    assert "3 x 3" in DESIGN_BASIS["rate_definition"]
+    assert "punching" in DESIGN_BASIS["code_basis"]
+    for r in (estimate(8, 8, 3, 3, 35), estimate_extended(8, 8.5, 3, 3, 35),
+              estimate_extended(12, 7, 4, 4, 40)):
+        assert r["design_basis"] == DESIGN_BASIS
+
+
+def test_modelling_note_states_the_one_sided_cross_model_offset():
+    note = estimate(8, 8, 3, 3, 35)["modelling_note"]
+    assert "Sadek" in note and "12%" in note and "108" in note and "one-sided" in note
+    # the superseded RAM-vs-ADAPT figures must not come back
+    assert "-16%" not in note and "~5%" not in note and "5% LESS" not in note
+
+
+def test_flagged_cell_warning_when_node_10_6_carries_weight():
+    flagged = lambda r: any("X = 10 m / Y = 6 m" in w for w in r["warnings"])
+    for q in [(10, 6, 3, 3, 35), (9.5, 6.5, 3, 3, 35), (10, 6.9, 4, 4, 30), (9.01, 6, 2, 2, 40)]:
+        r = estimate(*q)
+        assert flagged(r), q
+        assert r["inside_grid"], q          # advisory only, like the near-bend note
+        assert any(w.endswith("treat as feasibility-grade") for w in r["warnings"]
+                   if "X = 10 m / Y = 6 m" in w)
+    for q in [(9, 6, 3, 3, 35), (10, 7, 3, 3, 35), (6, 10, 3, 3, 35), (8, 8, 3, 3, 35)]:
+        assert not flagged(estimate(*q)), q
+
+
+def test_precompression_note_for_rectangular_bays():
+    note = lambda r: [w for w in r["warnings"] if "minimum-precompression" in w]
+    r = estimate(9, 6, 3, 3, 40)
+    assert note(r) and "provisional — may be understated" in note(r)[0]
+    assert "0.9 N/mm2" in note(r)[0]
+    assert r["inside_grid"]
+    assert note(estimate(7.5, 6, 3, 3, 35))            # |x - y| = 1.5 m triggers
+    assert not note(estimate(7, 6, 3, 3, 35))          # 1 m does not
+    assert not note(estimate(8, 8, 3, 3, 35))
+    assert note(estimate_extended(6, 12, 4, 4, 30))    # extended mode too
+    # a significant orientation recommendation on such a bay is marked provisional
+    o = estimate(6, 10, 4, 4, 30)["orientation"]
+    assert o["significant"]
+    assert o["recommendation"].endswith("(provisional: see the minimum-precompression note)")
+    # the class token stays first, so transpose-invariance checks are unaffected
+    assert o["recommendation"].startswith("significant")
+
+
+def test_edge_values_are_snapped_not_clamped():
+    eps = 1e-10
+    a = estimate(10 + eps, 6 - eps, 4 + eps, 2 - eps, 40 + eps)
+    b = estimate(10, 6, 4, 2, 40)
+    assert a["rate_kg_m2"] == b["rate_kg_m2"]
+    assert a["inside_grid"]
+    assert not any("clamped" in w for w in a["warnings"])
+    e = estimate_extended(10 + eps, 8, 3, 3, 35)
+    assert e["mode"] == "interpolated" and e["inside_grid"]
+    assert not any("clamped" in w or "outside" in w for w in e["warnings"])
+
+
+def test_interpolated_label_is_not_called_exact():
+    assert estimate_extended(8, 8, 3, 3, 35)["uncertainty"] == "grid node (exact)"
+    off = estimate_extended(8, 8.5, 3, 3, 35)
+    assert off["uncertainty_kg_m2"] > 0
+    assert off["uncertainty"].startswith("interpolated inside the applicability domain")
+    assert "exact" not in off["uncertainty"]
+
+
+def test_total_kg_is_one_bay_at_the_model_average_rate():
+    r = estimate(9, 7, 4, 4, 40)
+    assert r["total_kg"] == pytest.approx(r["rate_kg_m2"] * 9 * 7, abs=0.1)
+
+
+def test_provenance_hashes_the_bundled_grid():
+    import hashlib
+    from ptaid import provenance, __version__
+    p = provenance()
+    raw = open(os.path.join(os.path.dirname(__file__), "..", "ptaid", "data.json"), "rb").read()
+    assert p == {"ptaid_version": __version__, "grid_sha256": hashlib.sha256(raw).hexdigest()}
+
+
+# ---------------- CLI: exit codes, stderr refusals, --json ----------------
+
+def _cli(*args):
+    import subprocess
+    sw = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env = dict(os.environ, PYTHONPATH=sw + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    return subprocess.run([sys.executable, "-m", "ptaid", *map(str, args)], cwd=sw, env=env,
+                          capture_output=True, text=True, encoding="utf-8")
+
+
+def _q(x, y, d, l, f):
+    return ["--x", x, "--y", y, "--dead", d, "--live", l, "--fcu", f]
+
+
+def test_cli_exit_codes_and_stderr():
+    ok = _cli(*_q(9, 7, 4, 4, 40))
+    assert ok.returncode == 0
+    assert "Steel per bay (model average)" in ok.stdout and "Basis:" in ok.stdout
+    assert "drop panels" in ok.stdout
+    out = _cli(*_q(12, 7, 4, 4, 40))
+    assert out.returncode == 2
+    assert "OUTSIDE THE APPLICABILITY DOMAIN" in out.stderr and out.stdout == ""
+    hard = _cli(*_q(15, 8, 3, 3, 35), "--extended")
+    assert hard.returncode == 3 and "RESEARCH MODE REFUSED" in hard.stderr
+    assert "Traceback" not in hard.stderr
+    dis = _cli(*_q(13, 4, 2, 2, 40), "--extended")
+    assert dis.returncode == 3 and "no defensible indication" in dis.stderr
+    assert "Traceback" not in dis.stderr
+    assert _cli(*_q(12, 7, 4, 4, 40), "--extended").returncode == 0
+
+
+def test_cli_json_round_trip():
+    import hashlib
+    from ptaid import DESIGN_BASIS, __version__
+    r = _cli(*_q(9, 7, 4, 4, 40), "--json")
+    assert r.returncode == 0
+    j = json.loads(r.stdout)
+    assert set(j) == {"inputs", "result", "design_basis", "provenance"}
+    assert j["inputs"] == {"x": 9.0, "y": 7.0, "dead": 4.0, "live": 4.0, "fcu": 40.0,
+                           "extended": False}
+    assert j["result"]["rate_kg_m2"] == estimate(9, 7, 4, 4, 40)["rate_kg_m2"]
+    assert j["design_basis"] == DESIGN_BASIS
+    raw = open(os.path.join(os.path.dirname(__file__), "..", "ptaid", "data.json"), "rb").read()
+    assert j["provenance"] == {"ptaid_version": __version__,
+                               "grid_sha256": hashlib.sha256(raw).hexdigest()}
+    for args, code in [(_q(12, 7, 4, 4, 40), 2), (_q(13, 4, 2, 2, 40) + ["--extended"], 3)]:
+        ref = _cli(*args, "--json")
+        assert ref.returncode == code
+        rj = json.loads(ref.stdout)
+        assert rj["refused"] is True and rj["exit_code"] == code and rj["reason"]
+
+
+def test_web_states_design_basis():
+    """The web calculator must state the studied system (drop panels) and the
+    thickness rule (Lmax/45) — the same design basis every Python result carries.
+    Passes once the web stage adds them to docs/index.template.html."""
+    from ptaid import DESIGN_BASIS
+    tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), "docs", "index.template.html")
+    if not os.path.exists(tpl):
+        pytest.skip("template not present in this package")
+    src = open(tpl, encoding="utf-8").read()
+    for key, phrase in (("system", "drop panels"), ("thickness_rule", "Lmax/45")):
+        assert phrase in DESIGN_BASIS[key]
+        assert phrase in src, f"web calculator does not state '{phrase}'"

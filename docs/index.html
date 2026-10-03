@@ -432,7 +432,10 @@ const XG=[6,7,8,9,10], YG=[6,7,8,9,10], LG=[2,3,4], FG=[30,35,40];
 const SERIES=[{ll:2,var:'--s1',name:'LL = 2 kN/m²'},{ll:3,var:'--s2',name:'LL = 3 kN/m²'},{ll:4,var:'--s3',name:'LL = 4 kN/m²'}];
 
 // Engineering constants for the extrapolation proxy (mirror ptaid/__init__.py).
-const T_MIN_MM=140, SPAN_DEPTH=43, COVER_MM=60, CONC_UNIT_WT=25, DEFLECTION_SPAN=10;
+const T_MIN_MM=140, SPAN_DEPTH=45, COVER_MM=60, CONC_UNIT_WT=25, DEFLECTION_SPAN=10;
+// Source-study thickness rule (thesis §4.2): t = Lmax/45 rounded UP to 10 mm, min 140 mm
+// (mirrors ptaid _thickness_rule; reproduces all 225 thickness entries of data.json).
+function thicknessRule(lmax){ return Math.max(T_MIN_MM, Math.ceil(Math.round(lmax*1000/SPAN_DEPTH*1e6)/1e6/10)*10); }
 
 function gridRate(x,y,dl,ll,f){ return DATA[x]['D'+dl+'L'+ll][y][String(f)]; }
 function gridThick(x,y,dl,ll){ return DATA[x]['D'+dl+'L'+ll][y]['t_mm']; }
@@ -456,7 +459,7 @@ function mechProxy(x,y,dl,ll){
   // leaves the grid rate unchanged in 196 of 225 comparisons (mechanism unknown),
   // so equal weighting reproduces the observed near-symmetry.
   const spanMax=Math.max(x,y);
-  const t=Math.max(T_MIN_MM, spanMax/SPAN_DEPTH*1000);  // slab thickness, mm
+  const t=Math.max(T_MIN_MM, spanMax/SPAN_DEPTH*1000);  // smooth (unrounded) thickness, mm — no 10 mm steps in the scaled rate
   const sw=CONC_UNIT_WT*t/1000;                          // self-weight, kN/m²
   const w=sw+dl+ll;                                      // total service load
   const a=Math.max(COVER_MM, t-COVER_MM)/1000;           // drape, m
@@ -472,10 +475,9 @@ function estimate(x,y,dl,ll,f){
   const xClamp=clamp(x,6,10), yClamp=clamp(y,6,10), deadClamp=clamp(dl,2,4),
         liveClamp=clamp(ll,2,4), fcuClamp=clamp(f,30,40);
   let rate=interp([XG,YG,LG,LG,FG],gridRate,[xClamp,yClamp,deadClamp,liveClamp,fcuClamp]);
-  let t=interp([XG,YG,LG,LG],gridThick,[xClamp,yClamp,deadClamp,liveClamp]);
+  const t=thicknessRule(Math.max(x,y));   // reported thickness: the source rule at the query spans
   if(extrapolated){
     rate*=mechProxy(x,y,dl,ll)/mechProxy(xClamp,yClamp,deadClamp,liveClamp);
-    t=Math.max(t,Math.max(x,y)/SPAN_DEPTH*1000);
     if(f>40||f<30)warns.push('f_cu is held at the nearest grid value (its effect is negligible).');
     if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Beyond the studied ${DEFLECTION_SPAN} m span range, deflection and punching shear (not assessed) may govern and this can understate the steel — indicative only.`);
     const mn=Math.min(x,y);

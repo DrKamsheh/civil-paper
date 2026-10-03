@@ -7,12 +7,13 @@
 <style>
   :root{
     --surface-1:#ffffff; --surface-2:#f4f4f1; --page:#f1f1ed;
-    --ink-1:#101010; --ink-2:#4f4e4a; --ink-muted:#84827b;
+    --ink-1:#101010; --ink-2:#4f4e4a; --ink-muted:#6b6963;   /* >=4.8:1 on every light surface */
     --grid:#e4e3dc; --axis:#c9c8bd; --ring:rgba(16,16,16,.10); --ring-strong:rgba(16,16,16,.18);
     --s1:#2a78d6; --s2:#1b9d6e; --s3:#d99400;
     --accent:#2a78d6; --accent-ink:#ffffff; --accent-soft:rgba(42,120,214,.12);
     --domain:rgba(42,120,214,.28); --track:#d9d8cf;
     --warn-bg:#fff6e3; --warn-ink:#7a5200; --warn-edge:#e8b73a;
+    --ok-ink:#147a55;   /* text-weight green: 5.3:1 on white (the --s2 series green is 3.4:1) */
     --danger:#d9373d; --danger-bg:#fff0f0; --danger-ink:#8a1f23;
     --shadow:0 1px 2px rgba(16,16,16,.04),0 6px 20px rgba(16,16,16,.05);
     --r-card:14px; --r-ctl:8px;
@@ -20,12 +21,13 @@
   @media (prefers-color-scheme: dark){
     :root{
       --surface-1:#191918; --surface-2:#212120; --page:#0e0e0d;
-      --ink-1:#f4f4f1; --ink-2:#bdbcb3; --ink-muted:#84827b;
+      --ink-1:#f4f4f1; --ink-2:#bdbcb3; --ink-muted:#9a988f;   /* 5.6:1 on --surface-2 */
       --grid:#2a2a28; --axis:#3d3d3a; --ring:rgba(255,255,255,.09); --ring-strong:rgba(255,255,255,.18);
       --s1:#4a93ec; --s2:#27b27f; --s3:#e0a520;
       --accent:#4a93ec; --accent-ink:#0b1a2c; --accent-soft:rgba(74,147,236,.16);
       --domain:rgba(74,147,236,.32); --track:#33332f;
       --warn-bg:#2d2410; --warn-ink:#f2c14e; --warn-edge:#a87d16;
+      --ok-ink:#27b27f;   /* 6.5:1 on --surface-1 */
       --danger:#f0565b; --danger-bg:#35191b; --danger-ink:#ffb3b5;
       --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
     }
@@ -153,7 +155,8 @@
   .insights .ins{display:inline}
   .insights .ins-k{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--ink-muted);margin-right:3px}
   .insights b{color:var(--ink-1);font-variant-numeric:tabular-nums}
-  .insights .ins-lo{color:var(--s2);font-weight:600}
+  .insights .ins-lo{color:var(--ok-ink);font-weight:600}
+  .insights .ins-warn{color:var(--danger-ink);font-weight:600}
   .swapbtn{font:11px system-ui;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;
            border-radius:999px;padding:1px 8px;margin-left:4px;cursor:pointer;vertical-align:1px;transition:background .15s}
   .swapbtn:hover{background:var(--accent);color:var(--accent-ink)}
@@ -432,7 +435,10 @@ const XG=[6,7,8,9,10], YG=[6,7,8,9,10], LG=[2,3,4], FG=[30,35,40];
 const SERIES=[{ll:2,var:'--s1',name:'LL = 2 kN/m²'},{ll:3,var:'--s2',name:'LL = 3 kN/m²'},{ll:4,var:'--s3',name:'LL = 4 kN/m²'}];
 
 // Engineering constants for the extrapolation proxy (mirror ptaid/__init__.py).
-const T_MIN_MM=140, SPAN_DEPTH=43, COVER_MM=60, CONC_UNIT_WT=25, DEFLECTION_SPAN=10;
+const T_MIN_MM=140, SPAN_DEPTH=45, COVER_MM=60, CONC_UNIT_WT=25, DEFLECTION_SPAN=10;
+// Source-study thickness rule (thesis §4.2): t = Lmax/45 rounded UP to 10 mm, min 140 mm
+// (mirrors ptaid _thickness_rule; reproduces all 225 thickness entries of data.json).
+function thicknessRule(lmax){ return Math.max(T_MIN_MM, Math.ceil(Math.round(lmax*1000/SPAN_DEPTH*1e6)/1e6/10)*10); }
 
 function gridRate(x,y,dl,ll,f){ return DATA[x]['D'+dl+'L'+ll][y][String(f)]; }
 function gridThick(x,y,dl,ll){ return DATA[x]['D'+dl+'L'+ll][y]['t_mm']; }
@@ -456,7 +462,7 @@ function mechProxy(x,y,dl,ll){
   // leaves the grid rate unchanged in 196 of 225 comparisons (mechanism unknown),
   // so equal weighting reproduces the observed near-symmetry.
   const spanMax=Math.max(x,y);
-  const t=Math.max(T_MIN_MM, spanMax/SPAN_DEPTH*1000);  // slab thickness, mm
+  const t=Math.max(T_MIN_MM, spanMax/SPAN_DEPTH*1000);  // smooth (unrounded) thickness, mm — no 10 mm steps in the scaled rate
   const sw=CONC_UNIT_WT*t/1000;                          // self-weight, kN/m²
   const w=sw+dl+ll;                                      // total service load
   const a=Math.max(COVER_MM, t-COVER_MM)/1000;           // drape, m
@@ -472,10 +478,9 @@ function estimate(x,y,dl,ll,f){
   const xClamp=clamp(x,6,10), yClamp=clamp(y,6,10), deadClamp=clamp(dl,2,4),
         liveClamp=clamp(ll,2,4), fcuClamp=clamp(f,30,40);
   let rate=interp([XG,YG,LG,LG,FG],gridRate,[xClamp,yClamp,deadClamp,liveClamp,fcuClamp]);
-  let t=interp([XG,YG,LG,LG],gridThick,[xClamp,yClamp,deadClamp,liveClamp]);
+  const t=thicknessRule(Math.max(x,y));   // reported thickness: the source rule at the query spans
   if(extrapolated){
     rate*=mechProxy(x,y,dl,ll)/mechProxy(xClamp,yClamp,deadClamp,liveClamp);
-    t=Math.max(t,Math.max(x,y)/SPAN_DEPTH*1000);
     if(f>40||f<30)warns.push('f_cu is held at the nearest grid value (its effect is negligible).');
     if(Math.max(x,y)>DEFLECTION_SPAN)warns.push(`Beyond the studied ${DEFLECTION_SPAN} m span range, deflection and punching shear (not assessed) may govern and this can understate the steel — indicative only.`);
     const mn=Math.min(x,y);

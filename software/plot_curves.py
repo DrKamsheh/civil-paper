@@ -3,8 +3,9 @@
 
 Replaces the PDF-cropped thesis charts (which carried a truncated axis label and
 low resolution) with clean, grayscale-safe vector-quality PNGs generated from
-ptaid/data.json — the same 675-case grid that reproduces the thesis tables
-exactly. One figure per fixed X-span (6, 8, 10 m) at fcu = 30 MPa; three stacked
+ptaid/data.json — the same 675-case grid, which matches the published thesis
+tables to two-decimal precision, with one documented correction (4.58 -> 3.40).
+One figure per fixed X-span (6, 8, 10 m) at fcu = 30 MPa; three stacked
 panels per figure (SDL = 2, 3, 4 kN/m²), each showing the live-load family.
 
 Every panel of a family shares one value axis, and the two X = 8 m figures (30 and

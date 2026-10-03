@@ -7,35 +7,79 @@ of Kotb, Kamsheh & Abdallah, "Design Aid Curves for Two-Way Post-Tensioned Flat
 Slabs (ECP 203)" — the accompanying paper, which tabulates the complete grid in
 its Appendix B. Cite that paper, not this docstring.
 
-Scope (do not extrapolate): gravity loads only; uniform tendons in X, banded in
-Y; spans 6.0–10.0 m in both directions; superimposed dead and live loads
-2.0–4.0 kN/m² each; concrete cube strength fcu 30–40 MPa; regular column grids.
+Scope (the applicability domain; estimate() refuses inputs outside it):
+two-way flat slab WITH DROP PANELS (t/3 deep, span/3 long per the source thesis),
+500 x 500 mm columns, 3 x 3 equal panels without overhangs; slab thickness
+t = Lmax/45 rounded up to the next 10 mm (minimum 140 mm); 12.7 mm unbonded
+strands, uniform in X and banded in Y; gravity loads only; spans 6.0–10.0 m in
+both directions; superimposed dead and live loads 2.0–4.0 kN/m² each; concrete
+cube strength fcu 30–40 MPa; regular column grids. The rate is the 3 x 3-model
+average (total strand mass / model plan area) — see DESIGN_BASIS.
+estimate_extended() is an opt-in, UNVALIDATED research mode (research use only).
 Feasibility-stage estimates only — not a substitute for project-specific design.
 """
 # Keep annotations lazy so the PEP 604 `X | None` syntax used below does not
 # require Python 3.10 at runtime — the advertised >=3.9 floor stays honest.
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import os
 from bisect import bisect_right
 from typing import Callable
 
 __version__ = "1.0.0"
 
+__all__ = ["estimate", "estimate_extended", "provenance", "DESIGN_BASIS",
+           "OutOfDomainError", "ExtrapolationDisagreementError", "__version__"]
+
 _DATA: dict | None = None
+_DATA_PATH = os.path.join(os.path.dirname(__file__), "data.json")
 _X_GRID = [6.0, 7.0, 8.0, 9.0, 10.0]
 _Y_GRID = [6.0, 7.0, 8.0, 9.0, 10.0]
 _L_GRID = [2.0, 3.0, 4.0]
 _F_GRID = [30.0, 35.0, 40.0]
 
+# Design basis of the source models (Kotb 2025 thesis §4.2-4.3). Every result
+# dict carries this under 'design_basis' so a number never travels without the
+# system it belongs to.
+DESIGN_BASIS = {
+    "system": ("two-way flat slab with drop panels (t/3 deep, span/3 long; described "
+               "in the thesis at the middle columns, extent to be confirmed by the "
+               "authors), 500 x 500 mm columns, 3 x 3 equal panels without overhangs"),
+    "thickness_rule": ("t = Lmax/45 rounded up to the next 10 mm, minimum 140 mm "
+                       "(6/7/8/9/10 m -> 140/160/180/200/230 mm)"),
+    "tendons": ("12.7 mm unbonded strand; uniform in X, banded in Y; passive steel "
+                "fy 500 MPa (not included in the rate)"),
+    "rate_definition": ("total strand mass of the 3 x 3-panel model / its plan area "
+                        "(3X x 3Y): a model average over corner, edge and interior "
+                        "panels, not an interior-panel value"),
+    "code_basis": ("RAM Concept, ACI 318 analysis/strength basis with ECP 203-2020 "
+                   "allowable stresses and deflection limit applied; ACI flexural "
+                   "strength check reported satisfied; punching and one-way shear "
+                   "not documented in the released data"),
+    "source": "Kotb (2025) M.Sc. thesis §4.2-4.3; see the accompanying paper, Table 2",
+}
+
 
 def _data() -> dict:
     global _DATA
     if _DATA is None:
-        with open(os.path.join(os.path.dirname(__file__), "data.json")) as f:
+        with open(_DATA_PATH) as f:
             _DATA = json.load(f)
     return _DATA
+
+
+def provenance() -> dict:
+    """Version and grid fingerprint for traceable results.
+
+    grid_sha256 is the SHA-256 of the raw bytes of the bundled data.json, so a
+    stored result can be tied to the exact grid that produced it.
+    """
+    with open(_DATA_PATH, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    return {"ptaid_version": __version__, "grid_sha256": digest}
 
 
 def _grid_rate(x: float, y: float, dl: float, ll: float, fcu: float) -> float:
@@ -45,6 +89,47 @@ def _grid_rate(x: float, y: float, dl: float, ll: float, fcu: float) -> float:
 
 def _grid_thickness(x: float, y: float, dl: float, ll: float) -> int:
     return _data()[str(int(x))][f"D{int(dl)}L{int(ll)}"][str(int(y))]["t_mm"]
+
+
+# Engineering constants. Mirrored in docs/index.template.html (T_MIN_MM,
+# SPAN_DEPTH, COVER_MM, CONC_UNIT_WT).
+_T_MIN_MM = 140.0        # minimum slab thickness (mm), thesis rule
+_SPAN_DEPTH = 45.0       # thesis rule: t = Lmax/45 (rounded up to 10 mm for the reported value)
+_COVER_MM = 60.0         # tendon cover / drape offset from the soffit (mm)
+_CONC_UNIT_WT = 25.0     # reinforced-concrete unit weight (kN/m3)
+
+
+def _thickness_rule(lmax_m: float) -> int:
+    """Slab thickness (mm) by the source study's rule (thesis §4.2).
+
+    t = Lmax/45, rounded UP to the next 10 mm, minimum 140 mm. Reproduces all 225
+    thickness entries of data.json (6/7/8/9/10 m -> 140/160/180/200/230 mm). The
+    inner round(..., 6) stops float noise (e.g. 9 m -> 200.00000000000003) from
+    bumping an exact multiple of 10 mm up a step.
+    """
+    t = math.ceil(round(lmax_m * 1000.0 / _SPAN_DEPTH, 6) / 10.0) * 10
+    return int(max(_T_MIN_MM, t))
+
+
+_TOL = 1e-9   # input tolerance at the applicability-domain edges
+
+
+def _snap(v: float, grid: list[float]) -> float:
+    """Snap a value lying within _TOL outside the grid onto the grid edge.
+
+    10.0000000001 must behave exactly like 10.0 (no 'clamped' warning, no
+    research-mode switch) — only genuine out-of-grid values stay out of grid.
+    """
+    if grid[0] - _TOL <= v < grid[0]:
+        return grid[0]
+    if grid[-1] < v <= grid[-1] + _TOL:
+        return grid[-1]
+    return v
+
+
+def _in_grid(x: float, y: float, dead: float, live: float, fcu: float) -> bool:
+    return all(g[0] <= v <= g[-1] for v, g in
+               zip((x, y, dead, live, fcu), (_X_GRID, _Y_GRID, _L_GRID, _L_GRID, _F_GRID)))
 
 
 def _bracket(grid: list[float], v: float) -> tuple[int, int, float]:
@@ -175,6 +260,11 @@ def _orientation(point: list[float], rate: float) -> dict:
     else:
         note = (f"significant ({d:.0f}%) — band the "
                 f"{'longer' if banded_longer else 'shorter'} span")
+        if _precompression_flag(x, y):
+            # the shorter-span direction of such bays may fall below the ECP
+            # minimum precompression in the source models, so the rates compared
+            # here (and hence the preference) are provisional
+            note += " (provisional: see the minimum-precompression note)"
     return {
         "transpose_kg_m2": round(other, 3),
         "diff_pct": round(diff, 1),
@@ -189,17 +279,63 @@ class OutOfDomainError(ValueError):
     """Raised by estimate() for inputs outside the applicability domain (paper Table 3)."""
 
 
-# Cross-software modelling uncertainty, independent of the interpolation band.
-# From the paper's Section 3 cross-check: for identical bays RAM Concept returned
-# on average ~95% (range 84-102%) of the ADAPT-Builder prestressing quantity, so
-# even a grid-node value (interpolation band = 0) is not exact.
+class ExtrapolationDisagreementError(ValueError):
+    """Raised by estimate_extended() when no defensible research-mode indication exists.
+
+    Out of grid, the research mode compares two structurally distinct estimators
+    (load-balancing proxy and Lmax/Lmin screening equation, both fitted to the
+    same grid). When the equation is non-positive or the two disagree by more than
+    35% of the proxy value, any single number would be indefensible, so none is
+    returned — a project-specific analysis is required.
+    """
+
+
+# Cross-model modelling context, independent of the interpolation band.
+# Source: the present grid vs Sadek's (2022) independent ADAPT Builder study of the
+# SAME slab system (3 x 3-panel drop-panel flat slab, same Lmax/45 thickness rule)
+# over every overlapping cell (X, Y = 8-10 m; SDL/LL 2/2, 2/3, 3/2, 3/3; fcu 30-40):
+# Sadek/present mean 111.7%, range 100.8-135.6% (n = 108, Sadek higher in all).
+# (Replaces an earlier "RAM ~5% below ADAPT, -16..+2%" note, which came from a
+# thesis table whose 'ADAPT' column is Sadek's published rates and whose 'RAM'
+# column is this grid scaled by 1.02-1.04.) Even a grid-node value
+# (interpolation band = 0) is therefore not exact.
 _MODELLING_NOTE = (
-    "grid values were computed in a single package (RAM Concept, ACI-based "
-    "analysis with ECP 203-2020 limits); a cross-software check against ADAPT "
-    "Builder found RAM returned on average ~5% LESS steel (individual bays "
-    "-16% to +2%), so treat every value as carrying cross-software modelling "
-    "uncertainty of that order - mostly one-sided - in addition to the "
-    "interpolation band")
+    "grid values come from one analysis package and one modeller (RAM Concept on an "
+    "ACI 318 basis, with ECP 203-2020 allowable stresses and deflection limit applied); "
+    "for the same slab system (3 x 3-panel drop-panel flat slab, same Lmax/45 thickness "
+    "rule) an independent ADAPT Builder study (Sadek, 2022) reported rates on average "
+    "about 12% HIGHER than this grid over the 108 overlapping cases (X, Y = 8-10 m; "
+    "SDL/LL 2/2, 2/3, 3/2, 3/3; fcu 30-40 MPa), higher in every case (by 1% to 36%) - "
+    "equivalently, this grid is about 10% lower (1-26%). The offset is one-sided and "
+    "combines software, modeller and code-edition (ECP 203-2007/2017 vs 2020) "
+    "differences that cannot be apportioned, so treat every value as carrying "
+    "modelling uncertainty of that order in addition to the interpolation band")
+
+
+def _precompression_flag(x: float, y: float) -> bool:
+    """True for bays rectangular enough to trip the minimum-precompression note."""
+    return abs(x - y) >= 1.5 - 1e-9
+
+
+def _precompression_warning(x: float, y: float) -> str:
+    return (
+        f"minimum-precompression note for this {x:g} x {y:g} m bay (provisional — may be "
+        "understated): ECP 203, as reported in the source thesis, requires an average "
+        "precompression of at least 0.9 N/mm2 on any section perpendicular to a tendon "
+        "group. The per-direction tendon masses recorded at fcu = 40 MPa imply, for an "
+        "assumed effective prestress of about 1200 MPa, less than this in the "
+        "shorter-span direction of bays whose spans differ by 2 m or more (as low as "
+        "about 0.2 N/mm2 at 9 x 6 m), and marginally so at 7 x 6 m; whether the minimum "
+        "was enforced per direction is undocumented, so rates for such bays are "
+        "provisional and may be understated")
+
+
+_FLAGGED_CELL_WARNING = (
+    "this query draws on the X = 10 m / Y = 6 m grid cell, the one cell of the grid "
+    "that departs markedly from load-balancing expectation and from its neighbours: "
+    "lengthening Y from 6 to 7 m at constant 230 mm thickness LOWERS the rate in all "
+    "27 of its cases (by 9.5-15%), and 37 of the 41 worst span-axis leave-one-out "
+    "errors involve it — treat as feasibility-grade")
 
 
 def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
@@ -209,7 +345,12 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     superimposed dead and live loads 2-4 kN/m² each, fcu 30-40 MPa); outside it
     an OutOfDomainError is raised — per the paper's applicability box (Table 3),
     out-of-domain bays require project-specific analysis. estimate_extended()
-    offers an UNVALIDATED research-grade screening extrapolation instead.
+    offers an opt-in, UNVALIDATED research-use-only screening extrapolation instead.
+    Values within 1e-9 of a domain edge are snapped onto it.
+
+    The studied system is a two-way flat slab with drop panels, 500 x 500 mm
+    columns and 3 x 3 equal panels (see DESIGN_BASIS); results are not
+    established for flat plates (no drop panels) or other systems.
 
     Parameters
     ----------
@@ -225,18 +366,23 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
     Returns
     -------
     dict with keys:
-        rate_kg_m2         — estimated prestressing steel rate (kg/m²)
-        thickness_mm       — interpolated preliminary slab thickness (mm)
-        total_kg           — rate × panel area x·y (kg per interior panel)
+        rate_kg_m2         — estimated prestressing steel rate (kg/m²): the 3 x 3-model
+                             average (total strand mass / model plan area)
+        thickness_mm       — preliminary slab thickness (int, mm) by the source rule
+                             t = Lmax/45 rounded up to 10 mm, minimum 140 mm
+        total_kg           — steel for ONE X-by-Y bay at the 3 x 3-model-average rate
+                             (rate × X × Y); not an interior-panel take-off
         inside_grid        — True (guaranteed; out-of-domain inputs raise)
-        warnings           — list of advisory notes (e.g. near a curve bend)
+        warnings           — list of advisory notes (near a curve bend, the flagged
+                             X = 10 m / Y = 6 m cell, minimum precompression)
         uncertainty_kg_m2  — curvature-based interpolation-sensitivity indicator (± kg/m²); 0 at a grid node
         uncertainty_pct    — the same band as a percentage of the rate
         sensitivity        — local kg/m² change per unit of each parameter
         orientation        — rate with the bay transposed (band the other direction)
-        modelling_note     — cross-software offset context (RAM ~5% below ADAPT, −16%..+2%)
+        modelling_note     — cross-model context (an independent ADAPT Builder study of the
+                             same system reported ~12% higher rates, one-sided)
+        design_basis       — DESIGN_BASIS (the studied system, rules and code basis)
     """
-    _TOL = 1e-9
     offending = [
         f"{name}={v:g} outside the applicability range [{grid[0]:g}, {grid[-1]:g}]"
         for name, v, grid in [("x", x, _X_GRID), ("y", y, _Y_GRID),
@@ -250,6 +396,10 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
             "(paper Table 3); outside this domain a project-specific analysis is "
             "required. estimate_extended() provides an UNVALIDATED screening "
             "extrapolation for research use only.")
+    # inside the tolerance gate: snap edge values (e.g. 10.0000000001) onto the grid
+    x, y, dead, live, fcu = (min(max(v, g[0]), g[-1]) for v, g in
+                             zip((x, y, dead, live, fcu),
+                                 (_X_GRID, _Y_GRID, _L_GRID, _L_GRID, _F_GRID)))
     return _estimate_clamped(x, y, dead, live, fcu)
 
 
@@ -257,12 +407,16 @@ def _estimate_clamped(x: float, y: float, dead: float, live: float, fcu: float) 
     """estimate() body without the domain gate: clamps out-of-grid inputs.
 
     Internal anchor for estimate_extended(); not part of the public API.
+    inside_grid is decided by the inputs alone — advisory warnings (curve bend,
+    flagged cell, minimum precompression) never change it.
     """
     warnings: list[str] = []
+    outside = False
     for name, v, grid in [("x", x, _X_GRID), ("y", y, _Y_GRID),
                           ("dead", dead, _L_GRID), ("live", live, _L_GRID),
                           ("fcu", fcu, _F_GRID)]:
         if not (grid[0] <= v <= grid[-1]):
+            outside = True
             warnings.append(
                 f"{name}={v} outside studied range [{grid[0]}, {grid[-1]}] — clamped; "
                 "estimate is unreliable outside the parametric grid")
@@ -270,32 +424,37 @@ def _estimate_clamped(x: float, y: float, dead: float, live: float, fcu: float) 
     point = [x, y, dead, live, fcu]
     rate = _interp([_X_GRID, _Y_GRID, _L_GRID, _L_GRID, _F_GRID],
                    _grid_rate, (x, y, dead, live, fcu))
-    thick = _interp([_X_GRID, _Y_GRID, _L_GRID, _L_GRID],
-                    _grid_thickness, (x, y, dead, live))
     x_clamp = min(max(x, _X_GRID[0]), _X_GRID[-1])
     y_clamp = min(max(y, _Y_GRID[0]), _Y_GRID[-1])
+    thick = _thickness_rule(max(x_clamp, y_clamp))
 
     band, span_band = _interp_error_band(point)
     if rate and span_band / rate > 0.03:
         warnings.append(
             "the query sits near a bend in the rate–span curve (its minimum), where "
             "interpolation between grid points is least accurate — treat as feasibility-grade")
+    # node (X=10, Y=6) carries non-zero interpolation weight iff x > 9 and y < 7
+    if x_clamp > 9.0 and y_clamp < 7.0:
+        warnings.append(_FLAGGED_CELL_WARNING)
+    if _precompression_flag(x, y):
+        warnings.append(_precompression_warning(x, y))
 
     return {
         "rate_kg_m2": round(rate, 3),
-        "thickness_mm": round(thick, 0),
+        "thickness_mm": thick,
         "total_kg": round(rate * x_clamp * y_clamp, 1),
-        "inside_grid": not warnings or all("near a bend" in w for w in warnings),
+        "inside_grid": not outside,
         "warnings": warnings,
         "uncertainty_kg_m2": round(band, 3),
         "uncertainty_pct": round(band / rate * 100.0, 1) if rate else 0.0,
         "sensitivity": _sensitivity(point),
         "orientation": _orientation(point, rate),
         "modelling_note": _MODELLING_NOTE,
+        "design_basis": DESIGN_BASIS,
     }
 
 # ---------------------------------------------------------------------------
-# Extended (physics-scaled) estimation beyond the studied grid
+# Extended (research-mode) estimation beyond the studied grid
 # ---------------------------------------------------------------------------
 # Hard bounds for extrapolation. Beyond these the design regime changes
 # (punching shear, deflection limits, tendon congestion) and no estimate is
@@ -304,17 +463,15 @@ _EXT_SPAN = (4.0, 13.0)     # m
 _EXT_LOAD = (0.0, 7.0)      # kN/m2
 _EXT_FCU = (20.0, 60.0)     # MPa
 
-# The load-balancing proxy models a service-stress balance. Beyond this span
-# deflection and punching shear — which this tool does not assess — may dominate,
-# so the estimate can understate the true demand. Flagged, not barred.
+# The load-balancing proxy models a service-stress balance. Beyond the studied
+# span range deflection and punching shear — which this tool does not assess — may
+# govern. Flagged, not barred.
 _DEFLECTION_SPAN_M = 10.0   # the studied span range; beyond it deflection/punching are not assessed
 
-# Engineering constants used to continue the grid's trends when extrapolating.
-# Mirrored in docs/index.template.html (T_MIN_MM, SPAN_DEPTH, COVER_MM, CONC_UNIT_WT).
-_T_MIN_MM = 140.0        # minimum practical slab thickness (mm)
-_SPAN_DEPTH = 43.0       # span-to-depth ratio for thickness continuation
-_COVER_MM = 60.0         # tendon cover / drape offset from the soffit (mm)
-_CONC_UNIT_WT = 25.0     # reinforced-concrete unit weight (kN/m3)
+# Research-mode refusal threshold: beyond this proxy-vs-equation disagreement (as a
+# fraction of the proxy value) no single number is defensible.
+_MAX_DISAGREEMENT = 0.35
+_MIN_BAND = 0.12            # floor of the reported model-disagreement band
 
 
 # Lmax/Lmin screening equation (paper Section 5.3), fitted to all 675 cases
@@ -343,9 +500,15 @@ def _mech_proxy(x: float, y: float, dead: float, live: float) -> float:
     """Load-balancing physics proxy for the total prestress demand.
 
     P ~ w_total * L^2 / (8 * drape), summed over both directions, with slab
-    thickness (and hence self-weight and drape) continued from the grid's
-    span-to-depth trend (t ~ Lmax/43). Only *ratios* of this proxy are used,
+    thickness (and hence self-weight and drape) continued from the source
+    study's span-to-depth rule t = Lmax/45. Only *ratios* of this proxy are used,
     to scale a grid boundary value outward — never absolute values.
+
+    The proxy deliberately uses the SMOOTH, unrounded thickness
+    max(_T_MIN_MM, Lmax/45): the reported thickness_mm applies the thesis's
+    round-up-to-10-mm step, but feeding that step into the proxy would put 10 mm
+    jumps into the extrapolated rate. The smooth form keeps extrapolated rates
+    continuous in span.
 
     Dead and live load enter with equal weight — an empirical choice: in the
     675-case grid, interchanging dead and live leaves the rate unchanged in
@@ -355,15 +518,33 @@ def _mech_proxy(x: float, y: float, dead: float, live: float) -> float:
     extrapolation proxy.
     """
     span_max = max(x, y)
-    t = max(_T_MIN_MM, span_max / _SPAN_DEPTH * 1000.0)   # slab thickness, mm
+    t = max(_T_MIN_MM, span_max / _SPAN_DEPTH * 1000.0)   # slab thickness, mm (unrounded)
     sw = _CONC_UNIT_WT * t / 1000.0                       # self-weight, kN/m2
     w_total = sw + dead + live                            # total service load, kN/m2
     a = max(_COVER_MM, t - _COVER_MM) / 1000.0            # tendon drape, m
     return w_total * (x * x + y * y) / (8.0 * a)
 
 
+def _clamp_to_grid(x: float, y: float, dead: float, live: float, fcu: float) -> tuple:
+    return tuple(min(max(v, g[0]), g[-1]) for v, g in
+                 zip((x, y, dead, live, fcu), (_X_GRID, _Y_GRID, _L_GRID, _L_GRID, _F_GRID)))
+
+
+def _extrapolated_rate(x: float, y: float, dead: float, live: float, fcu: float) -> float:
+    """Ungated clamp-and-scale research-mode rate (kg/m²).
+
+    The grid value at the query clamped onto the grid, scaled by the ratio of the
+    load-balancing proxy at the query vs at the clamped point (ratio 1 in grid).
+    This is the quantity the web calculator's DOM-free core estimate() mirrors;
+    the refusal gates live in estimate_extended() (and, on the web, the UI layer).
+    """
+    xc, yc, dc, lc, fc = _clamp_to_grid(x, y, dead, live, fcu)
+    base = _rate_at((xc, yc, dc, lc, fc))
+    return base * _mech_proxy(x, y, dead, live) / _mech_proxy(xc, yc, dc, lc)
+
+
 def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
-    """Like estimate(), but extrapolates beyond the studied grid.
+    """Like estimate(), but opts into an extrapolation beyond the studied grid.
 
     RESEARCH USE ONLY — the extrapolation is UNVALIDATED: no finite-element
     runs anchor it outside the 6-10 m / 2-4 kN/m2 / 30-40 MPa domain, and the
@@ -371,18 +552,30 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     there. This mode exists as an explicitly opted-into screening indication,
     never a design value.
 
-    Inside the grid: identical to estimate() (exact interpolation).
-    Outside (within hard bounds): the nearest grid value is scaled by the
-    ratio of a load-balancing physics proxy at the requested point vs. at the
-    grid boundary. Results are flagged mode='extrapolated' with an expected
-    uncertainty reported as the proxy-vs-equation model-disagreement band
-    (typically 12-35%, not a flat figure). The proxy grows sub-quadratically with span
-    (the thicker slab's larger drape partly offsets the L^2 moment growth, so a
-    10->13 m square bay rises ~1.4x, not the 1.7x of pure L^2), and the direction
-    of the bias is not validated outside the grid — beyond the studied 10 m span
-    range, deflection and punching shear (not assessed here) may govern and the
-    load-balancing estimate may then understate the steel (see warnings). Far outside the hard bounds a
-    ValueError is raised.
+    Inside the applicability domain: identical to estimate() (interpolation;
+    values within 1e-9 of an edge are snapped onto it).
+    Outside (within the hard bounds): the grid value at the query clamped onto
+    the grid is scaled by the ratio of a load-balancing physics proxy at the
+    requested point vs. at the clamped point, and the thickness follows the
+    source rule t = Lmax/45 rounded up to 10 mm. A structurally distinct second
+    estimate — the Lmax/Lmin screening equation (fitted to the same grid) — is
+    computed alongside:
+
+      * if that equation is non-positive, or the two disagree by more than 35%
+        of the proxy value, NO value is returned: ExtrapolationDisagreementError
+        is raised (no defensible indication exists; project-specific analysis
+        is required);
+      * otherwise the result is flagged mode='extrapolated' and
+        research_use_only=True, with a model-disagreement band equal to the
+        proxy-vs-equation spread, floored at 12% (so between 12% and 35%) —
+        a disagreement indicator, not a confidence interval.
+
+    Beyond the studied 10 m span range deflection and punching shear (not
+    assessed here) may govern; against Sadek's (2022) 11-12 m results for the
+    same slab system, scaled by the 8-10 m overlap ratio (0.90), this mode came
+    out about 9% LOWER on average (up to about 30% lower), i.e. it has tended to
+    understate there (see warnings). Inputs beyond the hard bounds raise
+    ValueError.
     """
     for name, v, (lo, hi) in [("x", x, _EXT_SPAN), ("y", y, _EXT_SPAN),
                               ("dead", dead, _EXT_LOAD), ("live", live, _EXT_LOAD),
@@ -393,22 +586,38 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
                 "the design regime changes (punching shear, deflection, tendon "
                 "congestion); a project-specific analysis is required")
 
+    # snap edge values (e.g. 10.0000000001) onto the grid BEFORE the in-grid test
+    x, y, dead, live, fcu = (_snap(v, g) for v, g in
+                             zip((x, y, dead, live, fcu),
+                                 (_X_GRID, _Y_GRID, _L_GRID, _L_GRID, _F_GRID)))
+
     base = _estimate_clamped(x, y, dead, live, fcu)
-    if base["inside_grid"]:
-        return {**base, "mode": "interpolated", "uncertainty": "grid-exact"}
+    if _in_grid(x, y, dead, live, fcu):
+        on_node = all(v in g for v, g in zip((x, y, dead, live, fcu),
+                                             (_X_GRID, _Y_GRID, _L_GRID, _L_GRID, _F_GRID)))
+        label = ("grid node (exact)" if on_node else
+                 "interpolated inside the applicability domain (see uncertainty_kg_m2)")
+        return {**base, "mode": "interpolated", "uncertainty": label}
 
-    # anchor: the same query clamped onto the grid
-    x_clamp = min(max(x, _X_GRID[0]), _X_GRID[-1])
-    y_clamp = min(max(y, _Y_GRID[0]), _Y_GRID[-1])
-    dead_clamp = min(max(dead, _L_GRID[0]), _L_GRID[-1])
-    live_clamp = min(max(live, _L_GRID[0]), _L_GRID[-1])
-
-    scale = _mech_proxy(x, y, dead, live) / _mech_proxy(x_clamp, y_clamp, dead_clamp, live_clamp)
-    rate = base["rate_kg_m2"] * scale
-
-    # thickness continued from the span-to-depth trend where spans extrapolate
+    rate = _extrapolated_rate(x, y, dead, live, fcu)
     span_max = max(x, y)
-    thick = max(base["thickness_mm"], round(span_max / _SPAN_DEPTH * 1000.0, 0))
+    thick = _thickness_rule(span_max)
+
+    # Second, structurally distinct estimate. Refuse when no defensible single
+    # indication exists; otherwise the spread (floored) is the reported band.
+    eq = _screening_eq(x, y, dead, live, fcu)
+    rel = abs(rate - eq) / rate if rate > 0 else float("inf")
+    if eq <= 0 or rel > _MAX_DISAGREEMENT:
+        why = ("the equation value is non-positive, i.e. physically meaningless"
+               if eq <= 0 else
+               f"more than the {_MAX_DISAGREEMENT * 100:.0f}% limit")
+        raise ExtrapolationDisagreementError(
+            f"no research-mode estimate for x={x:g} m, y={y:g} m, dead={dead:g}, live={live:g} "
+            f"kN/m2, fcu={fcu:g} MPa: the load-balancing proxy gives {rate:.2f} kg/m2 and "
+            f"the Lmax/Lmin screening equation gives {eq:.2f} kg/m2, a disagreement of "
+            f"{rel * 100:.0f}% ({why}), so no defensible indication exists here; a "
+            "project-specific analysis is required")
+    unc = max(_MIN_BAND, rel)
 
     # The base (clamped) warnings describe clamping, which does NOT happen in
     # extended mode — here the out-of-grid axes are physics-scaled, not clamped.
@@ -422,14 +631,17 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
         else:
             warnings.append(w)
     if fcu > _F_GRID[-1] or fcu < _F_GRID[0]:
-        warnings.append("fcu sensitivity is negligible in the studied grid; the "
-                        "fcu effect is held at the nearest grid value")
+        warnings.append("fcu is outside the studied 30-40 MPa range: its effect within "
+                        "the grid is small (rates about 8% lower at 40 than at 30 MPa, "
+                        "median) and is held at the nearest grid value, not extrapolated")
     if span_max > _DEFLECTION_SPAN_M:
         warnings.append(
-            f"span {span_max:g} m is beyond the studied {_DEFLECTION_SPAN_M:g} m range: deflection and "
-            "punching shear are not assessed and may govern at this scale, "
-            "so this load-balancing estimate may understate the required steel — "
-            "treat as strongly indicative and confirm by detailed analysis")
+            f"span {span_max:g} m is beyond the studied {_DEFLECTION_SPAN_M:g} m range: "
+            "deflection and punching shear are not assessed here and may govern. "
+            "Against Sadek's (2022) 11-12 m results for the same slab system, scaled by "
+            "the 8-10 m overlap ratio (0.90), this research-mode estimate was about 9% "
+            "LOWER on average (up to about 30% lower) — it has tended to understate "
+            "beyond 10 m; confirm by project-specific analysis")
 
     # Orientation blind spot: both the load-balancing proxy (x^2+y^2) and the
     # Lmax/Lmin screening equation are orientation-symmetric, so out here the estimate
@@ -445,18 +657,14 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
             "extreme and the favourable direction reverses between bay shapes, so "
             "evaluate both orientations — no universal preference exists")
 
-    # Ensemble check: a second, structurally distinct estimate from the Lmax/Lmin
-    # screening equation. When the two methods agree the reported model-disagreement band
-    # is smaller; when they diverge, the spread itself becomes the band (12-35%).
-    eq = _screening_eq(x, y, dead, live, fcu)
-    spread = abs(rate - eq)
-    rel = spread / rate if rate else 0.0
-    unc_pct = min(0.35, max(0.12, rel))
     if rel > 0.15:
         warnings.append(
             f"the two estimators (structurally distinct, both grid-derived) disagree by about {rel * 100:.0f}% "
             f"(load-balancing proxy {rate:.2f} vs Lmax/Lmin screening equation {eq:.2f} kg/m²); "
-            "the spread is reported as the uncertainty — confirm by project-specific analysis")
+            "the spread is reported as the model-disagreement band — confirm by project-specific analysis")
+
+    understate = (f"; beyond the studied {_DEFLECTION_SPAN_M:g} m span range this mode has "
+                  "tended to understate (see warnings)" if span_max > _DEFLECTION_SPAN_M else "")
     return {
         "rate_kg_m2": round(rate, 3),
         "thickness_mm": thick,
@@ -465,13 +673,15 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
         "mode": "extrapolated",
         "research_use_only": True,
         "equation_kg_m2": round(eq, 3),
-        "uncertainty_kg_m2": round(unc_pct * rate, 3),
-        "uncertainty_pct": round(unc_pct * 100.0, 1),
+        "uncertainty_kg_m2": round(unc * rate, 3),
+        "uncertainty_pct": round(unc * 100.0, 1),
         "uncertainty": (f"UNVALIDATED screening extrapolation (research use only) — "
-                        f"expect roughly ±{unc_pct * 100:.0f}% (from agreement of the "
-                        "load-balancing proxy and the Lmax/Lmin screening equation); bias "
-                        "direction unvalidated outside the grid, and beyond the studied 10 m span range "
-                        "deflection/punching may govern and this may understate"),
+                        f"model-disagreement band ±{unc * 100:.0f}% (spread between the "
+                        "load-balancing proxy and the Lmax/Lmin screening equation, "
+                        f"floored at {_MIN_BAND * 100:.0f}%; no value is returned above "
+                        f"{_MAX_DISAGREEMENT * 100:.0f}%) — a disagreement indicator, not "
+                        f"a confidence interval{understate}"),
         "warnings": warnings,
         "modelling_note": _MODELLING_NOTE,
+        "design_basis": DESIGN_BASIS,
     }

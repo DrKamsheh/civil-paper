@@ -33,6 +33,13 @@ returns" → small ≈8% effect; orientation "consistently lowered" → removed 
 > is actually the **one-third-scale** distributed-tendon slab of Hemakom (1975) / Burns & Hemakom
 > (1977); "one-half-scale" was a repo-side error (see CLAUDE.md known-traps). The proceedings
 > paper says one-third-scale; if Sciforum allows abstract edits before publication, fix it there too.
+>
+> **POST-SUBMISSION NOTE (2 Oct 2026, for the 12–13 Nov talk and the proceedings paper):** the
+> parametric models are flat slabs **with drop panels** (thesis §4.2: t/3 deep, span/3 long, 500 mm
+> columns, 3 × 3 panels). The submitted abstract says "flat slabs", which is correct, but the slides
+> must not call the system a flat plate; and the "cross-checked against an independent analysis
+> package" phrase must become "compared with an earlier ADAPT Builder study of the same system
+> (Sadek, 2022)" — the thesis's ADAPT values are Sadek's published rates (see CLAUDE.md, Oct 2026 audit).
 
 **Introduction.** Every feasibility study of a post-tensioned (PT) floor asks the same two questions: how far can the slab span, and how much prestressing steel will it need? Answering them still requires a full finite-element model for every candidate geometry, and no primary design aids calibrated to the Egyptian Code of Practice (ECP 203-2020) exist. This study condenses 675 code-compliant designs into curves, a screening equation and a free calculator that answer both questions in seconds.
 
