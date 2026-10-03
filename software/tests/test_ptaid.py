@@ -303,13 +303,22 @@ def test_js_python_numeric_parity():
     pts = [[8, 8, 3, 3, 35], [8, 8.5, 3, 3, 35], [10, 6.5, 4, 4, 30], [9, 7, 4, 4, 40],
            [6.5, 9.3, 2.5, 3.5, 32], [8, 12, 3, 3, 35], [13, 4, 2, 2, 40], [7, 11, 3, 4, 38],
            [4, 4, 0, 0, 60], [12, 6, 4, 4, 40], [9.5, 6.5, 3, 3, 35], [11.3, 7.7, 5, 1, 25],
-           [4.5, 10, 1, 5, 30], [4.5, 8, 6, 2, 30]]
+           [4.5, 10, 1, 5, 30], [4.5, 8, 6, 2, 30],
+           # precompression trigger at 7 x 6 / 6 x 7 (and just past 6.5 m), the
+           # transpose of the flagged cell, and a thickness-rounding tie
+           [7, 6, 3, 3, 35], [6, 7, 4, 4, 40], [6.5, 7.5, 3, 3, 35], [6.4, 7.4, 3, 3, 35],
+           [6, 10, 4, 4, 30], [9.0000000225, 8, 3, 3, 35]]
+    # span values a hair above a 10 mm thickness step (Lmax*1000/45 = k*10 + 5e-7 mm):
+    # the former 6-dp rounding tie-broke differently in Python and JS here
+    ties = [9.0000000225, 6.3000000225, 7.2000000225, 9.9000000225, 10.3500000225,
+            9.0, 10.35, 6.3, 7.2, 9.9, 8.1, 8.55, 12.6]
     snaps = [[10 + 1e-10, 6 - 1e-10, 4 + 1e-10, 2 - 1e-10, 40 + 1e-10],
              [10.001, 5.999, 4.5, 1.5, 41], [8, 8, 3, 3, 35]]
     driver = (
         "const DATA=" + m_data.group(1) + ";\n" + m_core.group(1) +
         "const PTS=" + json.dumps(pts) + ";\n"
         "const SN=" + json.dumps(snaps) + ";\n"
+        "const TIES=" + json.dumps(ties) + ";\n"
         "const G=[XG,YG,LG,LG,FG];\n"
         "console.log(JSON.stringify({pts:PTS.map(([x,y,dl,ll,f])=>{const p=[x,y,dl,ll,f];"
         "const b=interpBand(p), e=estimate(x,y,dl,ll,f), s=sensitivity(p),"
@@ -319,8 +328,10 @@ def test_js_python_numeric_parity():
         "transpose:rateAt([y,x,dl,ll,f]), eq:screeningEq(x,y,dl,ll,f),"
         "t:e.t, tRule:thicknessRule(Math.max(x,y)),"
         "refuse:c.refuse, rel:Number.isFinite(c.rel)?c.rel:null, unc:Number.isFinite(c.unc)?c.unc:null,"
-        "flagged:flaggedCell(x,y), precomp:precompressionFlag(x,y),"
+        "flagged:flaggedCell(x,y), flaggedT:flaggedCell(y,x), precomp:precompressionFlag(x,y),"
+        "fmt:[sgn(s.sx),sgn(s.sy),sgn(s.load),sgn(s.fcu)],"
         "orientDiff:orientation(p,e.rate).diff};}),"
+        "ties:TIES.map(thicknessRule),"
         "snaps:SN.map(v=>v.map((a,k)=>snap(a,G[k])))}));")
     out = subprocess.run([node, "-e", driver], capture_output=True, text=True, check=True)
     res = json.loads(out.stdout)
@@ -328,11 +339,13 @@ def test_js_python_numeric_parity():
 
     from ptaid import (_interp_error_band, _slope, _rate_at, _screening_eq,  # noqa: E402
                        _extrapolated_rate, _thickness_rule, _snap, _in_grid,
-                       _precompression_flag, ExtrapolationDisagreementError,
-                       estimate_extended)
+                       _precompression_flag, _draws_on_flagged_cell, _sensitivity,
+                       ExtrapolationDisagreementError, estimate_extended)
     grids = [[6.0, 7.0, 8.0, 9.0, 10.0]] * 2 + [[2.0, 3.0, 4.0]] * 2 + [[30.0, 35.0, 40.0]]
     for raw, j_snapped in zip(snaps, res["snaps"]):
         assert j_snapped == [_snap(v, g) for v, g in zip(raw, grids)], raw
+    # the thickness rule agrees exactly, including at rounding ties
+    assert res["ties"] == [_thickness_rule(v) for v in ties]
 
     def _ext(p):
         # the JS core intentionally mirrors the UNGATED clamp+scale semantics;
@@ -359,8 +372,16 @@ def test_js_python_numeric_parity():
         assert j["sy"] == pytest.approx(_slope(p, 1, 0.5), abs=1e-6)
         # UI-layer advisories mirror the Python triggers
         xc, yc = min(max(x, 6), 10), min(max(y, 6), 10)
-        assert j["flagged"] == (xc > 9.0 and yc < 7.0)
+        assert j["flagged"] == (xc > 9.0 and yc < 7.0) == _draws_on_flagged_cell(x, y)
+        assert j["flaggedT"] == _draws_on_flagged_cell(y, x)
         assert j["precomp"] == _precompression_flag(x, y)
+        # the DISPLAYED local sensitivity is identical digit for digit (the CLI prints
+        # these dict values with :+.2f; the web prints sgn() = toFixed(2) of the raw
+        # slope) — incl. exact binary halves such as 0.625 at (9.5, 6.5, 3, 3, 35)
+        sens = _sensitivity(p)
+        py_fmt = [f"{sens[k]:+.2f}" for k in
+                  ("span_x_per_m", "span_y_per_m", "load_per_kn", "fcu_per_5mpa")]
+        assert j["fmt"] == py_fmt, (p, j["fmt"], py_fmt)
         # the research-mode gate: JS refuses exactly where Python raises
         if not _in_grid(*p):
             try:
@@ -606,6 +627,91 @@ def test_demo_locks_the_controls_it_drives():
     assert "setControlsLocked(false)" in stop, "stopDemo must release the lock"
 
 
+def _css_rule(src, selector):
+    """Declarations of the first top-level CSS rule for exactly `selector`."""
+    m = _re.search(r"(?m)^\s*" + _re.escape(selector) + r"\{([^}]*)\}", src)
+    assert m, f"no CSS rule for {selector}"
+    return _re.sub(r"\s+", "", m.group(1))
+
+
+def test_web_layout_never_squeezes_the_notes():
+    """Structural guard for the desktop layout regression (the warnings box squeezed
+    to a sliver and the Design basis list clipped at laptop heights).
+
+    The dashboard used to pin .wrap to the viewport with overflow:hidden; once the
+    chart reached its minimum height the column shrank #warns (an overflow:auto flex
+    item has a zero automatic minimum) and clipped the rest. The fix: the page may
+    grow and scroll (min-height, not a pinned height), the notes never shrink, and
+    the svg sits out of flow so its aspect ratio cannot pin the chart's height.
+    The rendered behaviour is checked in a headless browser by the next test.
+    """
+    tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), "docs", "index.template.html")
+    if not os.path.exists(tpl):
+        pytest.skip("template not present in this package")
+    src = open(tpl, encoding="utf-8").read()
+    wrap = _css_rule(src, ".wrap")
+    assert "overflow:hidden" not in wrap and "height:100dvh" not in wrap.replace("min-height", "")
+    assert "min-height:100dvh" in wrap
+    assert "flex:none" in _css_rule(src, ".warns")
+    chart = _css_rule(src, "#chart")
+    assert "position:absolute" in chart
+
+
+def test_web_notes_readable_at_laptop_height():
+    """Headless-browser check (skipped where node + Playwright + a browser are not
+    available): at 1280 x 720 every advisory note box shows its full content (up to
+    its own max-height, beyond which it scrolls internally) and the opened Design
+    basis list can be scrolled into view."""
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    idx = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), "docs", "index.html")
+    if not node or not os.path.exists(idx):
+        pytest.skip("node or docs/index.html not available")
+    env = dict(os.environ)
+    try:
+        groot = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True,
+                               timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        groot = ""
+    env["NODE_PATH"] = os.pathsep.join(p for p in (env.get("NODE_PATH", ""), groot) if p)
+    driver = r"""
+let pw; try { pw = require('playwright'); } catch (e) { console.log('SKIP no playwright'); process.exit(0); }
+(async () => {
+  let b; try { b = await pw.chromium.launch(); } catch (e) { console.log('SKIP no browser'); process.exit(0); }
+  const page = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const out = [];
+  for (const [hash, research, basis] of [['#x=9.5&y=6.5&dl=3&ll=3&fcu=35', false, false],
+                                         ['#x=12&y=6&dl=4&ll=4&fcu=40', true, false],
+                                         ['#x=9.5&y=6.5&dl=3&ll=3&fcu=35', false, true]]) {
+    await page.goto('file://' + process.argv[1] + hash);
+    if (research) await page.check('#research');
+    if (basis) await page.evaluate(() => { document.getElementById('basisnote').open = true; });
+    await page.waitForTimeout(100);
+    out.push(await page.evaluate(() => {
+      const w = document.getElementById('warns');
+      const cap = parseFloat(getComputedStyle(w).maxHeight) || Infinity;
+      window.scrollTo(0, 1e6);
+      return { h: w.getBoundingClientRect().height, need: Math.min(w.scrollHeight, cap),
+               basisBottom: document.getElementById('basisnote').getBoundingClientRect().bottom,
+               vh: innerHeight };
+    }));
+  }
+  console.log(JSON.stringify(out)); await b.close();
+})();
+"""
+    r = subprocess.run([node, "-e", driver, idx], capture_output=True, text=True, env=env,
+                       timeout=120)
+    if r.stdout.startswith("SKIP") or r.returncode != 0 and "Cannot find module" in r.stderr:
+        pytest.skip("Playwright/browser not available: " + (r.stdout or r.stderr)[:80])
+    assert r.returncode == 0, r.stderr[-500:]
+    for m in json.loads(r.stdout):
+        assert m["need"] > 40 and m["h"] >= m["need"] - 2, m       # not squeezed
+        assert m["basisBottom"] <= m["vh"] + 1, m                   # reachable by scrolling
+
+
 def test_reading_edition_cross_references_all_resolve():
     """The HTML reading edition (docs/paper) must have no dangling internal links.
 
@@ -706,6 +812,30 @@ def test_design_basis_in_every_result():
         assert r["design_basis"] == DESIGN_BASIS
 
 
+def test_design_basis_is_copied_not_shared():
+    # editing one result's design_basis must not alter the constant or later results
+    from ptaid import DESIGN_BASIS
+    system0 = DESIGN_BASIS["system"]
+    for r in (estimate(8, 8, 3, 3, 35), estimate_extended(12, 7, 4, 4, 40)):
+        r["design_basis"]["system"] = "flat plate (no drop panels)"
+    assert DESIGN_BASIS["system"] == system0
+    assert estimate(9, 7, 4, 4, 40)["design_basis"]["system"] == system0
+    with pytest.raises(TypeError):
+        DESIGN_BASIS["system"] = "edited"          # the constant itself is read-only
+
+
+def test_research_mode_fcu_note_is_not_contradicted():
+    # fcu is HELD at the nearest grid value (the proxy has no fcu term), so no
+    # "physics-scaled" line may be emitted for it — only the dedicated held note
+    for q in [(8, 8, 3, 3, 45), (8, 8, 3, 3, 25), (12, 6, 4, 4, 45), (11, 8, 3, 3, 22)]:
+        w = estimate_extended(*q)["warnings"]
+        assert not any(x.startswith("fcu") and "physics-scaled" in x for x in w), q
+        assert any(x.startswith("fcu is outside") and "not extrapolated" in x for x in w), q
+    # spans/loads out of grid are still reported as physics-scaled
+    w = estimate_extended(12, 6, 4, 4, 45)["warnings"]
+    assert any(x.startswith("x is outside the studied grid — physics-scaled") for x in w)
+
+
 def test_modelling_note_states_the_one_sided_cross_model_offset():
     note = estimate(8, 8, 3, 3, 35)["modelling_note"]
     assert "Sadek" in note and "12%" in note and "108" in note and "one-sided" in note
@@ -714,7 +844,8 @@ def test_modelling_note_states_the_one_sided_cross_model_offset():
 
 
 def test_flagged_cell_warning_when_node_10_6_carries_weight():
-    flagged = lambda r: any("X = 10 m / Y = 6 m" in w for w in r["warnings"])
+    flagged = lambda r: any(w.startswith("this query draws on the X = 10 m / Y = 6 m")
+                            for w in r["warnings"])
     for q in [(10, 6, 3, 3, 35), (9.5, 6.5, 3, 3, 35), (10, 6.9, 4, 4, 30), (9.01, 6, 2, 2, 40)]:
         r = estimate(*q)
         assert flagged(r), q
@@ -725,6 +856,29 @@ def test_flagged_cell_warning_when_node_10_6_carries_weight():
         assert not flagged(estimate(*q)), q
 
 
+def test_orientation_advice_caveated_when_the_transpose_draws_on_the_flagged_cell():
+    # 6 x 10 m: the query's own rate does not use node (10, 6), but its orientation
+    # advice is a comparison with 10 x 6 m, which does — so the advice is caveated
+    tnote = lambda r: [w for w in r["warnings"] if w.startswith("the orientation (transpose)")]
+    r = estimate(6, 10, 4, 4, 30)
+    assert tnote(r) and "X = 10 m / Y = 6 m" in tnote(r)[0]
+    assert "feasibility-grade" in tnote(r)[0]
+    assert "X = 10 m / Y = 6 m cell note" in r["orientation"]["recommendation"]
+    # the mirror-image query carries the query-cell note instead, and the same caveat
+    m = estimate(10, 6, 4, 4, 30)
+    assert not tnote(m)
+    assert "X = 10 m / Y = 6 m cell note" in m["orientation"]["recommendation"]
+    # neither note where neither orientation touches the cell
+    for q in [(8, 8, 3, 3, 35), (6, 9, 3, 3, 35), (9, 6, 3, 3, 35), (7, 10, 3, 3, 35)]:
+        r = estimate(*q)
+        assert not tnote(r), q
+        assert "cell note" not in r["orientation"]["recommendation"], q
+    # an extrapolated result has no orientation comparison, so no transpose note
+    e = estimate_extended(6, 12, 4, 4, 30)
+    assert e["mode"] == "extrapolated" and "orientation" not in e
+    assert not tnote(e)
+
+
 def test_precompression_note_for_rectangular_bays():
     note = lambda r: [w for w in r["warnings"] if "minimum-precompression" in w]
     r = estimate(9, 6, 3, 3, 40)
@@ -732,13 +886,18 @@ def test_precompression_note_for_rectangular_bays():
     assert "0.9 N/mm2" in note(r)[0]
     assert r["inside_grid"]
     assert note(estimate(7.5, 6, 3, 3, 35))            # |x - y| = 1.5 m triggers
-    assert not note(estimate(7, 6, 3, 3, 35))          # 1 m does not
+    # the bay the note itself names (marginally below 0.9 N/mm2) and its transpose
+    assert note(estimate(7, 6, 3, 3, 35)) and note(estimate(6, 7, 4, 4, 40))
+    assert note(estimate(6.4, 7.4, 3, 3, 35))
+    # other bays 1 m apart are clear in the per-direction record
+    for q in [(8, 7), (7, 8), (9, 8), (10, 9), (6.5, 7.5)]:
+        assert not note(estimate(*q, 3, 3, 35)), q
     assert not note(estimate(8, 8, 3, 3, 35))
     assert note(estimate_extended(6, 12, 4, 4, 30))    # extended mode too
     # a significant orientation recommendation on such a bay is marked provisional
     o = estimate(6, 10, 4, 4, 30)["orientation"]
     assert o["significant"]
-    assert o["recommendation"].endswith("(provisional: see the minimum-precompression note)")
+    assert "(provisional: see the minimum-precompression note" in o["recommendation"]
     # the class token stays first, so transpose-invariance checks are unaffected
     assert o["recommendation"].startswith("significant")
 
@@ -756,7 +915,9 @@ def test_edge_values_are_snapped_not_clamped():
 
 
 def test_interpolated_label_is_not_called_exact():
-    assert estimate_extended(8, 8, 3, 3, 35)["uncertainty"] == "grid node (exact)"
+    # not even a grid node is "exact": the one-sided cross-model offset still applies
+    assert estimate_extended(8, 8, 3, 3, 35)["uncertainty"] == \
+        "grid node (tabulated value, no interpolation)"
     off = estimate_extended(8, 8.5, 3, 3, 35)
     assert off["uncertainty_kg_m2"] > 0
     assert off["uncertainty"].startswith("interpolated inside the applicability domain")
@@ -805,6 +966,37 @@ def test_cli_exit_codes_and_stderr():
     assert dis.returncode == 3 and "no defensible indication" in dis.stderr
     assert "Traceback" not in dis.stderr
     assert _cli(*_q(12, 7, 4, 4, 40), "--extended").returncode == 0
+
+
+def test_cli_hard_limit_input_is_not_pointed_to_extended():
+    # beyond the hard extrapolation limits --extended refuses too, so the default-mode
+    # refusal must not suggest it (exit code stays 2)
+    far = _cli(*_q(15, 8, 3, 3, 35))
+    assert far.returncode == 2 and "OUTSIDE THE APPLICABILITY DOMAIN" in far.stderr
+    assert "Re-run with --extended" not in far.stderr
+    assert "beyond the hard extrapolation limits" in far.stderr
+    near = _cli(*_q(12, 8, 3, 3, 35))
+    assert near.returncode == 2 and "Re-run with --extended" in near.stderr
+
+
+def test_cli_json_is_strict_for_non_finite_inputs():
+    # NaN/Infinity are not JSON (RFC 8259): non-finite inputs are refused and echoed as
+    # strings, so the documented one-object stdout parses with a strict parser
+    def strict(s):
+        def bad(c):
+            raise ValueError(f"non-standard JSON constant {c}")
+        return json.loads(s, parse_constant=bad)
+    for args, code, echo in [(_q("nan", 8, 3, 3, 35), 2, "nan"),
+                             (_q("inf", 8, 3, 3, 35) + ["--extended"], 3, "inf"),
+                             (_q("1e400", 8, 3, 3, 35), 2, "inf"),
+                             # "--fcu=-inf": argparse reads a bare "-inf" as an option
+                             (_q(8, 8, 3, 3, 35)[:-2] + ["--fcu=-inf"], 2, "-inf")]:
+        r = _cli(*args, "--json")
+        assert r.returncode == code, args
+        j = strict(r.stdout)
+        assert j["refused"] is True and j["exit_code"] == code
+        assert echo in (j["inputs"]["x"], j["inputs"]["fcu"])
+        assert "Traceback" not in r.stderr
 
 
 def test_cli_json_round_trip():

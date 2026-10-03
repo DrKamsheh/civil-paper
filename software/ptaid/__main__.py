@@ -9,28 +9,42 @@ Exit codes
      or no defensible indication (the two estimators disagree by more than 35%,
      or the screening equation is non-positive)
 
-Refusal text goes to stderr. With --json, stdout carries one JSON object:
-{inputs, result, design_basis, provenance} on success, or
-{refused: true, reason, exit_code, inputs, provenance} on refusal.
+Refusal text goes to stderr. With --json, stdout carries one strict (RFC 8259)
+JSON object: {inputs, result, design_basis, provenance} on success, or
+{refused: true, reason, exit_code, inputs, provenance} on refusal. A non-finite
+input (nan, inf, 1e400) is refused like any out-of-domain value and echoed in
+`inputs` as a string ("nan", "inf", "-inf"), never as a bare NaN/Infinity token.
 """
 import argparse
 import json
+import math
 import sys
 
-from . import (DESIGN_BASIS, OutOfDomainError, __version__, estimate,
-               estimate_extended, provenance)
+from . import (DESIGN_BASIS, OutOfDomainError, __version__, _within_hard_limits,
+               estimate, estimate_extended, provenance)
 
 EXIT_OK = 0
 EXIT_OUT_OF_DOMAIN = 2
 EXIT_RESEARCH_REFUSED = 3
 
 
+def _dumps(obj) -> str:
+    # allow_nan=False: any non-finite float that slips into the output fails loudly
+    # here instead of emitting NaN/Infinity tokens that strict parsers reject
+    return json.dumps(obj, indent=2, allow_nan=False)
+
+
+def _json_safe(v):
+    """A finite float as-is; a non-finite one as its string ("nan", "inf", "-inf")."""
+    return v if isinstance(v, bool) or not isinstance(v, float) or math.isfinite(v) else str(v)
+
+
 def _refuse(args, inputs, reason, code, headline, hint):
     print(f"{headline}: {reason}", file=sys.stderr)
     print(hint, file=sys.stderr)
     if args.json:
-        print(json.dumps({"refused": True, "reason": reason, "exit_code": code,
-                          "inputs": inputs, "provenance": provenance()}, indent=2))
+        print(_dumps({"refused": True, "reason": reason, "exit_code": code,
+                      "inputs": inputs, "provenance": provenance()}))
     sys.exit(code)
 
 
@@ -56,8 +70,9 @@ def main():
                          "to stdout instead of the text report")
     ap.add_argument("--version", action="version", version=__version__)
     args = ap.parse_args()
-    inputs = {"x": args.x, "y": args.y, "dead": args.dead, "live": args.live,
-              "fcu": args.fcu, "extended": args.extended}
+    inputs = {k: _json_safe(v) for k, v in
+              (("x", args.x), ("y", args.y), ("dead", args.dead), ("live", args.live),
+               ("fcu", args.fcu), ("extended", args.extended))}
 
     if args.extended:
         try:
@@ -69,14 +84,21 @@ def main():
         try:
             r = estimate(args.x, args.y, args.dead, args.live, args.fcu)
         except OutOfDomainError as e:
+            # point to --extended only where research mode could answer: beyond the
+            # hard extrapolation limits it refuses too (the web checks these first)
+            if _within_hard_limits(args.x, args.y, args.dead, args.live, args.fcu):
+                hint = ("No estimate returned. Re-run with --extended to opt into the "
+                        "unvalidated, research-use-only screening extrapolation.")
+            else:
+                hint = ("No estimate returned, and --extended would refuse too: the input "
+                        "is beyond the hard extrapolation limits (spans 4-13 m, loads "
+                        "0-7 kN/m2, fcu 20-60 MPa). A project-specific analysis is required.")
             _refuse(args, inputs, str(e), EXIT_OUT_OF_DOMAIN,
-                    "OUTSIDE THE APPLICABILITY DOMAIN",
-                    "No estimate returned. Re-run with --extended to opt into the "
-                    "unvalidated, research-use-only screening extrapolation.")
+                    "OUTSIDE THE APPLICABILITY DOMAIN", hint)
 
     if args.json:
-        print(json.dumps({"inputs": inputs, "result": r, "design_basis": DESIGN_BASIS,
-                          "provenance": provenance()}, indent=2))
+        print(_dumps({"inputs": inputs, "result": r, "design_basis": dict(DESIGN_BASIS),
+                      "provenance": provenance()}))
         return
 
     band = r.get("uncertainty_kg_m2")

@@ -45,8 +45,11 @@ Advisory warnings (they never change `inside_grid`): proximity to a curve bend; 
 query that draws on the **X = 10 m / Y = 6 m grid cell** — the one cell that departs
 markedly from load-balancing expectation and from its neighbours (lengthening Y from 6 to
 7 m at constant 230 mm thickness lowers the rate in all 27 of its cases, by 9.5–15%;
-37 of the 41 worst span-axis leave-one-out errors involve it); and a
-**minimum-precompression note** for bays whose spans differ by 1.5 m or more. ECP 203
+37 of the 41 worst span-axis leave-one-out errors involve it) — or whose orientation
+comparison does (the transposed bay draws on it, e.g. 6 × 10 m; the orientation advice is
+then marked provisional); and a **minimum-precompression note** for bays whose spans
+differ by 1.5 m or more, and for the 7 × 6 m bay and its transpose (spans at least 1 m
+apart with the shorter one below 6.5 m). ECP 203
 (as reported in the source thesis) requires an average precompression of at least
 0.9 N/mm² on any section perpendicular to a tendon group; the per-direction tendon masses
 recorded at fcu = 40 MPa imply, for an assumed effective prestress of about 1200 MPa, less
@@ -79,7 +82,10 @@ refused (`--extended`: beyond the hard extrapolation limits, or the
 traceback. `--json` prints one object to stdout — `{inputs, result, design_basis,
 provenance}` on success, `{refused: true, reason, exit_code, inputs, provenance}` on a
 refusal (same exit code) — where `provenance` = `{ptaid_version, grid_sha256}` and
-`grid_sha256` is the SHA-256 of the raw bytes of the bundled `data.json`.
+`grid_sha256` is the SHA-256 of the raw bytes of the bundled `data.json`. The JSON is
+strict (RFC 8259): a non-finite input (`nan`, `inf`) is refused and echoed as a string.
+A default-mode refusal suggests `--extended` only when the input lies within the hard
+extrapolation limits (beyond them research mode refuses too).
 
 ## Verification
 
@@ -185,5 +191,5 @@ to understate there. Feasibility estimates only — always verify by detailed de
 - `build_web.py` — generates `../docs/index.html` from `index.template.html` + `data.json`
   (single source of truth; run after editing either). `export_source_pdf.py` bundles the
   source to a review PDF.
-- `tests/` — pytest suite, 50 tests (includes a guard that `docs/index.html` matches
+- `tests/` — pytest suite, 58 tests (includes a guard that `docs/index.html` matches
   `data.json` and the numeric JS/Python parity check)

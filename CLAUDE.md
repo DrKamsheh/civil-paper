@@ -247,6 +247,15 @@ grid statistics with `python3 software/analysis_extras.py` (sections 12–17 are
   mode REFUSES when proxy/equation disagree > 35% or the equation ≤ 0 (ExtrapolationDisagreementError), >10 m
   warning quotes the Sadek-scaled under-prediction (~9% mean, up to ~30%), flagged-cell and precompression
   warnings, CLI exit codes 0/2/3 + --json with provenance (grid sha256), web mirrors + a11y fixes.
+  Final tool details: precompression warning fires at |x−y| ≥ 1.5 m OR (|x−y| ≥ 1 m and shorter span < 6.5 m)
+  (covers 7×6/6×7); flagged-cell caveat also on the orientation comparison of 6×10-type queries; thickness
+  ceil((Lmax·1000/45 − 1e-6)/10)·10 in BOTH languages; grid-node label "grid node (tabulated value, no
+  interpolation)"; DESIGN_BASIS is read-only and copied per result; CLI sensitivities rounded half-up like JS
+  toFixed. Web: page scrolls (warnings were squeezed at laptop heights), research=1 links never auto-tick,
+  empty/invalid inputs refuse, hashchange, focus management, WCAG-AA tokens (--ink-muted #6b6963 light /
+  #9a988f dark, --ok-ink, --accent-text). pages.yml now regenerates docs/index.html, requires no drift and runs
+  the tests BEFORE deploying. 58 tests (release: 55 + 3 skips). Known residual: the CLI prints the stored 3-dp
+  rate rounded again to 2 dp, so ~5% of printed rates differ from the web by 0.01 (display only).
 - Hatem queries: paper/hatem-request-2026-07.md §0 (13 items). Submitted IOCCI abstract left unchanged
   (it says "flat slabs"); talk slides must follow the corrections (note in abstract/iocci-2026-abstract.md).
 

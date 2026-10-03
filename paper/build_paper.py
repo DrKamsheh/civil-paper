@@ -505,7 +505,10 @@ t14 = [
     (31,0.105,0.133,0.028,78.95),(32,0.089,0.102,0.013,87.25),(33,0.076,0.093,0.017,81.72),
     (34,0.079,0.095,0.016,83.16),(35,0.114,0.151,0.037,75.50),(36,0.056,0.063,0.007,88.89),
 ]
-rec_table(["Loc.", "Meas. (in)", "Model (in)", "Diff. (in)", "Ratio (%)"], t14)
+def _t1_fmt(row):   # one formatting for the .docx table and the reading edition
+    return (str(row[0]), f"{row[1]:.3f}", f"{row[2]:.4f}" if row[2] == 0.0655 else f"{row[2]:.3f}",
+            f"{row[3]:.3f}", f"{row[4]:.2f}")
+rec_table(["Loc.", "Meas. (in)", "Model (in)", "Diff. (in)", "Ratio (%)"], [_t1_fmt(r) for r in t14])
 tab = doc.add_table(rows=1, cols=5)
 tab.style = "Light Grid Accent 1"
 hdr = tab.rows[0].cells
@@ -516,8 +519,7 @@ _th = OxmlElement("w:tblHeader"); _th.set(qn("w:val"), "true")
 tab.rows[0]._tr.get_or_add_trPr().append(_th)
 for row in t14:
     cells_ = tab.add_row().cells
-    for c, v in zip(cells_, (str(row[0]), f"{row[1]:.3f}", f"{row[2]:.4f}" if row[2] == 0.0655 else f"{row[2]:.3f}",
-                             f"{row[3]:.3f}", f"{row[4]:.2f}")):
+    for c, v in zip(cells_, _t1_fmt(row)):
         c.paragraphs[0].add_run(v)
 
 # keep the table inside the 3.5 in column: fixed layout, explicit widths, slim margins
@@ -1016,9 +1018,9 @@ para(
     "orientation is recommended only where it matters, since the favourable direction reverses between bay "
     "shapes (Section 5.2); and (iv) in research mode, a second estimate from the Lmax/Lmin screening equation of "
     "Section 5.3, structurally distinct from the load-balancing proxy though fitted to the same grid. Queries "
-    "that draw on the flagged X = 10.0 m, Y = 6.0 m cell, and bays whose spans differ by 1.5 m or more (a margin "
-    "around the bays of Section 4 whose rates are provisional, so interpolated bays near them are also warned), "
-    "carry explicit warnings. Every result also states the inter-study "
+    "that draw on the flagged X = 10.0 m, Y = 6.0 m cell, directly or through the orientation comparison, and "
+    "bays whose spans differ by 1.5 m or more or that are as rectangular as 7 m × 6 m (a margin around the "
+    "provisional bays of Section 4, so interpolated bays near them are also warned) carry explicit warnings. Every result also states the inter-study "
     "context of Section 5.5 (Sadek's ADAPT Builder rates for the same system are about 12% higher, one-sided), "
     "so that even an exact grid-node value is not presented as free of modelling uncertainty.")
 para(

@@ -14,8 +14,9 @@ authoritative printed source for every value here.
 
 - **`software/ptaid/data.json`** — the complete 675-case parametric grid
   (prestressing-steel rate, kg/m², and slab thickness, mm): spans 6–10 m in both
-  directions × 9 superimposed dead/live load combinations (2–4 kN/m² each) ×
-  fcu 30/35/40 MPa; RAM Concept models, ECP 203-2020 serviceability limits with
+  directions × 9 superimposed dead/live load cases (2–4 kN/m² each) ×
+  fcu 30/35/40 MPa, for a two-way flat slab WITH DROP PANELS (3 × 3 panels, 500 mm
+  columns, t = Lmax/45 rounded up to 10 mm, 12.7 mm unbonded strand); RAM Concept models, ECP 203-2020 serviceability limits with
   the ACI 318-based flexural strength check (see the paper's Section 2 for the hybrid basis).
 - **`software/ptaid/`** — `ptaid`, a dependency-free Python estimator
   (5-D multilinear interpolation + derived insights). Out-of-domain queries raise
@@ -27,16 +28,19 @@ authoritative printed source for every value here.
 - **`software/analysis_extras.py`** — reproduces the grid-derived statistics
   quoted in the paper (leave-one-out and blocked two-axis holdouts, main-effect
   ranges, screening-equation fit + grouped CV, signed-error tails, curve
-  monotonicity). Statistics that rest on external evidence — the scale-model
-  deflections, the RAM/ADAPT cross-software runs, the designed-project check — are
-  quoted from the paper's sources and are not recomputable from this repository.
+  monotonicity, per-family regression, a load-balancing consistency fit). Statistics
+  that rest on external evidence — the scale-model deflections, the per-direction
+  tendon masses, the inter-study comparison with Sadek (2022), the designed-project
+  check — are quoted from the paper's sources and are not recomputable from this
+  repository.
 - **`software/plot_curves.py`** — re-plots the paper's curve figures from the grid.
 - **`software/extract_data.py`** — provenance: documents the extraction rules
   and the single correction (below). This release is a software + data
   SNAPSHOT: the grid cannot be regenerated from this repository alone (the
   source PDF and the RAM Concept models are not distributed).
 - **`software/tests/`** + CI — grid fidelity, interpolation behaviour, domain
-  gating, DL/LL symmetry, and byte-level JS/Python parity of the web calculator.
+  gating, the thickness rule, DL/LL symmetry, the CLI, and numeric (tolerance-checked)
+  JS/Python parity of the web calculator.
 
 ## Install / use
 
@@ -44,7 +48,7 @@ authoritative printed source for every value here.
 pip install ./software          # installs the dependency-free `ptaid` package
 ptaid --x 9 --y 7 --dead 4 --live 4 --fcu 40
 
-python -m pytest software/tests/    # 31 tests (needs pytest; node for the parity test)
+python -m pytest software/tests/    # 58 tests (needs pytest; node for the parity test)
 ```
 
 ## Provenance & corrections (complete log)
@@ -56,16 +60,23 @@ python -m pytest software/tests/    # 31 tests (needs pytest; node for the parit
   confirmed by the first author against the source workbook, Sheet1 (Jul 2026).
 - 20 of the 675 stored rates carry more than two decimals (≤0.005 kg/m² from the
   paper's printed two-decimal values).
-- Cross-software context: RAM Concept returned on average ~5% less steel than
-  ADAPT Builder (individual bays −16% to +2%) in the paper's cross-check — treat
-  every value as carrying modelling uncertainty of that order in addition to the
-  interpolation-sensitivity indicator.
+- Inter-study context: for the same slab system an independent ADAPT Builder study
+  (Sadek, 2022) reported rates about 12% higher over the 108 overlapping cases (higher
+  in every case; this grid is ~10% lower, 1–26%) — a one-sided software + modeller +
+  code-edition offset; treat every value as carrying modelling uncertainty of that
+  order in addition to the interpolation-sensitivity indicator.
+- Provisional values (see the paper, Sections 4 and 5.3): the X = 10 m / Y = 6 m cell
+  departs markedly from load-balancing expectation and is flagged for re-analysis;
+  bays whose spans differ by 2 m or more may be understated if the ECP minimum average
+  precompression must be met in each direction; six 40 MPa cells are pending
+  confirmation against the source workbook.
 - File integrity: see `SHA256SUMS`.
 
 ## Scope / disclaimer
 
-Gravity loads only; uniform-X/banded-Y tendons; regular column grids; spans
-6–10 m; superimposed dead & live 2–4 kN/m² each; fcu 30–40 MPa; single analysis
+Gravity loads only; two-way flat slabs WITH drop panels (not flat plates);
+uniform-X/banded-Y tendons; regular column grids; spans 6–10 m; slab thickness per
+the Lmax/45 rule; superimposed dead & live 2–4 kN/m² each; fcu 30–40 MPa; single analysis
 package. Feasibility estimates only — outputs are screening-grade with
 direction-balanced error tails (do NOT assume conservative); always verify by
 detailed design. See `LICENSE` (MIT).

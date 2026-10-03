@@ -11,6 +11,10 @@
     --grid:#e4e3dc; --axis:#c9c8bd; --ring:rgba(16,16,16,.10); --ring-strong:rgba(16,16,16,.18);
     --s1:#2a78d6; --s2:#1b9d6e; --s3:#d99400;
     --accent:#2a78d6; --accent-ink:#ffffff; --accent-soft:rgba(42,120,214,.12);
+    /* text-weight accent (small accent-coloured text, links) and the fill behind white
+       text: --accent itself is 4.4:1 on white and 3.8:1 on --accent-soft, short of AA */
+    --accent-text:#1f5fae;   /* 6.3:1 on white, 5.5:1 on --accent-soft */
+    --accent-fill:#1f5fae;   /* white text on it: 6.3:1 */
     --domain:rgba(42,120,214,.28); --track:#d9d8cf;
     --warn-bg:#fff6e3; --warn-ink:#7a5200; --warn-edge:#e8b73a;
     --ok-ink:#147a55;   /* text-weight green: 5.3:1 on white (the --s2 series green is 3.4:1) */
@@ -25,6 +29,8 @@
       --grid:#2a2a28; --axis:#3d3d3a; --ring:rgba(255,255,255,.09); --ring-strong:rgba(255,255,255,.18);
       --s1:#4a93ec; --s2:#27b27f; --s3:#e0a520;
       --accent:#4a93ec; --accent-ink:#0b1a2c; --accent-soft:rgba(74,147,236,.16);
+      --accent-text:#6aa8f0;   /* 7.1:1 on --surface-1, 5.6:1 on --accent-soft */
+      --accent-fill:#4a93ec;   /* --accent-ink on it: 5.6:1 */
       --domain:rgba(74,147,236,.32); --track:#33332f;
       --warn-bg:#2d2410; --warn-ink:#f2c14e; --warn-edge:#a87d16;
       --ok-ink:#27b27f;   /* 6.5:1 on --surface-1 */
@@ -39,22 +45,27 @@
        -webkit-font-smoothing:antialiased}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
   button{font:inherit}
-  .wrap{max-width:1100px;margin:0 auto;padding:14px 14px 10px;height:100dvh;overflow:hidden;
+  /* The dashboard fills the viewport (min-height) and the chart flexes into any spare
+     height — but it is never PINNED to the viewport: when the results card holds more
+     than fits (several advisory notes, the Design basis list opened), the page scrolls
+     instead of squeezing the warnings to a sliver or clipping the list. */
+  .wrap{max-width:1100px;margin:0 auto;padding:14px 14px 10px;min-height:100dvh;
         display:flex;flex-direction:column;gap:10px}
 
   /* ---- header ---- */
   .apphead{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .brand{min-width:0}
   h1{font-size:19px;margin:0;letter-spacing:-.01em;line-height:1.2}
-  .sub{font-size:12px;color:var(--ink-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* wraps rather than truncating mid-word when the header is narrow */
+  .sub{font-size:12px;color:var(--ink-muted);margin-top:2px}
   .headbtns{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;flex:none}
   .infobtn,.toggle{font-size:12px;color:var(--ink-2);background:var(--surface-1);border:1px solid var(--ring-strong);
            border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap;line-height:1.2;
            text-decoration:none;display:inline-flex;align-items:center;gap:5px;
            transition:background .15s,border-color .15s,color .15s}
   .infobtn:hover,.toggle:hover{background:var(--surface-2);border-color:var(--ink-muted);color:var(--ink-1)}
-  .toggle.active{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
-  .toggle[aria-pressed="true"]:not(#demobtn){color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .toggle.active{color:var(--accent-ink);background:var(--accent-fill);border-color:var(--accent-fill)}
+  .toggle[aria-pressed="true"]:not(#demobtn){color:var(--accent-text);background:var(--accent-soft);border-color:transparent}
   .toggle:disabled{opacity:.45;cursor:not-allowed}
   .infobtn .ic,.toggle .ic{font-size:11px;opacity:.85}
   .infobtn.copied{color:var(--s2);border-color:var(--s2)}
@@ -72,12 +83,12 @@
            cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
   .modal-x:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
   .modal-body{font-size:13px;line-height:1.6;color:var(--ink-2)}
-  .modal-body a{color:var(--accent)} .modal-body code{font-size:11.5px;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+  .modal-body a{color:var(--accent-text)} .modal-body code{font-size:11.5px;background:var(--surface-2);padding:1px 5px;border-radius:4px}
   .modal-body p{margin:0 0 10px} .modal-body b{color:var(--ink-1)}
   .modal-body kbd{font:11px ui-monospace,monospace;border:1px solid var(--ring-strong);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--ink-1)}
 
   /* ---- layout ---- */
-  .dash{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+  .dash{display:flex;flex-direction:column;gap:10px;flex:1}
   .card{background:var(--surface-1);border:1px solid var(--ring);border-radius:var(--r-card);padding:14px;box-shadow:var(--shadow)}
   .card.controlscard{padding:10px 14px 9px}
 
@@ -130,7 +141,7 @@
   body.research-on .controlscard{border-color:var(--danger);box-shadow:0 0 0 3px rgba(217,55,61,.12),var(--shadow)}
 
   /* ---- results band (top of the chart card): the rate is the deliverable ---- */
-  .chartcard{display:flex;flex-direction:column;min-width:0;flex:1;min-height:0}
+  .chartcard{display:flex;flex-direction:column;min-width:0;flex:1}
   .results{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--ring)}
   .tile{min-width:0;line-height:1.15;flex:1 1 130px}
   .tile.hero{flex:1.6 1 220px;padding-right:18px;border-right:1px solid var(--ring)}
@@ -157,12 +168,14 @@
   .insights b{color:var(--ink-1);font-variant-numeric:tabular-nums}
   .insights .ins-lo{color:var(--ok-ink);font-weight:600}
   .insights .ins-warn{color:var(--danger-ink);font-weight:600}
-  .swapbtn{font:11px system-ui;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;
+  .swapbtn{font:11px system-ui;color:var(--accent-text);background:var(--accent-soft);border:1px solid transparent;
            border-radius:999px;padding:1px 8px;margin-left:4px;cursor:pointer;vertical-align:1px;transition:background .15s}
-  .swapbtn:hover{background:var(--accent);color:var(--accent-ink)}
+  .swapbtn:hover{background:var(--accent-fill);color:var(--accent-ink)}
 
   /* warnings: one line per item; amber for range notes, red edge for the serious ones */
-  .warns{margin-top:8px;display:none;background:var(--warn-bg);color:var(--warn-ink);
+  /* flex:none: the notes never shrink to make room for the chart (an overflow:auto
+     flex item otherwise has a zero automatic minimum and collapses to a sliver) */
+  .warns{flex:none;margin-top:8px;display:none;background:var(--warn-bg);color:var(--warn-ink);
          border:1px solid var(--warn-edge);border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.4;
          max-height:30vh;overflow-y:auto;overscroll-behavior:contain}
   .warns .warn-item{display:flex;gap:7px;padding:2px 0}
@@ -179,7 +192,9 @@
   .legend .chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   #chartwrap{position:relative;flex:1;min-height:150px;margin-top:6px}
-  #chart{width:100%;height:100%;display:block}
+  /* out of flow: the svg's viewBox aspect must not feed back into the wrapper's
+     content height (that would stop the chart from ever shrinking again) */
+  #chart{position:absolute;inset:0;width:100%;height:100%;display:block}
   svg text{font:11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink-muted)}
   svg .qlab{font-size:11.5px;font-weight:700;paint-order:stroke;stroke:var(--surface-1);stroke-width:3px;stroke-linejoin:round}
   /* demo caption: a bar ABOVE the chart (only during the demo, never overlaps the
@@ -189,7 +204,7 @@
            border:1px solid transparent;border-radius:10px;padding:7px 11px;transition:opacity .3s}
   .democap[hidden]{display:none}   /* keep the hidden attribute working despite display:flex */
   .democap>span{display:block;width:100%}
-  .democap b{color:var(--accent)}
+  .democap b{color:var(--accent-text)}
   .num{display:inline-block;min-width:3.6ch;text-align:center;font-variant-numeric:tabular-nums}
   /* the demo drives the inputs itself; dim them so they do not look editable */
   .controlscard.demolock{opacity:.55}
@@ -212,9 +227,12 @@
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
            clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
   .tile .sk{font-size:10.5px;color:var(--ink-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  caption{caption-side:top;text-align:left;font-size:11.5px;color:var(--ink-2);padding:0 2px 6px}
+  /* the table caption is a paragraph ABOVE the table, sized to the visible scroll box
+     and pinned to its left edge, so a table wider than a phone screen never pushes
+     the held span / SDL / fcu off to the right */
+  .tblcap{position:sticky;left:0;margin:0;text-align:left;font-size:11.5px;color:var(--ink-2);padding:0 2px 6px}
   tr.qrow td{background:var(--accent-soft)!important;color:var(--ink-1);border-top:2px solid var(--accent)}
-  tr.qrow td:first-child{font-weight:600;white-space:normal}
+  tr.qrow td:first-child{font-weight:600;white-space:normal;min-width:9em}
   #tablewrap{display:none;overflow:auto;margin-top:8px;flex:1;min-height:0}
   table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;border:1px solid var(--ring);border-radius:10px;overflow:hidden}
   th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--grid);
@@ -237,13 +255,11 @@
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important}
   }
-  /* The dashboard above pins .wrap to the viewport (height:100dvh; overflow:hidden)
-     and lets the chart flex to fill it. That only works while the viewport is tall
-     enough to hold the header, chart card and controls. On a phone it is not: the
-     cards were squeezed past their intrinsic height and their text spilled out of
-     the clipped container, so the modelling note landed on top of the sliders and
-     the out-of-domain banner was cut mid-sentence. Below that threshold, stop
-     pinning to the viewport and let the page scroll normally. */
+  /* The dashboard above fills the viewport (min-height:100dvh) and lets the chart flex
+     into the spare height, scrolling the page when the cards hold more. On a phone or a
+     very short window that flex fill leaves too little chart, so below this threshold
+     the chart gets a fixed height, the cards size to their content, and the notes box
+     drops its own max-height (the page scrolls instead of a nested scroller). */
   @media (max-width:520px), (max-height:640px){
     .wrap{height:auto;min-height:100dvh;overflow:visible}
     .dash{flex:none}
@@ -284,6 +300,8 @@
     .tile .v{font-size:19px}
     .tile .k{font-size:10px}
     .tile .sk{white-space:normal}
+    th .thu{display:none}       /* units are in the caption: keep the columns narrow */
+    th,td{padding:6px 7px}
     .chart-head{margin-top:8px}
     .democap{margin-top:6px}
   }
@@ -294,7 +312,7 @@
   <div class="apphead">
     <div class="brand">
       <h1>PT Slab Design Aid</h1>
-      <div class="sub">Prestressing-steel estimator for two-way post-tensioned flat slabs with drop panels · ECP 203-2020 · 675-case grid</div>
+      <div class="sub">Prestressing-steel estimator for two-way PT flat slabs with drop panels · ECP 203-2020 · 675-case grid</div>
     </div>
     <div class="headbtns">
       <a class="infobtn" href="paper/" title="Read the full paper in your browser" aria-label="Paper"><span class="ic">▤</span><span class="lbl">Paper</span></a>
@@ -379,7 +397,8 @@
         The chart sweeps <b>one</b> span and holds the other — the heading says which, e.g.
         "vs. span Y, at X&nbsp;=&nbsp;9.0&nbsp;m". Moving the held span's slider reshapes the whole
         family. The large dot is your query; the small dots are tabulated grid points.</p>
-        <p><b>5. Buttons.</b> <b>Sweep X / Sweep Y</b> chooses which span runs along the bottom —
+        <p><b>5. Buttons.</b> <b>Sweep X</b> is a toggle: pressed, the X span runs along the bottom;
+        released, the Y span does —
         a change of <i>view</i> only, leaving your bay alone (unlike <b>⇄ swap</b> above, which
         transposes the bay itself and changes the design). Worth trying both: across this grid the
         X span moves the rate slightly more than the Y span does.
@@ -448,7 +467,7 @@
         <div class="btns">
           <button class="toggle" id="demobtn" aria-pressed="false">▶ Demo</button>
           <button class="toggle" id="sweepbtn" aria-pressed="false"
-                  title="Plot the rate against the X span instead, holding Y (a change of view, not of the bay)">Sweep X</button>
+                  title="Toggle: plot the rate against the X span (pressed) or the Y span (released), holding the other — a change of view, not of the bay">Sweep X</button>
           <button class="toggle" id="tbtn" aria-pressed="false">Table</button>
           <button class="toggle" id="resetbtn" title="Restore the worked-example defaults" aria-label="Reset to the worked example">↺</button>
         </div>
@@ -503,7 +522,9 @@ const T_MIN_MM=140, SPAN_DEPTH=45, COVER_MM=60, CONC_UNIT_WT=25, DEFLECTION_SPAN
 const MAX_DISAGREEMENT=0.35, MIN_BAND=0.12, TOL=1e-9;
 // Source-study thickness rule (thesis §4.2): t = Lmax/45 rounded UP to 10 mm, min 140 mm
 // (mirrors ptaid _thickness_rule; reproduces all 225 thickness entries of data.json).
-function thicknessRule(lmax){ return Math.max(T_MIN_MM, Math.ceil(Math.round(lmax*1000/SPAN_DEPTH*1e6)/1e6/10)*10); }
+// A fixed 1e-6 mm is subtracted before the ceiling (float noise: 9 m -> 200.00000000000003);
+// the same IEEE operations as Python, so the two agree bit for bit, ties included.
+function thicknessRule(lmax){ return Math.max(T_MIN_MM, Math.ceil((lmax*1000/SPAN_DEPTH-1e-6)/10)*10); }
 // Snap a value lying within TOL outside the grid onto the grid edge (mirrors ptaid _snap):
 // 10.0000000001 must behave exactly like 10.0, not switch to research mode.
 function snap(v,g){
@@ -615,9 +636,12 @@ function researchCheck(x,y,dl,ll,f){
   const refuse=(eq<=0 || rel>MAX_DISAGREEMENT);
   return {rate, eq, rel, refuse, nonPositive:eq<=0, unc:Math.max(MIN_BAND,rel)};
 }
-// node (X=10, Y=6) carries interpolation weight iff X > 9 and Y < 7 (mirrors ptaid)
+// node (X=10, Y=6) carries interpolation weight iff X > 9 and Y < 7 (mirrors ptaid
+// _draws_on_flagged_cell); flaggedCell(y,x) asks the same of the transposed bay
 const flaggedCell=(x,y)=>clamp(x,6,10)>9 && clamp(y,6,10)<7;
-const precompressionFlag=(x,y)=>Math.abs(x-y)>=1.5-1e-9;   // mirrors ptaid _precompression_flag
+// mirrors ptaid _precompression_flag: spans >= 1.5 m apart, plus the 7 x 6 m bay and its
+// transpose (spans >= 1 m apart with the shorter one below 6.5 m)
+const precompressionFlag=(x,y)=>{ const d=Math.abs(x-y); return d>=1.5-1e-9 || (Math.min(x,y)<6.5 && d>=1-1e-9); };
 const sgn=v=>(v>=0?'+':'')+v.toFixed(2);
 // ===PARITY-CORE-END
 
@@ -684,6 +708,11 @@ const FLAGGED_CELL_NOTE='This query draws on the X = 10 m / Y = 6 m grid cell, t
   +'that departs markedly from load-balancing expectation and from its neighbours: lengthening Y from '
   +'6 to 7 m at constant 230 mm thickness LOWERS the rate in all 27 of its cases (by 9.5–15%), and 37 '
   +'of the 41 worst span-axis leave-one-out errors involve it — treat as feasibility-grade.';
+// the orientation insight compares with the transposed bay: when only THAT bay draws on
+// the cell (e.g. 6 × 10 m), the advice rests on it (mirrors ptaid _TRANSPOSE_FLAGGED_WARNING)
+const TRANSPOSE_FLAGGED_NOTE='The orientation (transpose) comparison for this bay is made against a transposed '
+  +'bay that draws on the X = 10 m / Y = 6 m grid cell, the one cell of the grid that departs markedly from '
+  +'load-balancing expectation and from its neighbours — treat the orientation advice as feasibility-grade.';
 const precompressionNote=(x,y)=>`Minimum-precompression note for this ${fmt(x)} × ${fmt(y)} m bay `
   +'(provisional — may be understated): ECP 203, as reported in the source thesis, requires an average '
   +'precompression of at least 0.9 N/mm² on any section perpendicular to a tendon group. The '
@@ -698,19 +727,24 @@ const precompressionNote=(x,y)=>`Minimum-precompression note for this ${fmt(x)} 
 // kept in the address bar until the viewer touches the box) so an out-of-domain
 // refusal can say how to view what the sender saw.
 let linkResearch=false;
+// "Sweep X" is a toggle button with a CONSTANT label: aria-pressed alone says whether
+// the chart sweeps X (pressed) or Y (not pressed). A label that flipped to "Sweep Y"
+// while pressed was announced as "Sweep Y, pressed" during an X sweep.
 function setSweep(v){
   sweep=v;
-  $('sweepbtn').textContent='Sweep '+AXLABEL[heldAxis()];
   $('sweepbtn').setAttribute('aria-pressed', sweep==='x');
 }
 function readHash(){
   const h=new URLSearchParams(location.hash.slice(1));
   if(![...IDS,'research','sweep'].some(k=>h.has(k))) return false;   // not one of our links
+  // A link restores what it carries; a key it omits (or carries unreadably: "9abc",
+  // "Infinity") takes the fresh-load default, the worked example — so a hand-edited
+  // partial link gives the same query in an open tab as in a new one, instead of
+  // mixing in whatever the tab happened to hold.
   IDS.forEach(id=>{
     const s=h.get(id);
-    if(s===null || s.trim()==='') return;
-    const v=Number(s);
-    if(Number.isFinite(v)) $(id).value=v;      // finite numbers only ("9abc", "Infinity" ignored)
+    const v=(s===null || s.trim()==='')?NaN:Number(s);
+    $(id).value=Number.isFinite(v)?v:WORKED[id];
   });
   if(h.get('research')==='1'){ if(!researchOn()) linkResearch=true; }
   else { linkResearch=false; $('research').checked=false; }   // a link without the flag is in-domain-only
@@ -849,8 +883,11 @@ function update(){
   const adv=[];
   const b=interpBand(pt), base=rateAt(pt);   // base = grid interpolation at the clamped point
   if(base>0 && b.spanBand/base>0.03)
-    adv.push('Near a bend in the rate–span curve (its minimum) — interpolation between grid points is least accurate here; treat as feasibility-grade.');
-  if(flaggedCell(p.x,p.y)) adv.push(FLAGGED_CELL_NOTE);
+    adv.push('Near a bend in the rate–span curve (a minimum or a peak) — interpolation between grid points is least accurate here; treat as feasibility-grade.');
+  const cellHere=flaggedCell(p.x,p.y), cellTransposed=flaggedCell(p.y,p.x);
+  if(cellHere) adv.push(FLAGGED_CELL_NOTE);
+  // no orientation comparison is shown for an extrapolated result, so no transpose note
+  else if(cellTransposed && !r.extrapolated) adv.push(TRANSPOSE_FLAGGED_NOTE);
   const prec=precompressionFlag(p.x,p.y);
   if(prec) adv.push(precompressionNote(p.x,p.y));
   let bandTxt='', ins='', said='';
@@ -861,8 +898,11 @@ function update(){
     let rec;   // graded, regime-aware orientation advice (mirrors ptaid _orientation)
     if(d<1.5) rec='orientation immaterial';
     else if(d<6) rec=`minor (${d.toFixed(0)}%) — decide on deflection/constructability`;
-    else rec=`<span class="ins-lo">significant (${d.toFixed(0)}%) — band the ${longer?'longer':'shorter'} span</span>`
-             +(prec?' (provisional: see the minimum-precompression note)':'');
+    else rec=`<span class="ins-lo">significant (${d.toFixed(0)}%) — band the ${longer?'longer':'shorter'} span</span>`;
+    const provisos=[];   // mirrors ptaid _orientation
+    if(d>=6 && prec) provisos.push('the minimum-precompression note');
+    if(cellHere || cellTransposed) provisos.push('the X = 10 m / Y = 6 m cell note');
+    if(provisos.length) rec+=` (provisional: see ${provisos.join(' and ')})`;
     const swap=Math.abs(p.x-p.y)>0.049?' <button class="swapbtn" id="swapbtn" title="Swap the spans (band the other direction)">⇄ swap</button>':'';
     ins=`<span class="ins"><span class="ins-k">Transpose (band X)</span><b>${o.other.toFixed(2)}</b> kg/m² (${o.diff>=0?'+':''}${o.diff.toFixed(1)}%) · ${rec}${swap}</span>`
        +`<span class="ins"><span class="ins-k">Local sensitivity</span><b>${sgn(s.sx)}</b>/m X · <b>${sgn(s.sy)}</b>/m Y · <b>${sgn(s.load)}</b> per kN/m² load · <b>${sgn(s.fcu)}</b> per 5 MPa f<sub>cu</sub></span>`;
@@ -1149,11 +1189,11 @@ function drawTable(p, opts){
     qrow=`<tr class="qrow"><td>Your query: ${sw} = ${fmt(qs)} m${llTxt} (${kind})</td>${cells}</tr>`;
   }
   const cap=`Prestressing steel rate (kg/m²) vs. span ${sw}, holding span ${hd} = ${f1(held)} m, `
-    +`SDL ${f1(p.dl)} kN/m², f<sub>cu</sub> ${fmt(p.fcu)} MPa; columns: live load`
+    +`SDL ${f1(p.dl)} kN/m², f<sub>cu</sub> ${fmt(p.fcu)} MPa; columns: live load (kN/m²)`
     +(famExtrap?' — every value extrapolated (research mode, unvalidated)'
       :famInterp?' — values interpolated between tabulated grid points':'')
     +(opts.noMarker?' · no estimate for your query (nearest in-grid family shown)':'');
-  $('tablewrap').innerHTML=`<table><caption>${cap}</caption><thead><tr><th scope="col">Span</th>${SERIES.map(s=>`<th scope="col"${qcls(s.ll)}>${s.name} (kg/m²)</th>`).join('')}</tr></thead><tbody>${rows}${qrow}</tbody></table>`;
+  $('tablewrap').innerHTML=`<p class="tblcap" id="tblcap">${cap}</p><table aria-labelledby="tblcap"><thead><tr><th scope="col">Span</th>${SERIES.map(s=>`<th scope="col"${qcls(s.ll)}>LL = ${s.ll}<span class="thu"> kN/m² (kg/m²)</span></th>`).join('')}</tr></thead><tbody>${rows}${qrow}</tbody></table>`;
 }
 // Swap which span the chart sweeps. Distinct from the insights "swap" button:
 // that TRANSPOSES the bay (a different design), this only changes the view.
@@ -1207,7 +1247,8 @@ inputs.forEach(el=>el.addEventListener('input',()=>{ if(!demo.running) update();
 $('research').addEventListener('change',()=>{ linkResearch=false; if(!demo.running) update(); });
 // a pasted/edited link in an open tab behaves like opening it fresh (our own
 // writes use replaceState, which does not fire hashchange)
-addEventListener('hashchange',()=>{ if(demo.running) return; if(readHash()) update(); });
+// (during the demo it is remembered and applied when the tour stops)
+addEventListener('hashchange',()=>{ if(demo.running){ demo.pendingHash=true; return; } if(readHash()) update(); });
 addEventListener('resize',redrawChart);
 if(window.ResizeObserver){ new ResizeObserver(()=>{ if(!demo.running) redrawChart(); }).observe($('chartwrap')); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
@@ -1217,7 +1258,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
 // so there are no hard cuts between steps. Captions appear, then a read-pause,
 // then a slow eased tween, then an absorb-pause. x and LL are held fixed the
 // whole time (only y, dl, fcu move) so nothing ever jumps sideways.
-const demo = { running:false, raf:0, timer:0, frame:null };
+const demo = { running:false, raf:0, timer:0, frame:null, pendingHash:false };
 const setF=(id,v)=>{ $(id).value=(Math.round(v*100)/100); };
 const easeInOut=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
@@ -1301,7 +1342,9 @@ function setControlsLocked(on){
   inputs.forEach(el=>{ el.disabled=on; el.title=why; });
   IDS.forEach(id=>{ const r=$(id+'r'); if(r){ r.disabled=on; r.title=why; } });
   const rs=$('research'); rs.disabled=on; rs.title=why;
-  const sb=$('sweepbtn'); sb.disabled=on; if(on) sb.title=why;
+  const sb=$('sweepbtn'); sb.disabled=on;
+  if(on){ sb.dataset.title0=sb.title; sb.title=why; }
+  else if(sb.dataset.title0!==undefined) sb.title=sb.dataset.title0;
   document.querySelector('.controlscard').classList.toggle('demolock',on);
 }
 
@@ -1316,14 +1359,25 @@ function stopDemo(restore){
   $('demobtn').setAttribute('aria-pressed',false);
   const cap=$('democap'); cap.style.opacity=0; setTimeout(()=>{cap.hidden=true;},300);
   if(restore==='worked') IDS.forEach(id=>setF(id,WORKED[id]));
-  else if(demo.saved) IDS.forEach((id,i)=>{ $(id).value=demo.saved[i]; });   // raw text, even an empty field
-  demo.saved=null;
+  else {
+    if(demo.saved) IDS.forEach((id,i)=>{ $(id).value=demo.saved[i]; });   // raw text, even an empty field
+    // the tour overwrote lastGood: an empty field must draw the reader's own last values
+    if(demo.lastGood0) lastGood=demo.lastGood0;
+    // a link pasted into the address bar during the tour was held back: apply it now
+    if(demo.pendingHash) readHash();
+  }
+  const table0=demo.table0;
+  demo.saved=null; demo.lastGood0=null; demo.pendingHash=false; demo.table0=false;
   update();
+  // give back the Table view if the reader was in it (the tour switches to the chart)
+  if(table0 && $('tablewrap').style.display!=='block') $('tbtn').onclick();
 }
 $('demobtn').onclick=()=>{
   if(demo.running){ stopDemo('saved'); return; }
   demo.running=true; demo.research0=$('research').checked;
   demo.saved=IDS.map(id=>$(id).value);   // the reader's inputs, given back on Stop
+  demo.lastGood0={...lastGood}; demo.pendingHash=false;
+  demo.table0=$('tablewrap').style.display==='block';   // the reader's view, given back on Stop
   // the tour's captions narrate a Y-span sweep, so it takes the Y view and gives
   // back whichever the reader had chosen
   demo.sweep0=sweep; setSweep('y');

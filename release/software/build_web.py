@@ -21,9 +21,9 @@ PLACEHOLDER = "__PTAID_DATA__"
 
 
 def render():
-    with open(DATA) as f:
+    with open(DATA, encoding="utf-8") as f:
         data_blob = json.dumps(json.load(f), separators=(",", ":"))
-    with open(TEMPLATE) as f:
+    with open(TEMPLATE, encoding="utf-8") as f:
         tpl = f.read()
     if PLACEHOLDER not in tpl:
         raise SystemExit(f"placeholder {PLACEHOLDER} not found in template")
@@ -32,7 +32,7 @@ def render():
 
 def main():
     html = render()
-    with open(OUT, "w") as f:
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     print(f"wrote {OUT} ({len(html)//1024} KB)")
 

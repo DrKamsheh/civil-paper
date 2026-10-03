@@ -26,7 +26,9 @@ import hashlib
 import json
 import math
 import os
+import types
 from bisect import bisect_right
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Callable
 
 __version__ = "1.0.0"
@@ -42,9 +44,10 @@ _L_GRID = [2.0, 3.0, 4.0]
 _F_GRID = [30.0, 35.0, 40.0]
 
 # Design basis of the source models (Kotb 2025 thesis §4.2-4.3). Every result
-# dict carries this under 'design_basis' so a number never travels without the
-# system it belongs to.
-DESIGN_BASIS = {
+# dict carries a COPY of this under 'design_basis' so a number never travels
+# without the system it belongs to. Read-only (a mappingproxy): editing one
+# result's copy can never alter the constant or any later result.
+DESIGN_BASIS = types.MappingProxyType({
     "system": ("two-way flat slab with drop panels (t/3 deep, span/3 long; described "
                "in the thesis at the middle columns, extent to be confirmed by the "
                "authors), 500 x 500 mm columns, 3 x 3 equal panels without overhangs"),
@@ -60,7 +63,7 @@ DESIGN_BASIS = {
                    "strength check reported satisfied; punching and one-way shear "
                    "not documented in the released data"),
     "source": "Kotb (2025) M.Sc. thesis §4.2-4.3; see the accompanying paper, Table 2",
-}
+})
 
 
 def _data() -> dict:
@@ -103,11 +106,15 @@ def _thickness_rule(lmax_m: float) -> int:
     """Slab thickness (mm) by the source study's rule (thesis §4.2).
 
     t = Lmax/45, rounded UP to the next 10 mm, minimum 140 mm. Reproduces all 225
-    thickness entries of data.json (6/7/8/9/10 m -> 140/160/180/200/230 mm). The
-    inner round(..., 6) stops float noise (e.g. 9 m -> 200.00000000000003) from
-    bumping an exact multiple of 10 mm up a step.
+    thickness entries of data.json (6/7/8/9/10 m -> 140/160/180/200/230 mm). A
+    fixed 1e-6 mm is subtracted before the ceiling so float noise (e.g. 9 m ->
+    200.00000000000003 mm) cannot bump an exact multiple of 10 mm up a step. The
+    JS mirror (thicknessRule) performs the identical IEEE-754 operations, so the
+    two agree bit for bit — including at values a hair above a 10 mm step, where
+    the former 6-dp rounding tie-broke differently in Python (half-even on the
+    binary value) and JS (Math.round, half-up).
     """
-    t = math.ceil(round(lmax_m * 1000.0 / _SPAN_DEPTH, 6) / 10.0) * 10
+    t = math.ceil((lmax_m * 1000.0 / _SPAN_DEPTH - 1e-6) / 10.0) * 10
     return int(max(_T_MIN_MM, t))
 
 
@@ -217,13 +224,24 @@ def _slope(point: list[float], k: int, h: float) -> float:
     return (_rate_at(pb) - _rate_at(pa)) / (b - a)
 
 
+def _round_half_up(v: float, nd: int = 2) -> float:
+    """Round like JS Number.prototype.toFixed: correctly rounded on the exact
+    binary value, ties away from zero. Python's round() ties to even, so an exact
+    binary half (e.g. a slope of 0.625) displayed 0.62 here but 0.63 on the web."""
+    return float(Decimal(v).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
 def _sensitivity(point: list[float]) -> dict:
-    """Local 'what moves my number' readout at the query point (kg/m² per unit)."""
+    """Local 'what moves my number' readout at the query point (kg/m² per unit).
+
+    Rounded to 2 dp with the web's tie rule (_round_half_up), so the CLI and the
+    web calculator print the same digits.
+    """
     return {
-        "span_x_per_m": round(_slope(point, 0, 0.5), 2),
-        "span_y_per_m": round(_slope(point, 1, 0.5), 2),
-        "load_per_kn": round(0.5 * (_slope(point, 2, 0.5) + _slope(point, 3, 0.5)), 2),
-        "fcu_per_5mpa": round(_slope(point, 4, 2.5) * 5.0, 2),
+        "span_x_per_m": _round_half_up(_slope(point, 0, 0.5)),
+        "span_y_per_m": _round_half_up(_slope(point, 1, 0.5)),
+        "load_per_kn": _round_half_up(0.5 * (_slope(point, 2, 0.5) + _slope(point, 3, 0.5))),
+        "fcu_per_5mpa": _round_half_up(_slope(point, 4, 2.5) * 5.0),
     }
 
 
@@ -260,11 +278,18 @@ def _orientation(point: list[float], rate: float) -> dict:
     else:
         note = (f"significant ({d:.0f}%) — band the "
                 f"{'longer' if banded_longer else 'shorter'} span")
-        if _precompression_flag(x, y):
-            # the shorter-span direction of such bays may fall below the ECP
-            # minimum precompression in the source models, so the rates compared
-            # here (and hence the preference) are provisional
-            note += " (provisional: see the minimum-precompression note)"
+    provisos = []
+    if d >= 6.0 and _precompression_flag(x, y):
+        # the shorter-span direction of such bays may fall below the ECP
+        # minimum precompression in the source models, so the rates compared
+        # here (and hence the preference) are provisional
+        provisos.append("the minimum-precompression note")
+    if _draws_on_flagged_cell(x, y) or _draws_on_flagged_cell(y, x):
+        # one side of the comparison (entered or transposed) rests on the
+        # anomalous X = 10 / Y = 6 cell, so the magnitude and the advice do too
+        provisos.append("the X = 10 m / Y = 6 m cell note")
+    if provisos:
+        note += f" (provisional: see {' and '.join(provisos)})"
     return {
         "transpose_kg_m2": round(other, 3),
         "diff_pct": round(diff, 1),
@@ -313,8 +338,18 @@ _MODELLING_NOTE = (
 
 
 def _precompression_flag(x: float, y: float) -> bool:
-    """True for bays rectangular enough to trip the minimum-precompression note."""
-    return abs(x - y) >= 1.5 - 1e-9
+    """True for the bays the minimum-precompression note covers.
+
+    Grid evidence (per-direction masses at fcu = 40 MPa, fpe ~1200 MPa): every
+    bay whose spans differ by 2 m or more has direction-cells below 0.9 N/mm2;
+    of the bays 1 m apart only 7 x 6 m does (marginally). Hence: spans differing
+    by 1.5 m or more (midway between 1 m and 2 m), plus spans at least 1 m apart
+    whose shorter span is below 6.5 m — the 7 x 6 m bay and its transpose (the
+    workbook records no per-direction masses for X = 6 m bays, so 6 x 7 m is
+    flagged by symmetry rather than cleared).
+    """
+    d = abs(x - y)
+    return d >= 1.5 - 1e-9 or (min(x, y) < 6.5 and d >= 1.0 - 1e-9)
 
 
 def _precompression_warning(x: float, y: float) -> str:
@@ -336,6 +371,21 @@ _FLAGGED_CELL_WARNING = (
     "lengthening Y from 6 to 7 m at constant 230 mm thickness LOWERS the rate in all "
     "27 of its cases (by 9.5-15%), and 37 of the 41 worst span-axis leave-one-out "
     "errors involve it — treat as feasibility-grade")
+
+# The orientation insight compares the query with its transpose; when only the
+# TRANSPOSED bay draws on that cell (e.g. 6 x 10 m), the query's own rate is
+# unaffected but the orientation advice rests on the anomalous cell.
+_TRANSPOSE_FLAGGED_WARNING = (
+    "the orientation (transpose) comparison for this bay is made against a transposed "
+    "bay that draws on the X = 10 m / Y = 6 m grid cell, the one cell of the grid that "
+    "departs markedly from load-balancing expectation and from its neighbours — treat "
+    "the orientation advice as feasibility-grade")
+
+
+def _draws_on_flagged_cell(x: float, y: float) -> bool:
+    """True when node (X=10, Y=6) carries non-zero interpolation weight at (x, y)."""
+    return min(max(x, _X_GRID[0]), _X_GRID[-1]) > 9.0 and \
+        min(max(y, _Y_GRID[0]), _Y_GRID[-1]) < 7.0
 
 
 def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
@@ -374,14 +424,16 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
                              (rate × X × Y); not an interior-panel take-off
         inside_grid        — True (guaranteed; out-of-domain inputs raise)
         warnings           — list of advisory notes (near a curve bend, the flagged
-                             X = 10 m / Y = 6 m cell, minimum precompression)
+                             X = 10 m / Y = 6 m cell — drawn on by the query itself
+                             or by its transpose — minimum precompression)
         uncertainty_kg_m2  — curvature-based interpolation-sensitivity indicator (± kg/m²); 0 at a grid node
         uncertainty_pct    — the same band as a percentage of the rate
         sensitivity        — local kg/m² change per unit of each parameter
         orientation        — rate with the bay transposed (band the other direction)
         modelling_note     — cross-model context (an independent ADAPT Builder study of the
                              same system reported ~12% higher rates, one-sided)
-        design_basis       — DESIGN_BASIS (the studied system, rules and code basis)
+        design_basis       — a copy of DESIGN_BASIS (the studied system, rules and
+                             code basis); editing it never alters the constant
     """
     offending = [
         f"{name}={v:g} outside the applicability range [{grid[0]:g}, {grid[-1]:g}]"
@@ -390,12 +442,15 @@ def estimate(x: float, y: float, dead: float, live: float, fcu: float) -> dict:
                               ("fcu", fcu, _F_GRID)]
         if not (grid[0] - _TOL <= v <= grid[-1] + _TOL)]
     if offending:
+        tail = ("estimate_extended() provides an UNVALIDATED screening extrapolation "
+                "for research use only." if _within_hard_limits(x, y, dead, live, fcu) else
+                "The input is also beyond the hard extrapolation limits (spans 4-13 m, "
+                "loads 0-7 kN/m2, fcu 20-60 MPa), so estimate_extended() refuses it too.")
         raise OutOfDomainError(
             "; ".join(offending) + " — the design aids cover spans of 6-10 m, "
             "superimposed dead/live loads of 2-4 kN/m2 each and fcu of 30-40 MPa "
             "(paper Table 3); outside this domain a project-specific analysis is "
-            "required. estimate_extended() provides an UNVALIDATED screening "
-            "extrapolation for research use only.")
+            "required. " + tail)
     # inside the tolerance gate: snap edge values (e.g. 10.0000000001) onto the grid
     x, y, dead, live, fcu = (min(max(v, g[0]), g[-1]) for v, g in
                              zip((x, y, dead, live, fcu),
@@ -431,11 +486,13 @@ def _estimate_clamped(x: float, y: float, dead: float, live: float, fcu: float) 
     band, span_band = _interp_error_band(point)
     if rate and span_band / rate > 0.03:
         warnings.append(
-            "the query sits near a bend in the rate–span curve (its minimum), where "
+            "the query sits near a bend in the rate–span curve (a minimum or a peak), where "
             "interpolation between grid points is least accurate — treat as feasibility-grade")
     # node (X=10, Y=6) carries non-zero interpolation weight iff x > 9 and y < 7
-    if x_clamp > 9.0 and y_clamp < 7.0:
+    if _draws_on_flagged_cell(x, y):
         warnings.append(_FLAGGED_CELL_WARNING)
+    elif _draws_on_flagged_cell(y, x):
+        warnings.append(_TRANSPOSE_FLAGGED_WARNING)
     if _precompression_flag(x, y):
         warnings.append(_precompression_warning(x, y))
 
@@ -450,7 +507,7 @@ def _estimate_clamped(x: float, y: float, dead: float, live: float, fcu: float) 
         "sensitivity": _sensitivity(point),
         "orientation": _orientation(point, rate),
         "modelling_note": _MODELLING_NOTE,
-        "design_basis": DESIGN_BASIS,
+        "design_basis": dict(DESIGN_BASIS),
     }
 
 # ---------------------------------------------------------------------------
@@ -462,6 +519,13 @@ def _estimate_clamped(x: float, y: float, dead: float, live: float, fcu: float) 
 _EXT_SPAN = (4.0, 13.0)     # m
 _EXT_LOAD = (0.0, 7.0)      # kN/m2
 _EXT_FCU = (20.0, 60.0)     # MPa
+
+
+def _within_hard_limits(x: float, y: float, dead: float, live: float, fcu: float) -> bool:
+    """True when every input lies within the research-mode hard limits (NaN never does)."""
+    return all(lo <= v <= hi for v, (lo, hi) in
+               zip((x, y, dead, live, fcu), (_EXT_SPAN, _EXT_SPAN, _EXT_LOAD, _EXT_LOAD, _EXT_FCU)))
+
 
 # The load-balancing proxy models a service-stress balance. Beyond the studied
 # span range deflection and punching shear — which this tool does not assess — may
@@ -595,7 +659,7 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     if _in_grid(x, y, dead, live, fcu):
         on_node = all(v in g for v, g in zip((x, y, dead, live, fcu),
                                              (_X_GRID, _Y_GRID, _L_GRID, _L_GRID, _F_GRID)))
-        label = ("grid node (exact)" if on_node else
+        label = ("grid node (tabulated value, no interpolation)" if on_node else
                  "interpolated inside the applicability domain (see uncertainty_kg_m2)")
         return {**base, "mode": "interpolated", "uncertainty": label}
 
@@ -622,12 +686,21 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
     # The base (clamped) warnings describe clamping, which does NOT happen in
     # extended mode — here the out-of-grid axes are physics-scaled, not clamped.
     # Rewrite each such warning so an extrapolated result never says "clamped".
+    # fcu is the exception: the proxy has no fcu term, so fcu is HELD at the
+    # nearest grid value, not scaled — its own note below says so, and a
+    # "physics-scaled" line for it would contradict that (the web core skips it too).
+    # The transpose-cell note is dropped: an extrapolated result carries no
+    # orientation comparison.
     warnings = []
     for w in base["warnings"]:
         if "clamped" in w and "outside studied range" in w:
             name = w.split("=", 1)[0]
+            if name == "fcu":
+                continue
             warnings.append(f"{name} is outside the studied grid — physics-scaled "
                             "extrapolation applied (unvalidated, research use only)")
+        elif w == _TRANSPOSE_FLAGGED_WARNING:
+            continue
         else:
             warnings.append(w)
     if fcu > _F_GRID[-1] or fcu < _F_GRID[0]:
@@ -683,5 +756,5 @@ def estimate_extended(x: float, y: float, dead: float, live: float, fcu: float) 
                         f"a confidence interval{understate}"),
         "warnings": warnings,
         "modelling_note": _MODELLING_NOTE,
-        "design_basis": DESIGN_BASIS,
+        "design_basis": dict(DESIGN_BASIS),
     }

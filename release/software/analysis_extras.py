@@ -8,6 +8,10 @@ Prints, from ptaid/data.json alone:
      statistics (Section 5.3).
   4. The design-chart accuracy: reference-case contours (Fig. 9) plus the
      regression-derived load/fcu corrections, evaluated against all 675 cases.
+  5-17. Orientation, fcu steps, curve shape, signed errors, holdouts, grouped
+     CV, per-family regression, a load-balancing consistency fit, the strand
+     quantum, the fcu step shape, the X=10/Y=6 cell's share of the worst
+     interpolation errors and the Eq. (1) error locations (Sections 5.1-5.3).
 
 Run from the repo root:  python3 software/analysis_extras.py
 """
@@ -331,6 +335,227 @@ def longer_span_nonmonotonic():
           f"total {ylong + xlong}/{ytot + xtot}")
 
 
+def per_family_regression():
+    """Section 5.3 per-X-family multiple regression (rate ~ Y + SDL + LL + fcu).
+
+    Previously quoted as literals only; computed here so the paper's
+    'reproducible regression analysis' claim holds. Also reports the total-load
+    sensitivity (common SDL/LL slope) as a share of each family's mean rate.
+    """
+    print("\n=== 12. Per-family multiple regression (rate ~ Y + SDL + LL + fcu) ===")
+    for x in SPANS:
+        rows = [(y, dl, ll, f, q) for xx, y, dl, ll, f, q in cells() if xx == x]
+        A = np.array(rows, dtype=float)
+        M = np.column_stack([A[:, 0], A[:, 1], A[:, 2], A[:, 3], np.ones(len(A))])
+        coef, *_ = np.linalg.lstsq(M, A[:, 4], rcond=None)
+        res = A[:, 4] - M @ coef
+        r2 = 1 - (res**2).sum() / ((A[:, 4] - A[:, 4].mean())**2).sum()
+        r_span = np.corrcoef(A[:, 0], A[:, 4])[0, 1]
+        Mw = np.column_stack([A[:, 0], A[:, 1] + A[:, 2], A[:, 3], np.ones(len(A))])
+        cw, *_ = np.linalg.lstsq(Mw, A[:, 4], rcond=None)
+        print(f"  X={x:2}: R2={r2:.3f}  span {coef[0]:+.3f}/m  SDL {coef[1]:+.3f}  LL {coef[2]:+.3f}  "
+              f"fcu {coef[3] * 5:+.3f}/5MPa  r_span={r_span:.2f}  total-load {cw[1]:.3f} "
+              f"({cw[1] / A[:, 4].mean() * 100:.1f}% of family mean)")
+
+
+def load_balancing_fit():
+    """Mechanics consistency check of the grid (Section 5.3).
+
+    Load balancing (Lin, 1963) gives a tendon force per unit width of about
+    w L^2 / (8 a) in EACH direction of a column-supported slab, so for a given
+    slab thickness a steel rate roughly proportional to w (X^2 + Y^2) / a.
+    Fitted form:  q = k * w (X^2 + Y^2) / (8 (t - 0.065)) + c_f * sqrt(fcu) + c0
+    with w = 25 t (1 + 1/27) + SDL + LL (self-weight incl. drop panels t/3 deep
+    over span/3 x span/3, ASSUMED geometry; 65 mm ASSUMED drape offset). Only the
+    thickness rule makes the proxy non-monotonic in span, so agreement with the
+    grid's curve shapes tests whether those shapes are consistent with the
+    thickness steps. No causal claim is made from the fit.
+    """
+    print("\n=== 13. Load-balancing consistency fit (assumed drape t-65 mm, drops t/3 x span/3) ===")
+    rows = []
+    for x, y, dl, ll, f, q in cells():
+        t = DATA[str(x)][f"D{dl}L{ll}"][str(y)]["t_mm"] / 1000
+        w = 25 * t * (1 + 1 / 27) + dl + ll
+        rows.append((x, y, dl, ll, f, q, w * (x * x + y * y) / (8 * (t - 0.065))))
+    A = np.array(rows, dtype=float)
+    M = np.column_stack([A[:, 6], np.sqrt(A[:, 4]), np.ones(len(A))])
+
+    def fit(mask):
+        coef, *_ = np.linalg.lstsq(M[mask], A[mask, 5], rcond=None)
+        pred = M @ coef
+        res = A[:, 5] - pred
+        r2 = 1 - (res[mask]**2).sum() / ((A[mask, 5] - A[mask, 5].mean())**2).sum()
+        pe = np.abs(res[mask]) / A[mask, 5] * 100
+        return coef, pred, r2, pe
+
+    flag = (A[:, 0] == 10) & (A[:, 1] == 6)
+    allm = np.ones(len(A), bool)
+    coef, pred, r2, pe = fit(allm)
+    under = ((pred - A[:, 5]) < 0).mean() * 100
+    print(f"  all 675:  R2={r2:.3f}  median|err|={np.median(pe):.1f}%  p95={np.percentile(pe, 95):.1f}%  "
+          f"max={pe.max():.1f}%  under-predict {under:.0f}%  coef k={coef[0]:.4f} "
+          f"c_f={coef[1]:+.3f} (-> {coef[1] * (np.sqrt(40) - np.sqrt(30)):+.2f} kg/m2 over 30-40 MPa) c0={coef[2]:+.3f}")
+    c2, p2, r22, pe2 = fit(~flag)
+    print(f"  excluding the X=10/Y=6 cell (27 values): R2={r22:.3f}  median|err|={np.median(pe2):.1f}%  "
+          f"p95={np.percentile(pe2, 95):.1f}%  max={pe2.max():.1f}%")
+    fe = (A[flag, 5] - p2[flag]) / A[flag, 5] * 100
+    print(f"  X=10/Y=6 cell vs that fit: grid above fit by median {np.median(fe):.0f}% "
+          f"(range {fe.min():.0f}% to {fe.max():.0f}%)")
+    # mean residual by span cell
+    worst = []
+    for x in SPANS:
+        for y in SPANS:
+            m = (A[:, 0] == x) & (A[:, 1] == y)
+            worst.append((abs((A[m, 5] - pred[m]).mean()), x, y, (A[m, 5] - pred[m]).mean()))
+    worst.sort(reverse=True)
+    print("  largest mean cell residuals (grid - fit, all-675 fit): "
+          + ", ".join(f"X{x}/Y{y} {r:+.2f}" for _, x, y, r in worst[:3]))
+    # adjacent-Y step-direction agreement (excluding X=10 Y6->7)
+    agree = tot = 0
+    for x in SPANS:
+        for dl in LOADS:
+            for ll in LOADS:
+                for f in FCUS:
+                    for y in SPANS[:-1]:
+                        if x == 10 and y == 6:
+                            continue
+                        i1 = [k for k, r in enumerate(rows) if r[:5] == (x, y, dl, ll, f)][0]
+                        i2 = [k for k, r in enumerate(rows) if r[:5] == (x, y + 1, dl, ll, f)][0]
+                        dg = A[i2, 5] - A[i1, 5]
+                        dp = pred[i2] - pred[i1]
+                        if dg == 0:
+                            continue
+                        tot += 1
+                        agree += np.sign(dg) == np.sign(dp)
+    print(f"  adjacent Y-step direction agrees with the fit in {agree}/{tot} "
+          f"({agree / tot * 100:.0f}%; excluding X=10 Y6->7)")
+    # constant-thickness Y steps that LOWER the rate
+    low = {}
+    for x in SPANS:
+        n = c = 0
+        for dl in LOADS:
+            for ll in LOADS:
+                for y in SPANS[:-1]:
+                    t1 = DATA[str(x)][f"D{dl}L{ll}"][str(y)]["t_mm"]
+                    t2 = DATA[str(x)][f"D{dl}L{ll}"][str(y + 1)]["t_mm"]
+                    if t1 != t2:
+                        continue
+                    for f in FCUS:
+                        n += 1
+                        c += rate(x, dl, ll, y + 1, f) < rate(x, dl, ll, y, f)
+        low[x] = (c, n)
+    print("  constant-thickness Y steps that LOWER the rate: "
+          + ", ".join(f"X={x} {c}/{n}" for x, (c, n) in low.items()))
+    ch = [(rate(10, dl, ll, 7, f) / rate(10, dl, ll, 6, f) - 1) * 100
+          for dl in LOADS for ll in LOADS for f in FCUS]
+    print(f"  X=10, Y 6->7 at constant 230 mm: rate changes {min(ch):+.1f}% to {max(ch):+.1f}% (all 27 cases)")
+
+
+def strand_quantum():
+    """Size of one 12.7 mm strand in rate units, vs the grid's small differences.
+
+    One full-length strand in one direction of the 3 x 3-panel model adds
+    0.775 kg/m x 3L / (9 X Y) kg/m2 (L = the span it runs along). This is a
+    size comparison only (partial-length tendons give finer resolution).
+    """
+    print("\n=== 14. Strand quantum vs small grid differences ===")
+    kgm = 98.7e-6 * 7850
+    qs = [kgm * 3 * L / (9 * x * y) for x in SPANS for y in SPANS for L in (x, y)]
+    print(f"  one full-length 12.7 mm strand = {min(qs):.3f}-{max(qs):.3f} kg/m2 "
+          f"(0.775 kg/m; 3 x 3-panel model, plan 3X x 3Y)")
+    d = []
+    for x in SPANS:
+        for y in SPANS:
+            for f in FCUS:
+                for a, b in ((2, 3), (2, 4), (3, 4)):
+                    v1, v2 = rate(x, a, b, y, f), rate(x, b, a, y, f)
+                    if abs(v1 - v2) > 1e-9:
+                        d.append(abs(v1 - v2))
+    print(f"  dead/live interchange: {len(d)} nonzero differences, "
+          f"{min(d):.3f}-{max(d):.2f} kg/m2 (median {st.median(d):.2f})")
+    # Y-curves still non-monotonic after ignoring reversals below two quanta of that bay
+    for k in (0, 2):
+        bad = 0
+        for x in SPANS:
+            for dl in LOADS:
+                for ll in LOADS:
+                    for f in FCUS:
+                        v = [rate(x, dl, ll, y, f) for y in SPANS]
+                        tol = [k * kgm * 3 * x / (9 * x * y) for y in SPANS]   # banded-Y strand quantum
+                        steps = [v[i + 1] - v[i] for i in range(4)]
+                        up = any(s > tol[i] for i, s in enumerate(steps))
+                        down = any(s < -tol[i] for i, s in enumerate(steps))
+                        bad += up and down
+        print(f"  Y-curves non-monotonic ignoring reversals < {k} strand(s): {bad}/135")
+
+
+def fcu_step_shape():
+    """Section 5.2: the second 5 MPa step is not smaller than the first."""
+    print("\n=== 15. fcu step shape (30->35 vs 35->40) ===")
+    s1, s2, larger, equal, red = [], [], 0, 0, []
+    for x in SPANS:
+        for dl in LOADS:
+            for ll in LOADS:
+                for y in SPANS:
+                    a, b, c = (rate(x, dl, ll, y, f) for f in FCUS)
+                    s1.append(a - b)
+                    s2.append(b - c)
+                    larger += (b - c) > (a - b) + 1e-9
+                    equal += abs((b - c) - (a - b)) <= 1e-9
+                    red.append((a - c) / a * 100)
+    m30 = st.mean(rate(x, dl, ll, y, 30) for x in SPANS for dl in LOADS for ll in LOADS for y in SPANS)
+    m40 = st.mean(rate(x, dl, ll, y, 40) for x in SPANS for dl in LOADS for ll in LOADS for y in SPANS)
+    print(f"  mean step 30->35 {st.mean(s1):.3f}, 35->40 {st.mean(s2):.3f} kg/m2; "
+          f"35->40 larger in {larger}/225, equal in {equal}")
+    print(f"  30->40 reduction: ratio of means {(1 - m40 / m30) * 100:.2f}%, per-cell {min(red):.1f}-{max(red):.1f}%")
+
+
+def loo_worst_involving_flagged_cell(top=41):
+    """Section 5.1: how many of the worst span-axis LOO errors involve X=10/Y=6."""
+    print("\n=== 16. Worst span-axis LOO errors and the X=10/Y=6 cell ===")
+    errs = []
+    for x, y, dl, ll, f, q in cells():
+        if x in (7, 8, 9):
+            p = (rate(x - 1, dl, ll, y, f) + rate(x + 1, dl, ll, y, f)) / 2
+            nodes = {(x - 1, y), (x, y), (x + 1, y)}
+            errs.append((abs(p - q) / q * 100, (10, 6) in nodes))
+        if y in (7, 8, 9):
+            p = (rate(x, dl, ll, y - 1, f) + rate(x, dl, ll, y + 1, f)) / 2
+            nodes = {(x, y - 1), (x, y), (x, y + 1)}
+            errs.append((abs(p - q) / q * 100, (10, 6) in nodes))
+    errs.sort(reverse=True)
+    inv = sum(b for _, b in errs[:top])
+    rest = [e for e, b in errs if not b]
+    print(f"  {inv} of the worst {top} (of {len(errs)}) involve the X=10/Y=6 node; "
+          f"without it: max {max(rest):.1f}%, p95 {np.percentile(rest, 95):.1f}%")
+
+
+def equation_worst_case():
+    """Section 5.3: where the Eq. (1) errors are largest (printed 4-dp coefficients)."""
+    print("\n=== 17. Eq. (1) error locations (printed coefficients) ===")
+    EQ = {"const": -6.7534, "Lmax": 0.5376, "Lmax2": 0.0882, "Lmin": 1.0564,
+          "Lmin2": 0.1677, "LmaxLmin": -0.3028, "w": 0.4959, "wLmax": 0.0195,
+          "fcu": -0.0387}
+    out = []
+    for x, y, dl, ll, f, q in cells():
+        lx, ln, w = max(x, y), min(x, y), dl + ll
+        p = (EQ["const"] + EQ["Lmax"] * lx + EQ["Lmax2"] * lx**2 + EQ["Lmin"] * ln
+             + EQ["Lmin2"] * ln**2 + EQ["LmaxLmin"] * lx * ln + EQ["w"] * w
+             + EQ["wLmax"] * w * lx + EQ["fcu"] * f)
+        out.append(((p - q) / q * 100, x, y, dl, ll, f, q, p))
+    out.sort(key=lambda r: -abs(r[0]))
+    e, x, y, dl, ll, f, q, p = out[0]
+    print(f"  worst {e:+.1f}% at X={x} Y={y} SDL/LL={dl}/{ll} fcu={f} (grid {q:.2f}, eq {p:.2f})")
+    ab = np.array([abs(r[0]) for r in out])
+    print(f"  median|err|={np.median(ab):.1f}%  p95={np.percentile(ab, 95):.1f}%  max={ab.max():.1f}%")
+    top = out[:27]
+    six10 = sum({r[1], r[2]} == {6, 10} for r in top)
+    six9 = sum({r[1], r[2]} == {6, 9} for r in top)
+    m610 = max(abs(r[0]) for r in out if {r[1], r[2]} == {6, 10})
+    print(f"  of the 27 largest: {six10} at the 6 x 10 m pair, {six9} at 6 x 9 m; "
+          f"6 x 10 m maximum {m610:.1f}%")
+
+
 def curve_monotonicity():
     """Non-monotonic rate-Y-span curve count (Section 5.3 '130 of the 135')."""
     print("\n=== 7. Rate-Y-span curve monotonicity ===")
@@ -371,3 +596,9 @@ if __name__ == "__main__":
     multiaxis_holdout()
     equation_cv()
     equation_cv_grouped()
+    per_family_regression()
+    load_balancing_fit()
+    strand_quantum()
+    fcu_step_shape()
+    loo_worst_involving_flagged_cell()
+    equation_worst_case()

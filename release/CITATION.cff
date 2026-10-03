@@ -22,7 +22,7 @@ license: MIT
 abstract: >-
   675-case parametric grid (RAM Concept; ECP 203-2020 serviceability limits with
   ACI 318-based flexural strength check) of prestressing-steel rates for two-way
-  post-tensioned flat slabs, spans 6-10 m, superimposed dead/live loads
+  post-tensioned flat slabs with drop panels, spans 6-10 m, superimposed dead/live loads
   2-4 kN/m2 each, fcu 30-40 MPa, with a dependency-free Python estimator and a
   self-contained web calculator. Dataset and software accompanying the paper in
   'preferred-citation' below; the grid originates in the first author's M.Sc.

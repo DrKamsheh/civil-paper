@@ -99,11 +99,15 @@ def build_html():
   <div class="cover">
     <h1>PT Slab Design Aid (ptaid) — Source-Code Listing</h1>
     <p>Open-source estimator of prestressing-steel rate and preliminary thickness for
-    two-way post-tensioned flat slabs per the Egyptian Code of Practice (ECP&nbsp;203-2020),
+    two-way post-tensioned flat slabs with drop panels (500&nbsp;&times;&nbsp;500&nbsp;mm
+    columns, 3&nbsp;&times;&nbsp;3 equal panels, t&nbsp;=&nbsp;Lmax/45 rounded up to 10&nbsp;mm,
+    12.7&nbsp;mm unbonded strand) per the Egyptian Code of Practice (ECP&nbsp;203-2020),
     by multilinear interpolation over the 675-case parametric grid of Kotb, Kamsheh
     &amp; Abdallah, &ldquo;Design Aid Curves for Two-Way Post-Tensioned Flat Slabs
-    (ECP&nbsp;203)&rdquo; (IOCCI 2026, MDPI Engineering Proceedings; in press), with
-    physics-scaled extrapolation beyond the studied ranges. Please cite that paper.</p>
+    (ECP&nbsp;203)&rdquo; (IOCCI 2026, MDPI Engineering Proceedings; in press). Outside
+    that applicability domain it returns nothing by default; an opt-in, UNVALIDATED
+    research mode (research use only) offers a screening extrapolation and refuses
+    where its two estimators disagree by more than 35%. Please cite that paper.</p>
     <p>This document is a <b>source-code listing</b> for independent review: the Python package
     (<code>estimate</code> / <code>estimate_extended</code>), its command-line interface,
     the data-extraction, figure-plotting and statistics provenance scripts, the automated test suite,
