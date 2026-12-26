@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+paper/paper-preview.html
+# Python packaging artifacts (pip install ./software)
+software/build/
+software/*.egg-info/
+software/dist/
+.venv/
+venv/
+# Word export of the manuscript (python3 paper/build_paper.py --docx); not committed —
+# the deliverable is docs/paper/PT-flat-slab-design-aids.pdf
+paper/*.docx
+# source records that must not be published (see README)
+*.xlsx
+Hatem Kotb Thesis*
+/codes/
+/sadek/
+/external studies/
+CLAUDE.local.md
+.pytest_cache/
+# proceedings submission files and MDPI template (python3 paper/build_proceedings.py)
+paper/build/

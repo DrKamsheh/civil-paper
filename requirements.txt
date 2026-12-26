@@ -1,0 +1,14 @@
+# Full reproduction environment for this repository.
+# The ptaid estimator itself (software/ptaid) is dependency-free; these packages
+# are needed to rebuild the paper, figures, derived statistics and web calculator.
+python-docx>=1.1     # paper/build_paper.py: in-memory manuscript model; .docx export with --docx
+matplotlib>=3.7      # software/plot_curves.py  (Figs 3-6, 8-10)
+numpy>=1.24          # software/analysis_extras.py
+segno>=1.6           # regenerating the QR code (Appendix A)
+pymupdf>=1.24        # paper PDF finishing + layout pass (paper/render_pdf.py), PDF tests; thesis figure extraction
+pytest>=7            # software/tests/
+#
+# Not pip-installable: the paper PDF (python3 paper/build_paper.py) is typeset by
+# headless Chromium driven by the node `playwright` package -- `npm i -g playwright`
+# and `npx playwright install chromium` (see paper/pdfprint.py); PTAID_CHROME can
+# point at an already installed Chrome/Chromium instead of Playwright's browser.

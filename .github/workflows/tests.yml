@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: celesto-micro
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ptaid and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ./software pytest numpy pymupdf
+      - name: Run test suite (includes JS/Python numeric parity via node)
+        run: python -m pytest software/tests/ -v
+      - name: Reproduce derived statistics from data.json
+        run: python software/analysis_extras.py

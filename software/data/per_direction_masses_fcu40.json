@@ -1,0 +1,907 @@
+{
+ "_meta": {
+  "title": "Per-direction prestressing-strand masses of the 3 x 3-panel RAM Concept models, fcu = 40 MPa",
+  "quantity": "strand mass of the whole 3 x 3-panel model, split by tendon direction",
+  "units": "kg",
+  "fields": {
+   "x_uniform_kg": "strands of the uniformly distributed tendons running in the X direction (parallel to the X span)",
+   "y_banded_kg": "strands of the banded tendons running in the Y direction (banded over the column lines parallel to the Y span)"
+  },
+  "keys": "masses[X][case][Y], X and Y in m (as strings), case 'DdLl' = superimposed dead load d kN/m2 and live load l kN/m2 -- the same keys as ptaid/data.json",
+  "fcu_MPa": 40,
+  "coverage": "X = 7-10 m, Y = 6-10 m, all 9 load cases: 180 cells",
+  "not_covered": "X = 6 m (the spreadsheet holds no per-direction record for it) and fcu = 30 and 35 MPa",
+  "relation_to_rate": "per-direction rate (kg/m2) = mass / (3X x 3Y); the total rate q in ptaid/data.json is (x + y) / (3X x 3Y)",
+  "source": "the first author's working spreadsheet (Sheet1, the 'x' and 'y' rows beneath each model row; values copied verbatim). The spreadsheet itself is not distributed.",
+  "confirmation": "confirmed by the first author (H. M. Kotb) as as-run RAM Concept output, with Sheet1 as the master record of the study (author query form, round 1, 3 Oct 2026)",
+  "area_basis_check": {
+   "definition": "(x_uniform_kg + y_banded_kg) / (q x 3X x 3Y), q = the fcu = 40 MPa rate of the same cell in ptaid/data.json (ptaid 1.1.0)",
+   "n": 180,
+   "median": 1.001,
+   "mean": 1.0044,
+   "cells_deviating_more_than_5_percent": [
+    {
+     "X_m": 7,
+     "Y_m": 8,
+     "case": "D2L4",
+     "ratio": 1.0524,
+     "rate_kg_m2": 4.24,
+     "mass_implied_rate_kg_m2": 4.46
+    },
+    {
+     "X_m": 7,
+     "Y_m": 8,
+     "case": "D4L2",
+     "ratio": 1.0524,
+     "rate_kg_m2": 4.24,
+     "mass_implied_rate_kg_m2": 4.46
+    },
+    {
+     "X_m": 8,
+     "Y_m": 6,
+     "case": "D3L2",
+     "ratio": 0.7561,
+     "rate_kg_m2": 2.88,
+     "mass_implied_rate_kg_m2": 2.18
+    },
+    {
+     "X_m": 8,
+     "Y_m": 8,
+     "case": "D2L2",
+     "ratio": 1.0543,
+     "rate_kg_m2": 3.72,
+     "mass_implied_rate_kg_m2": 3.92
+    },
+    {
+     "X_m": 8,
+     "Y_m": 9,
+     "case": "D2L3",
+     "ratio": 1.0739,
+     "rate_kg_m2": 4.14,
+     "mass_implied_rate_kg_m2": 4.45
+    },
+    {
+     "X_m": 8,
+     "Y_m": 9,
+     "case": "D3L2",
+     "ratio": 1.0739,
+     "rate_kg_m2": 4.14,
+     "mass_implied_rate_kg_m2": 4.45
+    },
+    {
+     "X_m": 10,
+     "Y_m": 6,
+     "case": "D3L3",
+     "ratio": 1.174,
+     "rate_kg_m2": 4.83,
+     "mass_implied_rate_kg_m2": 5.67
+    },
+    {
+     "X_m": 10,
+     "Y_m": 7,
+     "case": "D2L2",
+     "ratio": 1.069,
+     "rate_kg_m2": 3.05,
+     "mass_implied_rate_kg_m2": 3.26
+    },
+    {
+     "X_m": 10,
+     "Y_m": 7,
+     "case": "D4L4",
+     "ratio": 0.8658,
+     "rate_kg_m2": 5.26,
+     "mass_implied_rate_kg_m2": 4.55
+    }
+   ],
+   "note": "In these cells the mass record and the rate recorded for the same model disagree by more than 5%; the cause is not established, so the per-direction split there is uncertain. Against the ptaid 1.0.0 grid (the printed thesis values apart from its one correction, at 9 x 6 m) 13 cells deviated: the four others were X x Y = 8 x 9 m SDL/LL 2/4 and 4/2 and 10 x 6 m SDL/LL 3/4 and 4/3, whose printed 40 MPa rates were replaced in 1.1.0 by the as-run values, which these masses match.",
+   "corrected_and_retained_cells": "Of the six 40 MPa rates corrected in ptaid 1.1.0, five agree with these masses to within 0.2% (7 x 9 m SDL/LL 3/3; 8 x 9 m 2/4 and 4/2; 10 x 6 m 3/4 and 4/3); the sixth, 10 x 7 m SDL/LL 4/4 (5.26 kg/m2), does not (masses imply 4.55 kg/m2; listed above). At 10 x 6 m SDL/LL 2/4, where the first author identified the printed 4.83 kg/m2 as the as-run value (Sheet1 records 4.92), the masses imply 4.93 kg/m2 (2.0% above the released rate, below the 5% threshold); the same masses and the same 2.0% apply at 4/2."
+  },
+  "caveats": [
+   "Masses only: the effective prestress, the tendon count and the tendon profile are not recorded, so a per-direction average precompression (P/A) can only be estimated under an assumed effective stress.",
+   "Recorded at fcu = 40 MPa only.",
+   "The X = 10 m / Y = 6 m cell departs markedly from load-balancing expectation (see the paper); its masses are released as recorded."
+  ]
+ },
+ "masses": {
+  "7": {
+   "D2L2": {
+    "6": {
+     "x_uniform_kg": 517.0,
+     "y_banded_kg": 286.0
+    },
+    "7": {
+     "x_uniform_kg": 753.0,
+     "y_banded_kg": 480.0
+    },
+    "8": {
+     "x_uniform_kg": 582.0,
+     "y_banded_kg": 912.0
+    },
+    "9": {
+     "x_uniform_kg": 550.0,
+     "y_banded_kg": 1176.0
+    },
+    "10": {
+     "x_uniform_kg": 469.0,
+     "y_banded_kg": 1536.0
+    }
+   },
+   "D2L3": {
+    "6": {
+     "x_uniform_kg": 650.0,
+     "y_banded_kg": 343.0
+    },
+    "7": {
+     "x_uniform_kg": 795.0,
+     "y_banded_kg": 704.0
+    },
+    "8": {
+     "x_uniform_kg": 682.0,
+     "y_banded_kg": 1102.0
+    },
+    "9": {
+     "x_uniform_kg": 654.0,
+     "y_banded_kg": 1428.0
+    },
+    "10": {
+     "x_uniform_kg": 488.0,
+     "y_banded_kg": 1824.0
+    }
+   },
+   "D2L4": {
+    "6": {
+     "x_uniform_kg": 750.0,
+     "y_banded_kg": 429.0
+    },
+    "7": {
+     "x_uniform_kg": 935.0,
+     "y_banded_kg": 864.0
+    },
+    "8": {
+     "x_uniform_kg": 881.0,
+     "y_banded_kg": 1368.0
+    },
+    "9": {
+     "x_uniform_kg": 757.0,
+     "y_banded_kg": 1680.0
+    },
+    "10": {
+     "x_uniform_kg": 584.0,
+     "y_banded_kg": 2064.0
+    }
+   },
+   "D3L2": {
+    "6": {
+     "x_uniform_kg": 625.0,
+     "y_banded_kg": 364.0
+    },
+    "7": {
+     "x_uniform_kg": 795.0,
+     "y_banded_kg": 704.0
+    },
+    "8": {
+     "x_uniform_kg": 682.0,
+     "y_banded_kg": 1102.0
+    },
+    "9": {
+     "x_uniform_kg": 654.0,
+     "y_banded_kg": 1428.0
+    },
+    "10": {
+     "x_uniform_kg": 488.0,
+     "y_banded_kg": 1824.0
+    }
+   },
+   "D3L3": {
+    "6": {
+     "x_uniform_kg": 750.0,
+     "y_banded_kg": 429.0
+    },
+    "7": {
+     "x_uniform_kg": 968.0,
+     "y_banded_kg": 864.0
+    },
+    "8": {
+     "x_uniform_kg": 845.0,
+     "y_banded_kg": 1292.0
+    },
+    "9": {
+     "x_uniform_kg": 800.0,
+     "y_banded_kg": 1680.0
+    },
+    "10": {
+     "x_uniform_kg": 584.0,
+     "y_banded_kg": 2064.0
+    }
+   },
+   "D3L4": {
+    "6": {
+     "x_uniform_kg": 917.0,
+     "y_banded_kg": 515.0
+    },
+    "7": {
+     "x_uniform_kg": 1141.0,
+     "y_banded_kg": 1024.0
+    },
+    "8": {
+     "x_uniform_kg": 1014.0,
+     "y_banded_kg": 1482.0
+    },
+    "9": {
+     "x_uniform_kg": 927.0,
+     "y_banded_kg": 1890.0
+    },
+    "10": {
+     "x_uniform_kg": 680.0,
+     "y_banded_kg": 2353.0
+    }
+   },
+   "D4L2": {
+    "6": {
+     "x_uniform_kg": 750.0,
+     "y_banded_kg": 429.0
+    },
+    "7": {
+     "x_uniform_kg": 935.0,
+     "y_banded_kg": 864.0
+    },
+    "8": {
+     "x_uniform_kg": 881.0,
+     "y_banded_kg": 1368.0
+    },
+    "9": {
+     "x_uniform_kg": 757.0,
+     "y_banded_kg": 1680.0
+    },
+    "10": {
+     "x_uniform_kg": 584.0,
+     "y_banded_kg": 2064.0
+    }
+   },
+   "D4L3": {
+    "6": {
+     "x_uniform_kg": 950.0,
+     "y_banded_kg": 544.0
+    },
+    "7": {
+     "x_uniform_kg": 1141.0,
+     "y_banded_kg": 1024.0
+    },
+    "8": {
+     "x_uniform_kg": 1014.0,
+     "y_banded_kg": 1482.0
+    },
+    "9": {
+     "x_uniform_kg": 927.0,
+     "y_banded_kg": 1890.0
+    },
+    "10": {
+     "x_uniform_kg": 680.0,
+     "y_banded_kg": 2353.0
+    }
+   },
+   "D4L4": {
+    "6": {
+     "x_uniform_kg": 1034.0,
+     "y_banded_kg": 601.0
+    },
+    "7": {
+     "x_uniform_kg": 1281.0,
+     "y_banded_kg": 1184.0
+    },
+    "8": {
+     "x_uniform_kg": 1147.0,
+     "y_banded_kg": 1710.0
+    },
+    "9": {
+     "x_uniform_kg": 1079.0,
+     "y_banded_kg": 2142.0
+    },
+    "10": {
+     "x_uniform_kg": 809.0,
+     "y_banded_kg": 2640.0
+    }
+   }
+  },
+  "8": {
+   "D2L2": {
+    "6": {
+     "x_uniform_kg": 739.8,
+     "y_banded_kg": 200.9
+    },
+    "7": {
+     "x_uniform_kg": 937.0,
+     "y_banded_kg": 578.0
+    },
+    "8": {
+     "x_uniform_kg": 1119.0,
+     "y_banded_kg": 1140.0
+    },
+    "9": {
+     "x_uniform_kg": 970.0,
+     "y_banded_kg": 1428.0
+    },
+    "10": {
+     "x_uniform_kg": 827.0,
+     "y_banded_kg": 1776.0
+    }
+   },
+   "D2L3": {
+    "6": {
+     "x_uniform_kg": 916.0,
+     "y_banded_kg": 300.0
+    },
+    "7": {
+     "x_uniform_kg": 1125.0,
+     "y_banded_kg": 680.0
+    },
+    "8": {
+     "x_uniform_kg": 1308.0,
+     "y_banded_kg": 1292.0
+    },
+    "9": {
+     "x_uniform_kg": 1201.0,
+     "y_banded_kg": 1680.0
+    },
+    "10": {
+     "x_uniform_kg": 1023.0,
+     "y_banded_kg": 2024.0
+    }
+   },
+   "D2L4": {
+    "6": {
+     "x_uniform_kg": 1102.0,
+     "y_banded_kg": 390.0
+    },
+    "7": {
+     "x_uniform_kg": 1394.0,
+     "y_banded_kg": 850.0
+    },
+    "8": {
+     "x_uniform_kg": 1536.0,
+     "y_banded_kg": 1520.0
+    },
+    "9": {
+     "x_uniform_kg": 1471.0,
+     "y_banded_kg": 1974.0
+    },
+    "10": {
+     "x_uniform_kg": 1260.0,
+     "y_banded_kg": 2346.0
+    }
+   },
+   "D3L2": {
+    "6": {
+     "x_uniform_kg": 739.8,
+     "y_banded_kg": 200.9
+    },
+    "7": {
+     "x_uniform_kg": 1125.0,
+     "y_banded_kg": 680.0
+    },
+    "8": {
+     "x_uniform_kg": 1308.0,
+     "y_banded_kg": 1292.0
+    },
+    "9": {
+     "x_uniform_kg": 1201.0,
+     "y_banded_kg": 1680.0
+    },
+    "10": {
+     "x_uniform_kg": 1023.0,
+     "y_banded_kg": 2024.0
+    }
+   },
+   "D3L3": {
+    "6": {
+     "x_uniform_kg": 1128.0,
+     "y_banded_kg": 336.0
+    },
+    "7": {
+     "x_uniform_kg": 1311.0,
+     "y_banded_kg": 850.0
+    },
+    "8": {
+     "x_uniform_kg": 1574.0,
+     "y_banded_kg": 1520.0
+    },
+    "9": {
+     "x_uniform_kg": 1433.0,
+     "y_banded_kg": 1974.0
+    },
+    "10": {
+     "x_uniform_kg": 1259.0,
+     "y_banded_kg": 2300.0
+    }
+   },
+   "D3L4": {
+    "6": {
+     "x_uniform_kg": 1281.0,
+     "y_banded_kg": 420.0
+    },
+    "7": {
+     "x_uniform_kg": 1536.0,
+     "y_banded_kg": 986.0
+    },
+    "8": {
+     "x_uniform_kg": 1801.0,
+     "y_banded_kg": 1748.0
+    },
+    "9": {
+     "x_uniform_kg": 1665.0,
+     "y_banded_kg": 2226.0
+    },
+    "10": {
+     "x_uniform_kg": 1457.0,
+     "y_banded_kg": 2622.0
+    }
+   },
+   "D4L2": {
+    "6": {
+     "x_uniform_kg": 1102.0,
+     "y_banded_kg": 390.0
+    },
+    "7": {
+     "x_uniform_kg": 1394.0,
+     "y_banded_kg": 850.0
+    },
+    "8": {
+     "x_uniform_kg": 1536.0,
+     "y_banded_kg": 1520.0
+    },
+    "9": {
+     "x_uniform_kg": 1471.0,
+     "y_banded_kg": 1974.0
+    },
+    "10": {
+     "x_uniform_kg": 1260.0,
+     "y_banded_kg": 2346.0
+    }
+   },
+   "D4L3": {
+    "6": {
+     "x_uniform_kg": 1281.0,
+     "y_banded_kg": 420.0
+    },
+    "7": {
+     "x_uniform_kg": 1536.0,
+     "y_banded_kg": 986.0
+    },
+    "8": {
+     "x_uniform_kg": 1801.0,
+     "y_banded_kg": 1748.0
+    },
+    "9": {
+     "x_uniform_kg": 1665.0,
+     "y_banded_kg": 2226.0
+    },
+    "10": {
+     "x_uniform_kg": 1457.0,
+     "y_banded_kg": 2622.0
+    }
+   },
+   "D4L4": {
+    "6": {
+     "x_uniform_kg": 1493.0,
+     "y_banded_kg": 532.0
+    },
+    "7": {
+     "x_uniform_kg": 1697.0,
+     "y_banded_kg": 1156.0
+    },
+    "8": {
+     "x_uniform_kg": 1978.0,
+     "y_banded_kg": 1976.0
+    },
+    "9": {
+     "x_uniform_kg": 1897.0,
+     "y_banded_kg": 2520.0
+    },
+    "10": {
+     "x_uniform_kg": 1694.0,
+     "y_banded_kg": 2944.0
+    }
+   }
+  },
+  "9": {
+   "D2L2": {
+    "6": {
+     "x_uniform_kg": 1005.0,
+     "y_banded_kg": 140.0
+    },
+    "7": {
+     "x_uniform_kg": 1226.0,
+     "y_banded_kg": 476.0
+    },
+    "8": {
+     "x_uniform_kg": 1448.0,
+     "y_banded_kg": 912.0
+    },
+    "9": {
+     "x_uniform_kg": 1685.0,
+     "y_banded_kg": 1638.0
+    },
+    "10": {
+     "x_uniform_kg": 1459.0,
+     "y_banded_kg": 2112.0
+    }
+   },
+   "D2L3": {
+    "6": {
+     "x_uniform_kg": 1241.0,
+     "y_banded_kg": 224.0
+    },
+    "7": {
+     "x_uniform_kg": 1479.0,
+     "y_banded_kg": 612.0
+    },
+    "8": {
+     "x_uniform_kg": 1767.0,
+     "y_banded_kg": 1140.0
+    },
+    "9": {
+     "x_uniform_kg": 2073.0,
+     "y_banded_kg": 1932.0
+    },
+    "10": {
+     "x_uniform_kg": 1795.0,
+     "y_banded_kg": 2400.0
+    }
+   },
+   "D2L4": {
+    "6": {
+     "x_uniform_kg": 1455.0,
+     "y_banded_kg": 280.0
+    },
+    "7": {
+     "x_uniform_kg": 1773.0,
+     "y_banded_kg": 816.0
+    },
+    "8": {
+     "x_uniform_kg": 1972.0,
+     "y_banded_kg": 1406.0
+    },
+    "9": {
+     "x_uniform_kg": 2376.0,
+     "y_banded_kg": 2226.0
+    },
+    "10": {
+     "x_uniform_kg": 2023.0,
+     "y_banded_kg": 2784.0
+    }
+   },
+   "D3L2": {
+    "6": {
+     "x_uniform_kg": 1241.0,
+     "y_banded_kg": 224.0
+    },
+    "7": {
+     "x_uniform_kg": 1479.0,
+     "y_banded_kg": 612.0
+    },
+    "8": {
+     "x_uniform_kg": 1767.0,
+     "y_banded_kg": 1140.0
+    },
+    "9": {
+     "x_uniform_kg": 2073.0,
+     "y_banded_kg": 1932.0
+    },
+    "10": {
+     "x_uniform_kg": 1795.0,
+     "y_banded_kg": 2400.0
+    }
+   },
+   "D3L3": {
+    "6": {
+     "x_uniform_kg": 1345.0,
+     "y_banded_kg": 308.0
+    },
+    "7": {
+     "x_uniform_kg": 1732.0,
+     "y_banded_kg": 748.0
+    },
+    "8": {
+     "x_uniform_kg": 1965.0,
+     "y_banded_kg": 1368.0
+    },
+    "9": {
+     "x_uniform_kg": 2376.0,
+     "y_banded_kg": 2226.0
+    },
+    "10": {
+     "x_uniform_kg": 2066.0,
+     "y_banded_kg": 2784.0
+    }
+   },
+   "D3L4": {
+    "6": {
+     "x_uniform_kg": 1598.0,
+     "y_banded_kg": 336.0
+    },
+    "7": {
+     "x_uniform_kg": 1999.0,
+     "y_banded_kg": 850.0
+    },
+    "8": {
+     "x_uniform_kg": 2262.0,
+     "y_banded_kg": 1634.0
+    },
+    "9": {
+     "x_uniform_kg": 2664.0,
+     "y_banded_kg": 2520.0
+    },
+    "10": {
+     "x_uniform_kg": 2442.0,
+     "y_banded_kg": 3264.0
+    }
+   },
+   "D4L2": {
+    "6": {
+     "x_uniform_kg": 1455.0,
+     "y_banded_kg": 280.0
+    },
+    "7": {
+     "x_uniform_kg": 1773.0,
+     "y_banded_kg": 816.0
+    },
+    "8": {
+     "x_uniform_kg": 1972.0,
+     "y_banded_kg": 1406.0
+    },
+    "9": {
+     "x_uniform_kg": 2376.0,
+     "y_banded_kg": 2226.0
+    },
+    "10": {
+     "x_uniform_kg": 2023.0,
+     "y_banded_kg": 2784.0
+    }
+   },
+   "D4L3": {
+    "6": {
+     "x_uniform_kg": 1598.0,
+     "y_banded_kg": 336.0
+    },
+    "7": {
+     "x_uniform_kg": 1999.0,
+     "y_banded_kg": 850.0
+    },
+    "8": {
+     "x_uniform_kg": 2262.0,
+     "y_banded_kg": 1634.0
+    },
+    "9": {
+     "x_uniform_kg": 2664.0,
+     "y_banded_kg": 2520.0
+    },
+    "10": {
+     "x_uniform_kg": 2442.0,
+     "y_banded_kg": 3264.0
+    }
+   },
+   "D4L4": {
+    "6": {
+     "x_uniform_kg": 1828.0,
+     "y_banded_kg": 448.0
+    },
+    "7": {
+     "x_uniform_kg": 2223.0,
+     "y_banded_kg": 1020.0
+    },
+    "8": {
+     "x_uniform_kg": 2475.0,
+     "y_banded_kg": 1786.0
+    },
+    "9": {
+     "x_uniform_kg": 2923.0,
+     "y_banded_kg": 2856.0
+    },
+    "10": {
+     "x_uniform_kg": 2630.0,
+     "y_banded_kg": 3504.0
+    }
+   }
+  },
+  "10": {
+   "D2L2": {
+    "6": {
+     "x_uniform_kg": 1525.0,
+     "y_banded_kg": 320.0
+    },
+    "7": {
+     "x_uniform_kg": 1646.0,
+     "y_banded_kg": 408.0
+    },
+    "8": {
+     "x_uniform_kg": 1842.0,
+     "y_banded_kg": 798.0
+    },
+    "9": {
+     "x_uniform_kg": 2081.0,
+     "y_banded_kg": 1452.0
+    },
+    "10": {
+     "x_uniform_kg": 2424.0,
+     "y_banded_kg": 2254.0
+    }
+   },
+   "D2L3": {
+    "6": {
+     "x_uniform_kg": 1813.0,
+     "y_banded_kg": 416.0
+    },
+    "7": {
+     "x_uniform_kg": 1785.0,
+     "y_banded_kg": 510.0
+    },
+    "8": {
+     "x_uniform_kg": 2102.0,
+     "y_banded_kg": 950.0
+    },
+    "9": {
+     "x_uniform_kg": 2400.0,
+     "y_banded_kg": 1804.0
+    },
+    "10": {
+     "x_uniform_kg": 2885.0,
+     "y_banded_kg": 2668.0
+    }
+   },
+   "D2L4": {
+    "6": {
+     "x_uniform_kg": 2148.0,
+     "y_banded_kg": 512.0
+    },
+    "7": {
+     "x_uniform_kg": 2019.0,
+     "y_banded_kg": 646.0
+    },
+    "8": {
+     "x_uniform_kg": 2448.0,
+     "y_banded_kg": 1178.0
+    },
+    "9": {
+     "x_uniform_kg": 2649.0,
+     "y_banded_kg": 2200.0
+    },
+    "10": {
+     "x_uniform_kg": 3439.0,
+     "y_banded_kg": 2806.0
+    }
+   },
+   "D3L2": {
+    "6": {
+     "x_uniform_kg": 1813.0,
+     "y_banded_kg": 416.0
+    },
+    "7": {
+     "x_uniform_kg": 1785.0,
+     "y_banded_kg": 510.0
+    },
+    "8": {
+     "x_uniform_kg": 2102.0,
+     "y_banded_kg": 950.0
+    },
+    "9": {
+     "x_uniform_kg": 2400.0,
+     "y_banded_kg": 1804.0
+    },
+    "10": {
+     "x_uniform_kg": 2885.0,
+     "y_banded_kg": 2668.0
+    }
+   },
+   "D3L3": {
+    "6": {
+     "x_uniform_kg": 2614.0,
+     "y_banded_kg": 448.0
+    },
+    "7": {
+     "x_uniform_kg": 2114.0,
+     "y_banded_kg": 612.0
+    },
+    "8": {
+     "x_uniform_kg": 2456.0,
+     "y_banded_kg": 1140.0
+    },
+    "9": {
+     "x_uniform_kg": 2691.0,
+     "y_banded_kg": 2068.0
+    },
+    "10": {
+     "x_uniform_kg": 3257.0,
+     "y_banded_kg": 3036.0
+    }
+   },
+   "D3L4": {
+    "6": {
+     "x_uniform_kg": 2405.0,
+     "y_banded_kg": 640.0
+    },
+    "7": {
+     "x_uniform_kg": 2413.0,
+     "y_banded_kg": 646.0
+    },
+    "8": {
+     "x_uniform_kg": 2364.0,
+     "y_banded_kg": 1634.0
+    },
+    "9": {
+     "x_uniform_kg": 3044.0,
+     "y_banded_kg": 2332.0
+    },
+    "10": {
+     "x_uniform_kg": 3574.0,
+     "y_banded_kg": 3450.0
+    }
+   },
+   "D4L2": {
+    "6": {
+     "x_uniform_kg": 2148.0,
+     "y_banded_kg": 512.0
+    },
+    "7": {
+     "x_uniform_kg": 2019.0,
+     "y_banded_kg": 646.0
+    },
+    "8": {
+     "x_uniform_kg": 2448.0,
+     "y_banded_kg": 1178.0
+    },
+    "9": {
+     "x_uniform_kg": 2649.0,
+     "y_banded_kg": 2200.0
+    },
+    "10": {
+     "x_uniform_kg": 3439.0,
+     "y_banded_kg": 2806.0
+    }
+   },
+   "D4L3": {
+    "6": {
+     "x_uniform_kg": 2405.0,
+     "y_banded_kg": 640.0
+    },
+    "7": {
+     "x_uniform_kg": 2413.0,
+     "y_banded_kg": 646.0
+    },
+    "8": {
+     "x_uniform_kg": 2364.0,
+     "y_banded_kg": 1634.0
+    },
+    "9": {
+     "x_uniform_kg": 3044.0,
+     "y_banded_kg": 2332.0
+    },
+    "10": {
+     "x_uniform_kg": 3574.0,
+     "y_banded_kg": 3450.0
+    }
+   },
+   "D4L4": {
+    "6": {
+     "x_uniform_kg": 2551.0,
+     "y_banded_kg": 768.0
+    },
+    "7": {
+     "x_uniform_kg": 2053.0,
+     "y_banded_kg": 816.0
+    },
+    "8": {
+     "x_uniform_kg": 2967.0,
+     "y_banded_kg": 1596.0
+    },
+    "9": {
+     "x_uniform_kg": 3348.0,
+     "y_banded_kg": 2684.0
+    },
+    "10": {
+     "x_uniform_kg": 4010.0,
+     "y_banded_kg": 3818.0
+    }
+   }
+  }
+ }
+}

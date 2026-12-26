@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this dataset or estimator, please cite it as below."
+title: "ptaid: design-aid dataset and estimator for two-way post-tensioned flat slabs (ECP 203-2020)"
+type: software
+authors:
+  - family-names: Kotb
+    given-names: Hatem Mohamed
+    affiliation: "Faculty of Engineering, Cairo University"
+  - family-names: Kamsheh
+    given-names: Rashad
+  - family-names: Abdallah
+    given-names: Hany Ahmed Ali
+    affiliation: "Faculty of Engineering, Cairo University"
+version: 1.1.0
+date-released: "2026-12-22"
+license: MIT
+repository-code: "https://github.com/DrKamsheh/civil-paper"
+url: "https://drkamsheh.github.io/civil-paper/"
+abstract: >-
+  675-case parametric grid (RAM Concept; ECP 203-2020 serviceability limits with
+  ACI 318-based flexural strength check) of prestressing-steel rates for two-way
+  post-tensioned flat slabs with drop panels, spans 6-10 m, superimposed dead/live loads
+  2-4 kN/m2 each, fcu 30-40 MPa, with a dependency-free Python estimator and a
+  self-contained web calculator. Dataset and software accompanying the paper in
+  'preferred-citation' below; the grid originates in the first author's M.Sc.
+  research and is published in full as Appendix B of its extended edition.
+
+# Cite the PAPER, not this software record, in written work.
+preferred-citation:
+  type: conference-paper
+  title: "Design Aid Curves for Two-Way Post-Tensioned Flat Slabs (ECP 203)"
+  authors:
+    - family-names: Kotb
+      given-names: Hatem Mohamed
+      affiliation: "Faculty of Engineering, Cairo University"
+    - family-names: Kamsheh
+      given-names: Rashad
+    - family-names: Abdallah
+      given-names: Hany Ahmed Ali
+      affiliation: "Faculty of Engineering, Cairo University"
+  collection-title: "Engineering Proceedings"
+  conference:
+    name: "1st International Online Conference on CivilEng (IOCCI 2026)"
+  year: 2026
+  # Add doi/volume/pages once the proceedings paper is published.

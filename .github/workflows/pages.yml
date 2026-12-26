@@ -1,0 +1,63 @@
+name: Deploy calculator and paper to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  queue: max
+
+jobs:
+  deploy:
+    runs-on: celesto-micro
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      # Gate: nothing is uploaded unless the calculator is exactly what the generator
+      # produces and the WHOLE test suite passes -- JS/Python numeric parity via node,
+      # and the paper PDF guards: its /SourceFingerprint matches the current sources,
+      # it carries every paragraph of the reading edition, its links and destinations
+      # resolve. No test is deselected: a stale or incomplete PDF never deploys.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ptaid and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ./software pytest numpy pymupdf
+      - name: Regenerate the calculator and require no drift
+        run: |
+          python software/build_web.py
+          git diff --exit-code docs/index.html
+      - name: Run the test suite
+        run: python -m pytest software/tests -q
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      # GitHub's Pages backend intermittently returns "Deployment failed, try
+      # again later"; retry up to 3x with backoff so a transient blip doesn't
+      # leave the calculator stale.
+      - id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        run: sleep 60
+      - id: deployment
+        if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
